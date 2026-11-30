@@ -10,6 +10,10 @@
         <header th:replace="~{fragments/header :: header}"></header>
 
         <main class="page">
+            <div class="page-header">
+                <h1 th:text="'Car ID: ' + ${car.id}"></h1>
+                <button class="btn" type="button" popovertarget="edit-car">Edit car</button>
+            </div>
             <div class="workspace-grid" th:object="${car}">
                 <div class="card">
                     <span th:text="*{vin}">VIN</span>
@@ -45,16 +49,19 @@
                 </div>
             </div>
 
-            <p>Status <strong th:text="${currentCarStatus}"></strong></p>
-            <p class="error" th:if="${removeCarError}" th:text="${removeCarError}" role="alert"></p>
+            <div class="car-status-actions">
+                <p>Status <strong th:text="${currentCarStatus}"></strong></p>
 
-            <form th:if="${currentCarStatus != 'DISCHARGED'}"
-                  th:action="@{/car/removeFromRental}" method="post">
-                <input type="hidden" name="carId" th:value="${car.id}">
-                <button class="btn" type="submit">Remove from rental</button>
-            </form>
+                <form th:if="${currentCarStatus != 'DISCHARGED'}"
+                      th:action="@{/car/removeFromRental}" method="post">
+                    <input type="hidden" name="carId" th:value="${car.id}">
+                    <button class="btn" type="submit">Remove from rental</button>
+                </form>
+            </div>
 
-            <button class="btn" type="button" popovertarget="edit-car">Edit car</button>
+            <p class="error" th:if="${removeCarError}"
+               th:text="${removeCarError}" role="alert"></p>
+
 
             <div id="edit-car" popover class="modal modal-lg" th:object="${car}">
                 <form class="form form-grid" th:action="@{/car/editCar}" method="post">
