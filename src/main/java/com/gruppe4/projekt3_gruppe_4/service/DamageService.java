@@ -26,7 +26,7 @@ public class DamageService {
 
     @Transactional
     public int createDamageReport(int contractId, int userId) {
-        Contract contract = contractRepo.findContractById(contractId);
+        Contract contract = contractRepo.findById(contractId);
         if (contract == null ||!contractService.isContractEnded(contract)) {
             throw new IllegalStateException("Contract has not ended");
         }
