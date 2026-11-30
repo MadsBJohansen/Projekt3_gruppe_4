@@ -32,7 +32,7 @@ public class DamageController {
         if (session.getAttribute("user") == null) {
             return "redirect:/";
         }
-        model.addAttribute("contracts", contractService.findPendingContracts());
+        model.addAttribute("contracts", contractService.findContractsWithoutReport());
         model.addAttribute("reports", damageService.findAllReports());
         return "damage-reports";
     }

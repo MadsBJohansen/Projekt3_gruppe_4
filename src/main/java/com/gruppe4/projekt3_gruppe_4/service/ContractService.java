@@ -120,6 +120,16 @@ public class ContractService {
         return result;
     }
 
+    public List<Contract> findContractsWithoutReport() {
+        List<Contract> result = new ArrayList<>();
+        for (Contract c : findAllEndedContracts()) {
+            if (damageRepo.findReportByContractId(c.getId()) == null) {
+                result.add(c);
+            }
+        }
+        return result;
+    }
+
     public Contract findContractById(int contractId) {
         return contractRepo.findContractById(contractId);
     }
