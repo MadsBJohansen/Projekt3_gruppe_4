@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contracts</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="page">
+  <div class="page-header">
+    <h1>Contracts</h1>
+    <button class="btn" type="button" popovertarget="create-contract">+ Create contract</button>
+  </div>
+
+  <p th:if="${error}" th:text="${error}"></p>
+
+  <table class="data-table">
+    <thead>
+    <tr>
+      <th>ID</th>
+      <th>Customer ID</th>
+      <th>Car ID</th>
+      <th>Location ID</th>
+      <th>Start date</th>
+      <th>Return date</th>
+      <th>Period</th>
+      <th>Monthly price</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr class="clickable-row" th:each="contract : ${contracts}">
+      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.id}"></a></td>
+      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.customerId}"></a></td>
+      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.carId}"></a></td>
+      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.locationId}"></a></td>
+      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.startDate}"></a></td>
+      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.carReturnDate} ?: '-'"></a></td>
+      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.period} + ' months'"></a></td>
+      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.monthlyPrice} + ' DKK'"></a></td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(contracts)}">
+      <td colspan="8">No contracts found</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <div id="create-contract" popover class="modal modal-sm">
+    <form class="form form-grid" th:object="${contract}" th:action="@{/contract/createContract}" method="post">
+      <h2 class="span-all">New contract</h2>
+
+      <div class="form-field">
+        <label for="customerId">Customer</label>
+        <select id="customerId" name="customerId" required>
+          <option value="" disabled selected>Choose customer</option>
+          <option th:each="customer : ${customers}"
+                  th:value="${customer.id}"
+                  th:text="${customer.firstName + ' ' + customer.lastName}"></option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="carId">Car</label>
+        <select id="carId" name="carId" required>
+          <option value="" disabled selected>Choose car</option>
+          <option th:each="car : ${cars}"
+                  th:value="${car.id}"
+                  th:text="${car.brand + ' ' + car.model + ' · ' + car.licensePlate}"></option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="locationId">Location</label>
+        <select id="locationId" name="locationId" required>
+          <option value="" disabled selected>Choose location</option>
+          <option th:each="location : ${locations}"
+                  th:value="${location.id}"
+                  th:text="${location.name}"></option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="startDate">Start date</label>
+        <input id="startDate" type="date" name="startDate" required>
+      </div>
+
+      <div class="form-field">
+        <label for="period">Period (months)</label>
+        <select id="period" name="period" required>
+          <option value="" disabled selected>Choose period</option>
+          <option value="3">3 months</option>
+          <option value="6">6 months</option>
+          <option value="12">12 months</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="monthlyPrice">Monthly price (DKK)</label>
+        <input id="monthlyPrice" type="number" step="0.01" min="0" name="monthlyPrice" required>
+      </div>
+
+      <div class="form-actions span-all">
+        <button class="btn" type="submit">Create</button>
+        <button class="btn" type="button" popovertarget="create-contract" popovertargetaction="hide">Cancel</button>
+      </div>
+    </form>
+  </div>
+</main>
+</body>
+</html>

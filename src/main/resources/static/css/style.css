@@ -36,6 +36,10 @@ a {
     color: var(--primary-color);
 }
 
+.customer-name{
+    text-decoration:  none;
+}
+
 /* 3. Page Layout */
 .page {
     padding: 24px 40px;
@@ -346,6 +350,7 @@ a {
 }
 
 .data-table .clickable-row td a {
+    text-decoration: none;
     display: block;                /* linket fylder hele cellen */
     padding: 16px 24px;            /* samme som almindelige td */
     color: inherit;                /* normal tekstfarve */
@@ -470,6 +475,21 @@ a {
     font-weight: 600;
 }
 
+
+.badge-active {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+
+}
+
+.badge-canceled {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.badge-returned {
+    background-color: #dcfce7;
+    color: #15803d;
 .badge-finished {
     background-color: #eaf6ec;
     color: #1e5e2c;

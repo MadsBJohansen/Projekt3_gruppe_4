@@ -1,19 +1,75 @@
 package com.gruppe4.projekt3_gruppe_4.controller;
 
 import com.gruppe4.projekt3_gruppe_4.model.Contract;
+import com.gruppe4.projekt3_gruppe_4.model.User;
+import com.gruppe4.projekt3_gruppe_4.service.CarService;
 import com.gruppe4.projekt3_gruppe_4.service.ContractService;
+import com.gruppe4.projekt3_gruppe_4.service.CustomerService;
+import com.gruppe4.projekt3_gruppe_4.service.LocationService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
 
 @Controller
 public class ContractController {
     private final ContractService contractService;
+    private final CarService carService;
+    private final CustomerService customerService;
+    private final LocationService locationService;
 
-    public ContractController(ContractService contractService) {
+    public ContractController(ContractService contractService, CarService carService, CustomerService customerService, LocationService locationService) {
         this.contractService = contractService;
+        this.carService = carService;
+        this.customerService = customerService;
+        this.locationService = locationService;
+    }
+
+    @GetMapping("/contract/{id}/showContract")
+    public String showContract(@PathVariable int id,
+                               Model model,
+                               HttpSession session){
+
+        if(session.getAttribute("user") == null){
+            return "redirect:/";
+        }
+
+        Contract contract = contractService.findById(id);
+        model.addAttribute("contract", contractService.findById(id));
+        model.addAttribute("car", carService.findById(contract.getCarId()));
+        model.addAttribute("customer", customerService.findById(contract.getCustomerId()));
+        model.addAttribute("location", locationService.findById(contract.getLocationId()));
+        model.addAttribute("customers", customerService.findAllCustomers());
+        model.addAttribute("cars", carService.findAllCars());
+        model.addAttribute("locations", locationService.findAllLocations());
+
+
+        return "contract";
+    }
+
+    @GetMapping("/contract/showCreateContract")
+    public String showCreateContract(Model model, HttpSession session){
+
+        if(session.getAttribute("user") == null){
+            return "redirect:/";
+        }
+
+        model.addAttribute("contract", new Contract());
+        return "createContract";
+    }
+
+    @GetMapping("/contract/showContracts")
+    public String showContracts(Model model, HttpSession session){
+        if(session.getAttribute("user") == null){
+            return "redirect:/";
+        }
+
+        model.addAttribute("contracts", contractService.findAllContracts());
+        model.addAttribute("cars", carService.findAllCars());
+        model.addAttribute("customers", customerService.findAllCustomers());
+        model.addAttribute("contract", new Contract());
+        model.addAttribute("locations", locationService.findAllLocations());
+        return "contracts";
     }
 
     @PostMapping("/contract/createContract")
@@ -22,9 +78,18 @@ public class ContractController {
         if(session.getAttribute("user") == null){
             return "redirect:/";
         }
-
+        User user = (User)session.getAttribute("user");
+        contract.setUserId(user.getId());
         contractService.createContract(contract);
-        return "/create";
+
+        return "redirect:/showContracts";
+    }
+
+    @PostMapping("/contract/cancelContract")
+    public String cancelContract(@RequestParam int id){
+        contractService.cancelContract(id);
+        return "redirect:/contract/showContracts";
+
     }
 
 }

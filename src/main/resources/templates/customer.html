@@ -48,8 +48,8 @@
     </section>
 
     <div id="edit-customer" popover class="modal modal-sm">
-        <form class="form form-grid" th:object="${customer}" th:action="@{/customer/updateCustomer}" method="post">
-            <h2 class="span-all">Edit customer</h2>
+        <form class="form form-grid" th:object="${customer}" th:action="@{/customer/updateCustomer}" onsubmit="return confirm('Keep updates?')" method="post">
+            <h2 class="span-all" th:text="${'Edit customer ID: ' + customer.id}">Edit customer</h2>
 
             <input type="hidden" th:field="*{id}">
 
