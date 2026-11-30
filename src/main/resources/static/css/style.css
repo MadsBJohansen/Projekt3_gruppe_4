@@ -553,3 +553,36 @@ a.tools-card {
     justify-content: flex-end;
     margin-top: 16px;
 }
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+}
+
+.kpi-value {
+    margin: 8px 0 0;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.stats-cars {
+    margin-top: 16px;
+}
+
+.filter-form {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.filter-form select {
+    width: auto;
+    min-width: 220px;
+    margin: 0;
+}
+
+.kpi-grid .panel {
+    margin: 0;
+}

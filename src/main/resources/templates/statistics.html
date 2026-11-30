@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Statistics</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="page">
+    <h1>Statistics</h1>
+    <div class="kpi-grid">
+        <section class="panel">
+            <span class="info-label">Rented cars</span>
+            <p class="kpi-value" th:text="${rentedCount}"></p>
+        </section>
+        <section class="panel">
+            <span class="info-label">Total monthly price of rented cars</span>
+            <p class="kpi-value" th:text="${totalPrice} + ' DKK'"></p>
+        </section>
+    </div>
+
+    <section class="panel stats-car">
+        <h2>Cars by status</h2>
+
+        <form class="filter-form" th:action="@{/statistics}" method="get">
+            <select name="status" aria-label="Status">
+                <option value="">All</option>
+                <option th:each="s : ${statuses}"
+                        th:value="${s}"
+                        th:text="${s} + ' ( ' + ${countPerStatus.get(s)} + ')'"
+                        th:selected="${s == selectedStatus}"></option>
+            </select>
+            <button type="submit" class="btn">Filter</button>
+        </form>
+
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>License plate</th>
+                <th>Brand</th>
+                <th>Model</th>
+                <th>Year</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+                <tr th:each="car : ${cars}">
+                    <td th:text="${car.licensePlate}"></td>
+                    <td th:text="${car.brand}"></td>
+                    <td th:text="${car.model}"></td>
+                    <td th:text="${car.year}"></td>
+                    <td th:text="${car.status != null ? car.status : selectedStatus}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(cars)}">
+                    <td colspan="5">No cars with this status</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

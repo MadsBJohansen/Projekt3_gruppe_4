@@ -38,6 +38,13 @@ private BigDecimal monthlyPrice;
         return startDate.plusMonths(period);
     }
 
+    public boolean isActive() {
+        LocalDate today = LocalDate.now();
+        return !startDate.isAfter(today)
+                && getContractEndDate().isAfter(today)
+                && canceledAt == null;
+    }
+
     public int getId() {
         return id;
     }
