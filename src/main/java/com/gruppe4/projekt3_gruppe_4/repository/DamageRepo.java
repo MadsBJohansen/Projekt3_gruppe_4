@@ -83,4 +83,8 @@ public class DamageRepo {
         jdbcTemplate.update(sql, reportId);
     }
 
+    public void deleteDamage(int damageId) {
+        String sql = "DELETE FROM damage WHERE id = ?";
+        jdbcTemplate.update(sql, damageId);
+    }
 }

@@ -211,6 +211,23 @@ a {
     text-decoration: none;
     cursor: pointer;
 }
+
+.btn-delete {
+    padding: 6px 12px;
+    background: none;
+    color: #b42318;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.btn-delete:hover {
+    border-color: #b42318;
+    background-color: #fef3f2;
+}
+
 .btn:hover {
     background: #24549c;
 }
