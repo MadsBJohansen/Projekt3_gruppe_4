@@ -10,8 +10,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+
+import static java.time.LocalDateTime.now;
 
 @Service
 public class ContractService {
@@ -118,8 +121,13 @@ public class ContractService {
         return result;
     }
 
-    public Contract findContractById(int contractId) {
-        return contractRepo.findContractById(contractId);
+    public Contract findById(int contractId) {
+        return contractRepo.findById(contractId);
+    }
+
+    public void cancelContract(int id){
+        LocalDateTime canceledAt = now();
+        contractRepo.cancelContract(id, canceledAt);
     }
 }
 

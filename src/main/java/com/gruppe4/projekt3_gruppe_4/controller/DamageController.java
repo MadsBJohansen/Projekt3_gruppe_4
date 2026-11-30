@@ -53,7 +53,7 @@ public class DamageController {
 
     private void addReportPageData(Model model, DamageReport report) {
         int reportId = report.getId();
-        Contract contract = contractService.findContractById(report.getContractId());
+        Contract contract = contractService.findById(report.getContractId());
 
         Damage damage = new Damage();
         damage.setDamageReportId(reportId);

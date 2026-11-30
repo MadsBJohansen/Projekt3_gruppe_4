@@ -41,7 +41,7 @@ public class ContractRepo {
 
     }
 
-    public Contract findContractById(int id) {
+    public Contract findById(int id) {
         String sql = "SELECT * FROM contract WHERE id = ?";
         return jdbcTemplate.queryForObject(sql, contractRowMapper, id);
     }
@@ -49,5 +49,15 @@ public class ContractRepo {
     public List<Contract> findAllContracts() {
         String sql = "SELECT * FROM contract";
         return jdbcTemplate.query(sql, contractRowMapper);
+    }
+
+    public void cancelContract(int id, LocalDateTime canceledAt){
+
+        String sql = """
+                        UPDATE contract
+                        SET canceled_at = ?
+                        WHERE id = ?
+                     """;
+        jdbcTemplate.update(sql, canceledAt, id);
     }
 }
