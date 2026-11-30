@@ -83,6 +83,9 @@
                     <strong th:text="'Total: ' + ${totalCost} + ' DKK'"></strong>
                 </footer>
             </section>
+            <form th:action="@{/damage-reports/{id}/finish(id=${report.id})}" method="post" class="finish-form">
+                <button type="submit" class="btn">Finish Report</button>
+            </form>
         </div>
     </div>
 </main>
