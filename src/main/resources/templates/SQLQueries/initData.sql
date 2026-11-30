@@ -53,9 +53,9 @@ VALUES  (1, '2026-11-20 09:00:00', 'AVAILABLE'),
 -- Rapporter på kontrakt 2, 4, 5 og 6 (kontrakt 3 og 7 er fri til dropdownen)
 INSERT INTO damage_report (contract_id, user_id, date, finished)
 VALUES
-    (2, 5, '2026-03-02', FALSE),   -- report 1
-    (4, 5, '2026-09-02', FALSE),   -- report 2
-    (5, 5, '2025-07-11', FALSE),   -- report 3
+    (2, 5, '2026-03-02', TRUE),   -- report 1
+    (4, 5, '2026-09-02', TRUE),   -- report 2
+    (5, 5, '2025-07-11', TRUE),   -- report 3
     (6, 5, '2025-12-02', FALSE);   -- report 4 (ingen skader, til test af tom liste)
 
 INSERT INTO damage (damage_report_id, description, repair_cost)

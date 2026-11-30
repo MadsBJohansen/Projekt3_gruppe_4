@@ -33,6 +33,8 @@
             <th>Contract ID</th>
             <th>Report ID</th>
             <th>Date</th>
+            <th>Status</th>
+            <th></th>
         </tr>
     </thead>
     <tbody>
@@ -40,6 +42,10 @@
             <td> <a th:href="@{/damage-reports/{reportId}(reportId=${report.id})}" th:text="${report.getContractId()}"></a></td>
             <td> <a th:href="@{/damage-reports/{reportId}(reportId=${report.id})}" th:text="${report.getId()}"></a></td>
             <td> <a th:href="@{/damage-reports/{reportId}(reportId=${report.id})}" th:text="${report.getReportDate()}"></a></td>
+            <td>
+                <span class="badge" th:classappend="${report.finished} ? 'badge-finished'"
+                      th:text="${report.finished ? 'Finished' : 'Draft'}"></span>
+            </td>
             <td><a th:href="@{/damage-reports/{reportId}(reportId=${report.id})}">View</a></td>
         </tr>
     </tbody>

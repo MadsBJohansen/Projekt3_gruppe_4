@@ -74,7 +74,7 @@ public class DamageRepo {
     }
 
     public List<DamageReport> findAllReports() {
-        String sql = "SELECT * FROM damage_report ORDER BY date DESC";
+        String sql = "SELECT * FROM damage_report ORDER BY contract_id";
         return jdbcTemplate.query(sql, damageReportRowMapper);
     }
 

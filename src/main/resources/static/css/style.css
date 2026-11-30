@@ -470,6 +470,11 @@ a {
     font-weight: 600;
 }
 
+.badge-finished {
+    background-color: #eaf6ec;
+    color: #1e5e2c;
+}
+
 .info-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
