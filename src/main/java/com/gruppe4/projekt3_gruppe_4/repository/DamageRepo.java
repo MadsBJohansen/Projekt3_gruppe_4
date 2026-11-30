@@ -18,12 +18,16 @@ public class DamageRepo {
                     rs.getInt("damage_report_id"),
                     rs.getString("description"),
                     rs.getBigDecimal("repair_cost")));
-    private final RowMapper<DamageReport> damageReportRowMapper = (rs, rowNum) ->
-            new DamageReport(
-                    rs.getInt("id"),
-                    rs.getInt("contract_id"),
-                    rs.getInt("user_id"),
-                    rs.getDate("date").toLocalDate());
+    private final RowMapper<DamageReport> damageReportRowMapper = (rs, rowNum) -> {
+        DamageReport report = new DamageReport(
+                rs.getInt("id"),
+                rs.getInt("contract_id"),
+                rs.getInt("user_id"),
+                rs.getDate("date").toLocalDate(),
+                rs.getBoolean("finished"));
+
+        return report;
+    };
 
     public DamageRepo(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -55,7 +59,6 @@ public class DamageRepo {
         }
     }
 
-
     public DamageReport findReportByReportId(int reportId) {
         String sql = "SELECT * FROM damage_report WHERE id = ?";
         try {
@@ -71,7 +74,17 @@ public class DamageRepo {
     }
 
     public List<DamageReport> findAllReports() {
-        String sql = "SELECT * FROM damage_report ORDER BY date DESC";
+        String sql = "SELECT * FROM damage_report ORDER BY contract_id";
         return jdbcTemplate.query(sql, damageReportRowMapper);
+    }
+
+    public void finishReport(int reportId) {
+        String sql  = "UPDATE damage_report SET finished = TRUE WHERE id = ?";
+        jdbcTemplate.update(sql, reportId);
+    }
+
+    public void deleteDamage(int damageId) {
+        String sql = "DELETE FROM damage WHERE id = ?";
+        jdbcTemplate.update(sql, damageId);
     }
 }

@@ -117,6 +117,7 @@ CREATE TABLE damage_report
     contract_id    	INT  			NOT NULL UNIQUE,
     user_id          	INT  			NOT NULL,
     date     	 	DATE 			NOT NULL,
+    finished BOOLEAN                NOT NULL DEFAULT FALSE,
 
     FOREIGN KEY (contract_id) REFERENCES contract (id),
     FOREIGN KEY (user_id) REFERENCES user (id)

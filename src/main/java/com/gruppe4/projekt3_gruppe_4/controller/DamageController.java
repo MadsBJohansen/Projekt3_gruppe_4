@@ -32,7 +32,7 @@ public class DamageController {
         if (session.getAttribute("user") == null) {
             return "redirect:/";
         }
-        model.addAttribute("contracts", contractService.findEndedContractsWithoutReport());
+        model.addAttribute("contracts", contractService.findContractsWithoutReport());
         model.addAttribute("reports", damageService.findAllReports());
         return "damage-reports";
     }
@@ -65,7 +65,7 @@ public class DamageController {
         model.addAttribute("damages", damageService.findDamagesByReportId(reportId));
         model.addAttribute("totalCost", damageService.calculateTotalCost(reportId));
         model.addAttribute("damage", damage);
-        model.addAttribute("pendingContracts", contractService.findEndedContractsWithoutReport());
+        model.addAttribute("pendingContracts", contractService.findPendingContracts());
         model.addAttribute("endDate", contractService.calculateEndDate(contract));
     }
 
@@ -97,5 +97,23 @@ public class DamageController {
             model.addAttribute("error", e.getMessage());
             return "redirect:/damage-reports/" + damage.getDamageReportId();
         }
+    }
+
+    @PostMapping("/damage-reports/{reportId}/finish")
+    public String finishReport(@PathVariable int reportId, HttpSession session) {
+        if (session.getAttribute("user") == null) {
+            return "redirect:/";
+        }
+        damageService.finishReport(reportId);
+        return "redirect:/damage-reports";
+    }
+
+    @PostMapping("/damage-reports/{reportId}/damages/{damageId}/delete")
+    public String deleteDamage(@PathVariable int reportId, @PathVariable int damageId, HttpSession session) {
+        if (session.getAttribute("user") == null) {
+            return "redirect:/";
+        }
+        damageService.deleteDamage(damageId);
+        return "redirect:/damage-reports/" + reportId;
     }
 }

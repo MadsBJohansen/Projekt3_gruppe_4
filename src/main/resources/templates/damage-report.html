@@ -64,6 +64,9 @@
                 <div class="damage-row" th:each="d : ${damages}">
                     <span th:text="${d.description}"></span>
                     <span th:text="${d.repairCost}"></span>
+                    <form th:action="@{/damage-reports/{rid}/damages/{did}/delete(rid = ${report.id}, did = ${d.id})}" method="post" class="form-inline">
+                        <button type="submit" class="btn-delete" aria-label="Delete damage">Delete</button>
+                    </form>
                 </div>
 
                 <form th:action="@{/damage/add}" method="post" th:object="${damage}" class="damage-row damage-form">
@@ -83,6 +86,9 @@
                     <strong th:text="'Total: ' + ${totalCost} + ' DKK'"></strong>
                 </footer>
             </section>
+            <form th:action="@{/damage-reports/{id}/finish(id=${report.id})}" method="post" class="finish-form">
+                <button type="submit" class="btn">Finish Report</button>
+            </form>
         </div>
     </div>
 </main>
