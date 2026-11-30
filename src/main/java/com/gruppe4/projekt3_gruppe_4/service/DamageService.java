@@ -75,4 +75,8 @@ public class DamageService {
         damageRepo.finishReport(reportId);
     }
 
+    public void deleteDamage(int damageId) {
+        damageRepo.deleteDamage(damageId);
+    }
+
 }

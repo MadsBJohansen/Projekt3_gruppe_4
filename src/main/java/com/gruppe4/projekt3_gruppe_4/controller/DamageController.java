@@ -107,4 +107,13 @@ public class DamageController {
         damageService.finishReport(reportId);
         return "redirect:/damage-reports";
     }
+
+    @PostMapping("/damage-reports/{reportId}/damages/{damageId}/delete")
+    public String deleteDamage(@PathVariable int reportId, @PathVariable int damageId, HttpSession session) {
+        if (session.getAttribute("user") == null) {
+            return "redirect:/";
+        }
+        damageService.deleteDamage(damageId);
+        return "redirect:/damage-reports/" + reportId;
+    }
 }
