@@ -26,6 +26,8 @@ public class CarController {
         if (session.getAttribute("user") == null) {
             return "redirect:/";
         }
+        model.addAttribute("car", new Car());
+        model.addAttribute("locations", locationService.findAllLocations());
         model.addAttribute("cars", carService.findAllCars());
         return "cars";
     }
@@ -90,34 +92,32 @@ public class CarController {
     public String createCar(
             @ModelAttribute("car") Car car,
             BindingResult bindingResult,
+            @RequestParam(defaultValue = "false") boolean fromCars,
             Model model,
             HttpSession session) {
         if (session.getAttribute("user") == null) {
             return "redirect:/";
         }
 
-
-
         if (bindingResult.hasErrors()) {
-            model.addAttribute("error",
+            return showCreateCarError(model, fromCars,
                     "Enter valid numbers for mileage, price, CO2 emission, and year.");
-            model.addAttribute("openCreateCar", true);
-            model.addAttribute("locations", locationService.findAllLocations());
-            model.addAttribute("cars", carService.findAllCars());
-
-            return "user-page";
         }
+
         try {
             carService.createCar(car);
         } catch (IllegalArgumentException exception) {
-            model.addAttribute("error", exception.getMessage());
-            model.addAttribute("openCreateCar", true);
-            model.addAttribute("locations", locationService.findAllLocations());
-            model.addAttribute("cars", carService.findAllCars());
-
-            return "user-page";
+            return showCreateCarError(model, fromCars, exception.getMessage());
         }
 
-        return "redirect:/car/user-page";
+        return fromCars ? "redirect:/car/showCars" : "redirect:/car/user-page";
+    }
+
+    private String showCreateCarError(Model model, boolean fromCars, String message) {
+        model.addAttribute("error", message);
+        model.addAttribute("openCreateCar", true);
+        model.addAttribute("locations", locationService.findAllLocations());
+        model.addAttribute("cars", carService.findAllCars());
+        return fromCars ? "cars" : "user-page";
     }
 }
