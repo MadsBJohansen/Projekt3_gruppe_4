@@ -25,19 +25,24 @@ public class DamageService {
     }
 
     @Transactional
-    public int createDamageReport(int contractId, int UserId) {
+    public int createDamageReport(int contractId, int userId) {
         Contract contract = contractRepo.findContractById(contractId);
         if (contract == null ||!contractService.isContractEnded(contract)) {
             throw new IllegalStateException("Contract has not ended");
         }
-        DamageReport damageReport = new DamageReport(contractId, UserId, LocalDate.now());
+
+        DamageReport existing = damageRepo.findReportByContractId(contractId);
+        if (existing != null) {
+            return existing.getId();
+        }
+        DamageReport damageReport = new DamageReport(contractId, userId, LocalDate.now());
         return damageRepo.saveReport(damageReport);
     }
 
     public void addDamage(Damage damage) {
 
         if (damage.getRepairCost() == null || damage.getRepairCost().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Repair cost cannot be negative");
+            throw new IllegalArgumentException("Repair cost must be greater that 0");
         }
         damageRepo.saveDamage(damage);
     }
@@ -65,4 +70,9 @@ public class DamageService {
         }
         return total;
     }
+
+    public void finishReport(int reportId) {
+        damageRepo.finishReport(reportId);
+    }
+
 }

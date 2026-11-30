@@ -7,12 +7,14 @@ public class DamageReport {
     private int contractId;
     private int userId;
     private LocalDate reportDate;
+    private boolean finished;
 
-    public DamageReport(int id, int contractId, int userId, LocalDate reportDate) {
+    public DamageReport(int id, int contractId, int userId, LocalDate reportDate, boolean finished) {
         this.id = id;
         this.contractId = contractId;
         this.userId = userId;
         this.reportDate = reportDate;
+        this.finished = finished;
     }
 
     public DamageReport(int contractId, int userId, LocalDate reportDate) {
@@ -51,5 +53,13 @@ public class DamageReport {
 
     public void setReportDate(LocalDate reportDate) {
         this.reportDate = reportDate;
+    }
+
+    public boolean isFinished() {
+        return finished;
+    }
+
+    public void setFinished(boolean finished) {
+        this.finished = finished;
     }
 }

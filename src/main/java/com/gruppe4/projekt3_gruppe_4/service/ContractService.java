@@ -3,6 +3,7 @@ package com.gruppe4.projekt3_gruppe_4.service;
 import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
 import com.gruppe4.projekt3_gruppe_4.exceptions.ContractException;
 import com.gruppe4.projekt3_gruppe_4.model.Contract;
+import com.gruppe4.projekt3_gruppe_4.model.DamageReport;
 import com.gruppe4.projekt3_gruppe_4.repository.ContractRepo;
 import com.gruppe4.projekt3_gruppe_4.repository.DamageRepo;
 import org.springframework.stereotype.Service;
@@ -109,10 +110,11 @@ public class ContractService {
         return endedContracts;
     }
 
-    public List<Contract> findEndedContractsWithoutReport() {
+    public List<Contract> findPendingContracts() {
         List<Contract> result = new ArrayList<>();
         for (Contract c : findAllEndedContracts()) {
-            if (damageRepo.findReportByContractId(c.getId()) == null) {
+            DamageReport report = damageRepo.findReportByContractId(c.getId());
+            if (report == null || !report.isFinished()) {
                 result.add(c);
             }
         }
