@@ -19,6 +19,11 @@ public class ContractService {
     private final DamageRepo damageRepo;
     private final CarService carService;
 
+    public ContractService(ContractRepo contractRepo, DamageRepo damageRepo, CarService carService) {
+        this.contractRepo = contractRepo;
+        this.damageRepo = damageRepo;
+        this.carService = carService;
+    }
 
     @Transactional
     public void createContract (Contract contract) {
@@ -76,12 +81,6 @@ public class ContractService {
         if (!"AVAILABLE".equals(status)) {
             throw new ContractException("The car is not available");
         }
-    }
-
-    public ContractService(ContractRepo contractRepo, DamageRepo damageRepo, CarService carService) {
-        this.contractRepo = contractRepo;
-        this.damageRepo = damageRepo;
-        this.carService = carService;
     }
 
     public LocalDate calculateEndDate(Contract contract) {
