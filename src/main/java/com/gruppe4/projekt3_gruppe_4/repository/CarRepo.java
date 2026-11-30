@@ -174,13 +174,20 @@ public class CarRepo {
         });
     }
 
-    public List<Car> findCarsByStatus(String status) {
+        public List<Car> findCarsByStatus(String status) {
         String sql = """
-                        SELECT c.* FROM car AS c JOIN car_status_log AS l ON l.car_id = c.id
-                        WHERE l.status = ?
-                        AND l.changed_at = (SELECT MAX(l2.changed_at)
-                        FROM car_status_log AS l2 WHERE l2.car_id = c.id)
-                    """;
+                SELECT car.*
+                FROM car
+                JOIN car_status_log AS current_status ON current_status.car_id = car.id
+                WHERE current_status.status = ?
+                  AND current_status.id = (
+                      SELECT status_history.id
+                      FROM car_status_log AS status_history
+                      WHERE status_history.car_id = car.id
+                      ORDER BY status_history.changed_at DESC, status_history.id DESC
+                      LIMIT 1
+                  )
+                """;
 
         return jdbcTemplate.query(sql, carRowMapper, status);
     }
@@ -201,10 +208,17 @@ public class CarRepo {
 
     public int countCarsByStatus(String status) {
         String sql = """
-                        SELECT COUNT(*) FROM car AS c JOIN car_status_log AS l ON l.car_id = c.id
-                        WHERE l.status = ?
-                        AND l.changed_at = (SELECT MAX(l2.changed_at)
-                        FROM car_status_log AS l2 WHERE l2.car_id = c.id)
+                SELECT COUNT(*)
+                FROM car
+                JOIN car_status_log AS current_status ON current_status.car_id = car.id
+                WHERE current_status.status = ?
+                  AND current_status.id = (
+                      SELECT status_history.id
+                      FROM car_status_log AS status_history
+                      WHERE status_history.car_id = car.id
+                      ORDER BY status_history.changed_at DESC, status_history.id DESC
+                      LIMIT 1
+                  )
                 """;
 
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, status);

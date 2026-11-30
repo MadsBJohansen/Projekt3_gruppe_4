@@ -45,6 +45,15 @@
                 </div>
             </div>
 
+            <p>Status <strong th:text="${currentCarStatus}"></strong></p>
+            <p class="error" th:if="${removeCarError}" th:text="${removeCarError}" role="alert"></p>
+
+            <form th:if="${currentCarStatus != 'DISCHARGED'}"
+                  th:action="@{/car/removeFromRental}" method="post">
+                <input type="hidden" name="carId" th:value="${car.id}">
+                <button class="btn" type="submit">Remove from rental</button>
+            </form>
+
             <button class="btn" type="button" popovertarget="edit-car">Edit car</button>
 
             <div id="edit-car" popover class="modal modal-lg" th:object="${car}">
