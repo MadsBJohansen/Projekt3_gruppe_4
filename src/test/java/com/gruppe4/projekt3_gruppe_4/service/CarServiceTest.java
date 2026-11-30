@@ -169,6 +169,28 @@ class CarServiceTest {
         assertInvalidPrice(new BigDecimal("-0.01"));
     }
 
+    @Test
+    void shouldDischargeAvailableCar() {
+        when(carRepo.findCurrentStatus(1)).thenReturn("AVAILABLE");
+
+        carService.removeCar(1);
+
+        verify(carRepo).saveStatus(1, "DISCHARGED");
+    }
+
+    @Test
+    void shouldRejectRemovingRentedCar() {
+        when(carRepo.findCurrentStatus(1)).thenReturn("RENTED");
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> carService.removeCar(1)
+        );
+
+        assertEquals("This car is currently rented.", exception.getMessage());
+        verify(carRepo, never()).saveStatus(anyInt(), anyString());
+    }
+
     private void assertInvalidPrice(BigDecimal price) {
         car.setBasePrice(price);
         assertThrows(IllegalArgumentException.class, () -> carService.createCar(car));

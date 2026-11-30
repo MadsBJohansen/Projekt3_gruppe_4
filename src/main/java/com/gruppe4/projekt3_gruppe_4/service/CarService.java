@@ -42,6 +42,14 @@ public class CarService {
     }
 
 
+    public void removeCar(int carId) {
+        if (CarStatus.RENTED.name().equals(getCurrentStatus(carId))) {
+            throw new IllegalArgumentException("This car is currently rented.");
+        }
+
+        changeStatus(carId, CarStatus.DISCHARGED);
+    }
+
     @Transactional
     public void createCar(Car car) {
         validateRequiredFields(car);

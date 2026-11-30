@@ -38,11 +38,29 @@ public class CarController {
         try {
             Car car = carService.findById(carId);
             model.addAttribute("car", car);
+            model.addAttribute("currentCarStatus", carService.getCurrentStatus(carId));
             model.addAttribute("locations", locationService.findAllLocations());
             return "car";
         } catch (IllegalArgumentException e) {
             return "redirect:/car/showCars";
         }
+    }
+
+    @PostMapping("/car/removeFromRental")
+    public String removeCar(@RequestParam int carId, Model model, HttpSession session) {
+        if (session.getAttribute("user") == null) {
+            return "redirect:/";
+        }
+
+        try {
+            carService.findById(carId);
+            carService.removeCar(carId);
+        } catch (IllegalArgumentException exception) {
+            model.addAttribute("removeCarError", exception.getMessage());
+            return showCar(model, carId, session);
+        }
+
+        return "redirect:/car/" + carId + "/showCar";
     }
 
     @PostMapping("/car/editCar")
