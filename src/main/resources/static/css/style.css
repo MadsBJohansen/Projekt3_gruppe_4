@@ -499,6 +499,23 @@ a {
     margin-top: 16px;
 }
 
+.car-status-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.car-status-actions .btn {
+    border: 1px solid var(--border-color);
+    background: var(--surface-color);
+    color: var(--text-color);
+}
+
+.car-status-actions .btn:hover {
+    background: var(--background-color);
+}
+
 .damage-layout {
     display: grid;
     grid-template-columns: 300px 1fr;
