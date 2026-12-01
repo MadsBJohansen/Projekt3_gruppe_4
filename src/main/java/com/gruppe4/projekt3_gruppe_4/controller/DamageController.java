@@ -1,5 +1,6 @@
 package com.gruppe4.projekt3_gruppe_4.controller;
 
+import com.gruppe4.projekt3_gruppe_4.enums.Role;
 import com.gruppe4.projekt3_gruppe_4.model.Contract;
 import com.gruppe4.projekt3_gruppe_4.model.Damage;
 import com.gruppe4.projekt3_gruppe_4.model.DamageReport;
@@ -70,10 +71,14 @@ public class DamageController {
     }
 
     @PostMapping("/damage-reports/create")
-    public String createDamageReport(@RequestParam int contractId, HttpSession session) {
+    public String createDamageReport(@RequestParam int contractId, HttpSession session, Model model) {
         User user = (User) session.getAttribute("user");
         if (user == null) {
             return "redirect:/";
+        }
+        if (!user.hasRole(Role.DAMAGE_AND_REPAIR)) {
+            model.addAttribute("error", "Only Damage and Repair can create new damage reports");
+            return showDamageReports(model, session);
         }
         try {
             int reportId = damageService.createDamageReport(contractId, user.getId());
@@ -87,8 +92,13 @@ public class DamageController {
 
     @PostMapping("/damage/add")
     public String addDamage(@ModelAttribute("damage")Damage damage, HttpSession session, Model model) {
-        if (session.getAttribute("user") == null) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
             return "redirect:/";
+        }
+        if (!user.hasRole(Role.DAMAGE_AND_REPAIR)) {
+            model.addAttribute("error", "Only Damage and Repair can add new damages to reports");
+            return showDamageReport(damage.getDamageReportId() ,model, session);
         }
         try {
             damageService.addDamage(damage);
@@ -100,18 +110,28 @@ public class DamageController {
     }
 
     @PostMapping("/damage-reports/{reportId}/finish")
-    public String finishReport(@PathVariable int reportId, HttpSession session) {
-        if (session.getAttribute("user") == null) {
+    public String finishReport(@PathVariable int reportId, HttpSession session, Model model) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
             return "redirect:/";
+        }
+        if (!user.hasRole(Role.DAMAGE_AND_REPAIR)) {
+            model.addAttribute("error", "Only Damage and Repair can finish reports");
+            return showDamageReport(reportId ,model, session);
         }
         damageService.finishReport(reportId);
         return "redirect:/damage-reports";
     }
 
     @PostMapping("/damage-reports/{reportId}/damages/{damageId}/delete")
-    public String deleteDamage(@PathVariable int reportId, @PathVariable int damageId, HttpSession session) {
-        if (session.getAttribute("user") == null) {
+    public String deleteDamage(@PathVariable int reportId, @PathVariable int damageId, HttpSession session, Model model) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
             return "redirect:/";
+        }
+        if (!user.hasRole(Role.DAMAGE_AND_REPAIR)) {
+            model.addAttribute("error", "Only Damage and Repair can remove damages from reports");
+            return showDamageReport(reportId, model, session);
         }
         damageService.deleteDamage(damageId);
         return "redirect:/damage-reports/" + reportId;

@@ -2,6 +2,7 @@ package com.gruppe4.projekt3_gruppe_4.controller;
 
 import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
 import com.gruppe4.projekt3_gruppe_4.exceptions.ContractException;
+import com.gruppe4.projekt3_gruppe_4.enums.Role;
 import com.gruppe4.projekt3_gruppe_4.model.Contract;
 import com.gruppe4.projekt3_gruppe_4.model.User;
 import com.gruppe4.projekt3_gruppe_4.service.CarService;
@@ -80,10 +81,14 @@ public class ContractController {
     @PostMapping("/contract/createContract")
     public String createContract(@ModelAttribute Contract contract, Model model, HttpSession session){
 
-        if(session.getAttribute("user") == null){
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
             return "redirect:/";
         }
-        User user = (User)session.getAttribute("user");
+        if (!user.hasRole(Role.DATA_REGISTRATION)) {
+            model.addAttribute("error", "Only Data Registration can create new contracts");
+            return showContracts(model, session);
+        }
         contract.setUserId(user.getId());
         contractService.createContract(contract);
 
@@ -91,7 +96,15 @@ public class ContractController {
     }
 
     @PostMapping("/contract/cancelContract")
-    public String cancelContract(@RequestParam int id){
+    public String cancelContract(@RequestParam int id, HttpSession session, Model model){
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return "redirect:/";
+        }
+        if (!user.hasRole(Role.DATA_REGISTRATION)) {
+            model.addAttribute("error", "Only Data Registration can cancel contracts");
+            return showContract(id, model, session);
+        }
         contractService.cancelContract(id);
         return "redirect:/contract/showContracts";
 

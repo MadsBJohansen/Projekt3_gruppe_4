@@ -10,51 +10,79 @@
         <header th:replace="~{fragments/header :: header}"></header>
 
         <main class="page">
-            <div class="workspace-grid" th:object="${car}">
-                <div class="card">
-                    <span th:text="*{vin}">VIN</span>
+            <div class="page-header">
+                <h1 th:text="'Car ID: ' + ${car.id}"></h1>
+                <button class="btn" type="button" popovertarget="edit-car">Edit car</button>
+            </div>
+            <p class="error" th:if="${error}" th:text="${error}"></p>
+            <section class="panel" th:object="${car}">
+                <div class="car-title">
+                    <h2 th:text="|*{brand} *{model}|">Car details</h2>
                 </div>
-                <div class="card">
-                    <span th:text="*{licensePlate}">License plate</span>
+
+                <div class="info-grid">
+                    <div class="info-box">
+                        <span class="info-label">VIN</span>
+                        <span th:text="*{vin}"></span>
+                    </div>
+                    <div class="info-box">
+                        <span class="info-label">License plate</span>
+                        <span th:text="*{licensePlate}"></span>
+                    </div>
+                    <div class="info-box">
+                        <span class="info-label">Trim level</span>
+                        <span th:text="*{trimLevel}"></span>
+                    </div>
+                    <div class="info-box">
+                        <span class="info-label">Year</span>
+                        <span th:text="*{year}"></span>
+                    </div>
+                    <div class="info-box">
+                        <span class="info-label">Mileage (km)</span>
+                        <span th:text="*{mileage}"></span>
+                    </div>
+                    <div class="info-box">
+                        <span class="info-label">Base price (DKK)</span>
+                        <span th:text="*{basePrice}"></span>
+                    </div>
+                    <div class="info-box">
+                        <span class="info-label">CO₂ emissions (g/km)</span>
+                        <span th:text="*{co2Emission}"></span>
+                    </div>
+                    <div class="info-box">
+                        <span class="info-label">Location</span>
+                        <span th:each="location : ${locations}"
+                              th:if="${location.id == car.currentLocationId}"
+                              th:text="${location.name}"></span>
+                    </div>
                 </div>
-                <div class="card">
-                    <span th:text="*{brand}">Brand</span>
-                </div>
-                <div class="card">
-                    <span th:text="*{model}">Model</span>
-                </div>
-                <div class="card">
-                    <span th:text="*{trimLevel}">Trim level</span>
-                </div>
-                <div class="card">
-                    <span th:text="*{year}">Year</span>
-                </div>
-                <div class="card">
-                    <span th:text="*{mileage}">Mileage (km)</span>
-                </div>
-                <div class="card">
-                    <span th:text="*{basePrice}">Base price (DKK)</span>
-                </div>
-                <div class="card">
-                    <span th:text="*{co2Emission}">CO2 emission (g/km)</span>
-                </div>
-                <div class="card">
-                    <span th:each="location : ${locations}"
-                        th:if="${location.id == car.currentLocationId}"
-                        th:text="${location.name}">Location</span>
-                </div>
+            </section>
+
+            <div class="car-status-actions">
+                <p>Car status <span class="badge" th:text="${currentCarStatus}"></span></p>
+
+                <button class="btn" type="button" th:if="${currentCarStatus != 'DISCHARGED'}"
+                        popovertarget="confirm-remove-car">Remove from rental</button>
             </div>
 
-            <p>Status <strong th:text="${currentCarStatus}"></strong></p>
-            <p class="error" th:if="${removeCarError}" th:text="${removeCarError}" role="alert"></p>
+            <div id="confirm-remove-car" class="modal modal-sm" popover
+                 th:if="${currentCarStatus != 'DISCHARGED'}"
+                 role="dialog" aria-labelledby="remove-car-title" aria-describedby="remove-car-description">
+                <form class="form" th:action="@{/car/removeFromRental}" method="post">
+                    <input type="hidden" name="carId" th:value="${car.id}">
+                    <h2 id="remove-car-title">Remove this car from rental?</h2>
+                    <p id="remove-car-description">This car will no longer be available for new rental contracts.</p>
+                    <div class="form-actions">
+                        <button class="btn" type="button" popovertarget="confirm-remove-car"
+                                popovertargetaction="hide" autofocus>Cancel</button>
+                        <button class="btn" type="submit">Remove from rental</button>
+                    </div>
+                </form>
+            </div>
 
-            <form th:if="${currentCarStatus != 'DISCHARGED'}"
-                  th:action="@{/car/removeFromRental}" method="post">
-                <input type="hidden" name="carId" th:value="${car.id}">
-                <button class="btn" type="submit">Remove from rental</button>
-            </form>
+            <p class="error" th:if="${removeCarError}"
+               th:text="${removeCarError}" role="alert"></p>
 
-            <button class="btn" type="button" popovertarget="edit-car">Edit car</button>
 
             <div id="edit-car" popover class="modal modal-lg" th:object="${car}">
                 <form class="form form-grid" th:action="@{/car/editCar}" method="post">
