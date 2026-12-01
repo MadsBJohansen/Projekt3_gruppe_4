@@ -88,7 +88,12 @@ public class ContractController {
             return showContracts(model, session);
         }
         contract.setUserId(user.getId());
-        contractService.createContract(contract);
+        try {
+            contractService.createContract(contract);
+        } catch (ContractException e) {
+            model.addAttribute("error", e.getMessage());
+            return showContracts(model, session);
+        }
 
         return "redirect:/contract/showContracts";
     }

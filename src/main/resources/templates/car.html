@@ -18,6 +18,9 @@
             <section class="panel" th:object="${car}">
                 <div class="car-title">
                     <h2 th:text="|*{brand} *{model}|">Car details</h2>
+                    <span class="badge"
+                          th:classappend="|car-status-${currentCarStatus}|"
+                          th:text="${currentCarStatus == null ? 'Unknown' : #strings.capitalize(#strings.toLowerCase(#strings.replace(currentCarStatus, '_', ' ')))}"></span>
                 </div>
 
                 <div class="info-grid">
@@ -58,11 +61,8 @@
                 </div>
             </section>
 
-            <div class="car-status-actions">
-                <p>Car status <span class="badge" th:text="${currentCarStatus}"></span></p>
-
-                <button class="btn" type="button" th:if="${currentCarStatus != 'DISCHARGED'}"
-                        popovertarget="confirm-remove-car">Remove from rental</button>
+            <div class="car-status-actions" th:if="${currentCarStatus != 'DISCHARGED'}">
+                <button class="btn" type="button" popovertarget="confirm-remove-car">Remove from rental</button>
             </div>
 
             <div id="confirm-remove-car" class="modal modal-sm" popover
@@ -154,7 +154,7 @@
                     </div>
                     <div class="form-actions span-all">
                         <button type="submit" class="btn">Update</button>
-                        <button type="button" popovertarget="edit-car" popovertargetaction="hide" class="btn">Cancel</button>
+                        <button type="button" popovertarget="edit-car" popovertargetaction="hide" class="btn">Close editor</button>
                     </div>
                 </form>
 
