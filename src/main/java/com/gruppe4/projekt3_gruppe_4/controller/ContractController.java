@@ -14,6 +14,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 @Controller
 public class ContractController {
     private final ContractService contractService;
@@ -68,12 +72,26 @@ public class ContractController {
             return "redirect:/";
         }
 
-        model.addAttribute("contracts", contractService.findAllContracts());
+        List<Contract> contracts = new ArrayList<>(contractService.findAllContracts());
+        contracts.sort(Comparator.comparingInt(this::contractStatusOrder)
+                .thenComparing(Contract::getStartDate, Comparator.reverseOrder())
+                .thenComparing(Contract::getId, Comparator.reverseOrder()));
+        model.addAttribute("contracts", contracts);
         model.addAttribute("cars", carService.findAllCars());
         model.addAttribute("customers", customerService.findAllCustomers());
         model.addAttribute("contract", new Contract());
         model.addAttribute("locations", locationService.findAllLocations());
         return "contracts";
+    }
+
+    private int contractStatusOrder(Contract contract) {
+        if (contract.getCanceledAt() != null) {
+            return 3;
+        }
+        if (contract.getCarReturnDate() != null) {
+            return 2;
+        }
+        return 1;
     }
 
     @PostMapping("/contract/createContract")
