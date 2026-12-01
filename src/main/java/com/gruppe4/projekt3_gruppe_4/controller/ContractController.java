@@ -82,7 +82,7 @@ public class ContractController {
         contract.setUserId(user.getId());
         contractService.createContract(contract);
 
-        return "redirect:/showContracts";
+        return "redirect:/contract/showContracts";
     }
 
     @PostMapping("/contract/cancelContract")
