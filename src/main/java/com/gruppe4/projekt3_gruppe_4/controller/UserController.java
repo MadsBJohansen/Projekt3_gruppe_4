@@ -1,11 +1,13 @@
 package com.gruppe4.projekt3_gruppe_4.controller;
 
+import com.gruppe4.projekt3_gruppe_4.enums.Role;
 import com.gruppe4.projekt3_gruppe_4.model.Car;
 import com.gruppe4.projekt3_gruppe_4.model.Customer;
 import com.gruppe4.projekt3_gruppe_4.model.ZipCode;
 import com.gruppe4.projekt3_gruppe_4.service.*;
 import com.gruppe4.projekt3_gruppe_4.model.User;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.boot.Banner;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,15 +20,17 @@ public class UserController {
     private final CustomerService customerService;
     private final LocationService locationService;
     private final ZipCodeService zipCodeService;
+    private final UserService userService;
 
     public UserController(CarService carService,
                           CustomerService customerService,
                           LocationService locationService,
-                          ZipCodeService zipCodeService) {
+                          ZipCodeService zipCodeService, UserService userService) {
         this.carService = carService;
         this.customerService = customerService;
         this.locationService = locationService;
         this.zipCodeService = zipCodeService;
+        this.userService = userService;
     }
 
     @GetMapping("/user/showUser-page")
@@ -42,5 +46,30 @@ public class UserController {
         model.addAttribute("cars", carService.findAllCars());
 
         return "user-page";
+    }
+
+    @PostMapping("")
+    public String createUser() {
+        return "";
+    }
+
+    @GetMapping("")
+    public String showCreateUser() {
+        return "";
+    }
+
+    @GetMapping("/user/showUsers")
+    public String showUsers(HttpSession session, Model model, Role role) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return "redirect:/";
+        }
+        if (!user.hasRole(Role.ADMIN)) {
+            model.addAttribute("error", "Only the administrator of this site can access, the userlist");
+            return showUserPage(model, session);
+        }
+
+        model.addAttribute("userlist", userService.findAllUsers());
+        return "show-users";
     }
 }

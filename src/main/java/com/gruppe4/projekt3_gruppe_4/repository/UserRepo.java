@@ -8,6 +8,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import java.sql.SQLException;
+import java.util.List;
 
 @Repository
 public class UserRepo {
@@ -42,9 +43,19 @@ public class UserRepo {
                     user.getLastName(),
                     user.getUsername(),
                     user.getPasswordHash(),
-                    user.getRole());
+                    user.getRole().name());
         } catch (EmptyResultDataAccessException e) {
             throw new RuntimeException("Could not save user", e);
         }
+    }
+
+    public List<User> findAllUsers() {
+        String sql = "SELECT * FROM user";
+        return jdbcTemplate.query(sql, userRowMapper);
+    }
+
+    public List<User> findAllUsersByRole(Role role) {
+        String sql = "SELECT * FROM user WHERE role = ?";
+        return jdbcTemplate.query(sql, userRowMapper, role.name());
     }
 }
