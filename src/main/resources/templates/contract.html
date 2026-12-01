@@ -14,7 +14,21 @@
   <div class="page-header">
     <h1 th:text="'Contract ID: ' + ${contract.id}"></h1>
     <button class="btn" type="button" popovertarget="edit-contract">Edit contract</button>
+
+      <details class="create-dropdown">
+        <summary class="btn">Set Status</summary>
+        <div class="dropdown-content">
+          <form class="form-inline" th:each="status : ${statusChoice}"
+                th:action="@{/contract/changeContractStatus}" method="post">
+            <input type="hidden" name="carId" th:value="${car.id}">
+            <input type="hidden" name="contractId" th:value="${contract.id}">
+            <input type="hidden" name="status" th:value="${status}">
+            <button class="btn" type="submit" th:text="${status}"></button>
+          </form>
+        </div>
+      </details>
   </div>
+
 
   <p th:if="${error}" th:text="${error}"></p>
 

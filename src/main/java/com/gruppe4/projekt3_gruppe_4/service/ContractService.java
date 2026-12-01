@@ -141,5 +141,13 @@ public class ContractService {
         LocalDateTime canceledAt = now();
         contractRepo.cancelContract(id, canceledAt);
     }
+
+    public void changeContractStatus(int carId, CarStatus status) throws ContractException{
+        if (status.name().equals("RETURNED") || status.name().equals("READY_FOR_PICKUP") ){
+            carService.changeStatus(carId, status);
+        }else {
+            throw new ContractException("Illegal status change!");
+        }
+    }
 }
 
