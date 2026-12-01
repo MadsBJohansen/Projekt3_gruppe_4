@@ -1,7 +1,9 @@
 package com.gruppe4.projekt3_gruppe_4.controller;
 
+import com.gruppe4.projekt3_gruppe_4.enums.Role;
 import com.gruppe4.projekt3_gruppe_4.exceptions.CustomerException;
 import com.gruppe4.projekt3_gruppe_4.model.Customer;
+import com.gruppe4.projekt3_gruppe_4.model.User;
 import com.gruppe4.projekt3_gruppe_4.model.ZipCode;
 import com.gruppe4.projekt3_gruppe_4.service.CustomerService;
 import com.gruppe4.projekt3_gruppe_4.service.ZipCodeService;
@@ -38,8 +40,13 @@ public class CustomerController {
     @PostMapping("/customer/createCustomer")
     public String createCustomer(@ModelAttribute Customer customer,
                                  Model model, HttpSession session){
-        if(session.getAttribute("user") == null){
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
             return "redirect:/";
+        }
+        if (!user.hasRole(Role.DATA_REGISTRATION)) {
+            model.addAttribute("error", "Only Data Registration can create new customers");
+            return showCustomers(model ,session);
         }
         try {
             customerService.createCustomer(customer);
@@ -54,8 +61,13 @@ public class CustomerController {
     @PostMapping("/customer/updateCustomer")
     public String updateCustomer(@ModelAttribute Customer customer, Model model, HttpSession session){
 
-        if(session.getAttribute("user") == null){
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
             return "redirect:/";
+        }
+        if (!user.hasRole(Role.DATA_REGISTRATION)) {
+            model.addAttribute("error", "Only Data Registration can edit customers");
+            return showCustomer(customer.getId(), model, session);
         }
 
         try {
@@ -72,8 +84,13 @@ public class CustomerController {
 
     @PostMapping("/customer/archiveCustomer")
     public String archiveCustomer(@RequestParam int customerId, Model model, HttpSession session){
-        if (session.getAttribute("user") == null){
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
             return "redirect:/";
+        }
+        if (!user.hasRole(Role.DATA_REGISTRATION)) {
+            model.addAttribute("error", "Only Data Registration can edit cars");
+            return showCustomer(customerId, model, session);
         }
         try {
             Customer customer = customerService.findById(customerId);

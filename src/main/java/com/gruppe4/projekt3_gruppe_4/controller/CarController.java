@@ -1,6 +1,8 @@
 package com.gruppe4.projekt3_gruppe_4.controller;
 
+import com.gruppe4.projekt3_gruppe_4.enums.Role;
 import com.gruppe4.projekt3_gruppe_4.model.Car;
+import com.gruppe4.projekt3_gruppe_4.model.User;
 import com.gruppe4.projekt3_gruppe_4.service.LocationService;
 import com.gruppe4.projekt3_gruppe_4.service.CarService;
 import jakarta.servlet.http.HttpSession;
@@ -50,8 +52,13 @@ public class CarController {
 
     @PostMapping("/car/removeFromRental")
     public String removeCar(@RequestParam int carId, Model model, HttpSession session) {
-        if (session.getAttribute("user") == null) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
             return "redirect:/";
+        }
+        if (!user.hasRole(Role.DATA_REGISTRATION)) {
+            model.addAttribute("error", "Only Data Registration can remove cars from rental");
+            return showCar(model, carId, session);
         }
 
         try {
@@ -67,8 +74,13 @@ public class CarController {
 
     @PostMapping("/car/editCar")
     public String editCar(@ModelAttribute Car car, Model model, HttpSession session){
-        if(session.getAttribute("user") == null){
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
             return "redirect:/";
+        }
+        if (!user.hasRole(Role.DATA_REGISTRATION)) {
+            model.addAttribute("error", "Only Data Registration can edit cars");
+            return showCar(model, car.getId(), session);
         }
         carService.updateCar(car);
         return "redirect:/car/"+ car.getId() + "/showCar";
@@ -79,7 +91,6 @@ public class CarController {
         if (session.getAttribute("user") == null) {
             return "redirect:/";
         }
-
 
         model.addAttribute("car", new Car());
         model.addAttribute("locations", locationService.findAllLocations());
@@ -95,8 +106,12 @@ public class CarController {
             @RequestParam(defaultValue = "false") boolean fromCars,
             Model model,
             HttpSession session) {
-        if (session.getAttribute("user") == null) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
             return "redirect:/";
+        }
+        if (!user.hasRole(Role.DATA_REGISTRATION)) {
+            return showCreateCarError(model, fromCars, "Only Data Registration can add new cars");
         }
 
         if (bindingResult.hasErrors()) {
