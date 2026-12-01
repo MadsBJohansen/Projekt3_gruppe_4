@@ -24,6 +24,7 @@ public class ContractRepo {
                     rs.getInt("user_id"),
                     rs.getDate("start_date").toLocalDate(),
                     rs.getObject("car_return_date", LocalDate.class),
+                    rs.getObject("return_mileage", Integer.class),
                     rs.getObject("canceled_at", LocalDateTime.class),
                     rs.getInt("period"),
                     rs.getBigDecimal("monthly_price"));
@@ -39,6 +40,18 @@ public class ContractRepo {
                 contract.getPeriod(),
                 contract.getMonthlyPrice());
 
+    }
+
+    public int registerReturn(int contractId, LocalDate returnDate, int returnMileage) {
+        String sql = """
+            UPDATE contract
+            SET car_return_date = ?, return_mileage = ?
+            WHERE id = ?
+              AND car_return_date IS NULL
+              AND canceled_at IS NULL
+            """;
+
+        return jdbcTemplate.update(sql, returnDate, returnMileage, contractId);
     }
 
     public Contract findById(int id) {

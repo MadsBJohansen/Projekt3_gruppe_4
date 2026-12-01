@@ -47,8 +47,8 @@
                         <span th:text="${endDate}"></span>
                     </div>
                     <div class="info-box">
-                        <span class="info-label">Mileage</span>
-                        <span th:text="${car.mileage} + ' km'"></span>
+                        <span class="info-label">Mileage at return</span>
+                        <span th:text="${contract.returnMileage != null ? contract.returnMileage + ' km' : 'Not recorded'}"></span>
                     </div>
                 </div>
             </section>

@@ -27,6 +27,10 @@ public class CarService {
         carRepo.update(car);
     }
 
+    public void updateMileage(int carId, int mileage) {
+        carRepo.updateMileage(carId, mileage);
+    }
+
     public void changeStatus(int carId, CarStatus status) {
         carRepo.saveStatus(carId, status.name());
     }

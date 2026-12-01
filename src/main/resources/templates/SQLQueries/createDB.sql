@@ -92,6 +92,7 @@ CREATE TABLE contract
     user_id         	    INT  			NOT NULL,
     start_date      	    DATE 			NOT NULL,
     car_return_date 	    DATE,
+    return_mileage 	        INT,
     canceled_at     	    DATETIME,
     period	 	            INT  			NOT NULL,
     monthly_price	        DECIMAL(10,2)	NOT NULL,
