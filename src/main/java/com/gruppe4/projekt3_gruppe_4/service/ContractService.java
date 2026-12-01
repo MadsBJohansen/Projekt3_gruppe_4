@@ -163,6 +163,11 @@ public class ContractService {
         return carStatusChangeError(contract) == null;
     }
 
+    public boolean isLatestContract(Contract contract) {
+        Integer latestId = contractRepo.findLatestContractId(contract.getCarId());
+        return latestId != null && latestId == contract.getId();
+    }
+
     public void changeContractStatus(Contract contract, CarStatus status) {
         if (status != CarStatus.READY_FOR_PICKUP) {
             throw new ContractException("Illegal status change!");
@@ -180,8 +185,7 @@ public class ContractService {
         if (contract.getCanceledAt() != null) {
             return "You cannot change the car status from a canceled contract.";
         }
-        Integer latestContractId = contractRepo.findLatestContractId(contract.getCarId());
-        if (latestContractId == null || latestContractId != contract.getId()) {
+        if (!isLatestContract(contract)) {
             return "Car status can only be changed from the latest contract.";
         }
         String currentStatus = carService.getCurrentStatus(contract.getCarId());
