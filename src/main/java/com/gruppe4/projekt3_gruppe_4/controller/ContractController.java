@@ -37,17 +37,15 @@ public class ContractController {
             return "redirect:/";
         }
 
-        CarStatus[] statusChoice = {CarStatus.READY_FOR_PICKUP};
-
         Contract contract = contractService.findById(id);
-        model.addAttribute("contract", contractService.findById(id));
+        model.addAttribute("contract", contract);
         model.addAttribute("car", carService.findById(contract.getCarId()));
         model.addAttribute("customer", customerService.findById(contract.getCustomerId()));
         model.addAttribute("location", locationService.findById(contract.getLocationId()));
         model.addAttribute("customers", customerService.findAllCustomers());
         model.addAttribute("cars", carService.findAllCars());
         model.addAttribute("locations", locationService.findAllLocations());
-        model.addAttribute("statusChoice", statusChoice);
+        model.addAttribute("canSetCarStatus", contractService.canSetCarStatus(contract));
 
 
         return "contract";
@@ -90,7 +88,12 @@ public class ContractController {
             return showContracts(model, session);
         }
         contract.setUserId(user.getId());
-        contractService.createContract(contract);
+        try {
+            contractService.createContract(contract);
+        } catch (ContractException e) {
+            model.addAttribute("error", e.getMessage());
+            return showContracts(model, session);
+        }
 
         return "redirect:/contract/showContracts";
     }
@@ -138,14 +141,14 @@ public class ContractController {
     public String changeContractStatus(Model model,
                                        @RequestParam CarStatus status,
                                        @RequestParam int contractId,
-                                       @RequestParam int carId,
                                        HttpSession session){
 
         if(session.getAttribute("user") == null){
             return "redirect:/";
         }
+        Contract contract = contractService.findById(contractId);
         try {
-            contractService.changeContractStatus(carId, status);
+            contractService.changeContractStatus(contract, status);
             return "redirect:/contract/" + contractId + "/showContract";
 
         } catch (ContractException e) {
