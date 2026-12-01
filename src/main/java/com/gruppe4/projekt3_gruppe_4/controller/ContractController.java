@@ -1,5 +1,7 @@
 package com.gruppe4.projekt3_gruppe_4.controller;
 
+import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
+import com.gruppe4.projekt3_gruppe_4.exceptions.ContractException;
 import com.gruppe4.projekt3_gruppe_4.enums.Role;
 import com.gruppe4.projekt3_gruppe_4.model.Contract;
 import com.gruppe4.projekt3_gruppe_4.model.User;
@@ -35,6 +37,8 @@ public class ContractController {
             return "redirect:/";
         }
 
+        CarStatus[] statusChoice = {CarStatus.RETURNED, CarStatus.READY_FOR_PICKUP};
+
         Contract contract = contractService.findById(id);
         model.addAttribute("contract", contractService.findById(id));
         model.addAttribute("car", carService.findById(contract.getCarId()));
@@ -43,6 +47,7 @@ public class ContractController {
         model.addAttribute("customers", customerService.findAllCustomers());
         model.addAttribute("cars", carService.findAllCars());
         model.addAttribute("locations", locationService.findAllLocations());
+        model.addAttribute("statusChoice", statusChoice);
 
 
         return "contract";
@@ -103,6 +108,26 @@ public class ContractController {
         contractService.cancelContract(id);
         return "redirect:/contract/showContracts";
 
+    }
+
+    @PostMapping("/contract/changeContractStatus")
+    public String changeContractStatus(Model model,
+                                       @RequestParam CarStatus status,
+                                       @RequestParam int contractId,
+                                       @RequestParam int carId,
+                                       HttpSession session){
+
+        if(session.getAttribute("user") == null){
+            return "redirect:/";
+        }
+        try {
+            contractService.changeContractStatus(carId, status);
+            return "redirect:/contract/" + contractId + "/showContract";
+
+        } catch (ContractException e) {
+            model.addAttribute("error", e.getMessage());
+            return "contract";
+        }
     }
 
 }
