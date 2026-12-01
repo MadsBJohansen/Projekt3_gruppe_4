@@ -137,13 +137,30 @@ public class ContractService {
         return contractRepo.findById(contractId);
     }
 
+    @Transactional
+    public void registerReturn(int contractId, int returnMileage) {
+        if (returnMileage < 0) {
+            throw new ContractException("Return mileage cannot be negative");
+        }
+
+        Contract contract = findById(contractId);
+        int updated = contractRepo.registerReturn(contractId, LocalDate.now(), returnMileage);
+
+        if (updated == 0) {
+            throw new ContractException("This car has already been returned or the contract has been canceled.");
+        }
+
+        carService.updateMileage(contract.getCarId(), returnMileage);
+        carService.changeStatus(contract.getCarId(), CarStatus.RETURNED);
+    }
+
     public void cancelContract(int id){
         LocalDateTime canceledAt = now();
         contractRepo.cancelContract(id, canceledAt);
     }
 
     public void changeContractStatus(int carId, CarStatus status) throws ContractException{
-        if (status.name().equals("RETURNED") || status.name().equals("READY_FOR_PICKUP") ){
+        if (status == CarStatus.READY_FOR_PICKUP) {
             carService.changeStatus(carId, status);
         }else {
             throw new ContractException("Illegal status change!");

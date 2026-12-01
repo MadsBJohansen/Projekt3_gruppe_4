@@ -37,7 +37,7 @@ public class ContractController {
             return "redirect:/";
         }
 
-        CarStatus[] statusChoice = {CarStatus.RETURNED, CarStatus.READY_FOR_PICKUP};
+        CarStatus[] statusChoice = {CarStatus.READY_FOR_PICKUP};
 
         Contract contract = contractService.findById(id);
         model.addAttribute("contract", contractService.findById(id));
@@ -95,6 +95,30 @@ public class ContractController {
         return "redirect:/contract/showContracts";
     }
 
+    @PostMapping("/contract/registerReturn")
+    public String registerReturn(@RequestParam int id,
+                                 @RequestParam int returnMileage,
+                                 HttpSession session,
+                                 Model model) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return "redirect:/";
+        }
+        if (!user.hasRole(Role.DATA_REGISTRATION)) {
+            model.addAttribute("error", "Only Data Registration can register returns");
+            return showContract(id, model, session);
+        }
+
+        try {
+            contractService.registerReturn(id, returnMileage);
+        } catch (ContractException e) {
+            model.addAttribute("error", e.getMessage());
+            return showContract(id, model, session);
+        }
+
+        return "redirect:/contract/" + id + "/showContract";
+    }
+
     @PostMapping("/contract/cancelContract")
     public String cancelContract(@RequestParam int id, HttpSession session, Model model){
         User user = (User) session.getAttribute("user");
@@ -126,7 +150,7 @@ public class ContractController {
 
         } catch (ContractException e) {
             model.addAttribute("error", e.getMessage());
-            return "contract";
+            return showContract(contractId, model, session);
         }
     }
 

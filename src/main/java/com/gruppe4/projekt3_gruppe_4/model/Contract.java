@@ -13,12 +13,13 @@ private int locationId;
 private int userId;
 private LocalDate startDate;
 private LocalDate carReturnDate;
+private Integer returnMileage;
 private LocalDateTime canceledAt;
 private int period;
 private BigDecimal monthlyPrice;
 
     public Contract(int id, int customerId, int carId, int locationId, int userId, LocalDate startDate,
-                LocalDate carReturnDate, LocalDateTime canceledAt, int period, BigDecimal monthlyPrice) {
+                LocalDate carReturnDate, Integer returnMileage, LocalDateTime canceledAt, int period, BigDecimal monthlyPrice) {
     this.id = id;
     this.customerId = customerId;
     this.carId = carId;
@@ -26,6 +27,7 @@ private BigDecimal monthlyPrice;
     this.userId = userId;
     this.startDate = startDate;
     this.carReturnDate = carReturnDate;
+    this.returnMileage = returnMileage;
     this.canceledAt = canceledAt;
     this.period = period;
     this.monthlyPrice = monthlyPrice;
@@ -99,6 +101,14 @@ private BigDecimal monthlyPrice;
 
     public void setCarReturnDate(LocalDate carReturnDate) {
         this.carReturnDate = carReturnDate;
+    }
+
+    public Integer getReturnMileage() {
+        return returnMileage;
+    }
+
+    public void setReturnMileage(Integer returnMileage) {
+        this.returnMileage = returnMileage;
     }
 
     public LocalDateTime getCanceledAt() {

@@ -75,6 +75,18 @@
     </div>
   </section>
 
+  <form class="form" th:action="@{/contract/registerReturn}" method="post"
+        th:if="${contract.carReturnDate == null and contract.canceledAt == null}">
+    <input type="hidden" name="id" th:value="${contract.id}">
+
+    <div class="form-field">
+      <label for="returnMileage">Mileage at return (km)</label>
+      <input id="returnMileage" name="returnMileage" type="number" min="0" required>
+    </div>
+
+    <button type="submit" class="btn">Register return</button>
+  </form>
+
   <div id="edit-contract" popover class="modal modal-sm">
     <form class="form form-grid" th:object="${contract}" th:action="@{/contract/updateContract}"
           method="post" onsubmit="return confirm('Keep updates?')">

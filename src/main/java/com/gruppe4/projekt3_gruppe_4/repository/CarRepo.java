@@ -39,6 +39,11 @@ public class CarRepo {
         }
     }
 
+    public void updateMileage(int carId, int mileage) {
+        String sql = "UPDATE car SET mileage = ? WHERE id = ?";
+        jdbcTemplate.update(sql, mileage, carId);
+    }
+
     public void update(Car car){
         String sql = """
                         UPDATE car
