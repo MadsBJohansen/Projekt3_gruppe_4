@@ -65,4 +65,16 @@ public class User {
     public void setRole(Role role) {
         this.role = role;
     }
+
+    public boolean hasRole(Role... roles) {
+        if (role == Role.ADMIN) {
+            return true;
+        }
+        for (Role r : roles) {
+            if (role == r) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
