@@ -66,7 +66,7 @@ public class DamageController {
         model.addAttribute("car", carService.findById(contract.getCarId()));
         String currentCarStatus = carService.getCurrentStatus(contract.getCarId());
         model.addAttribute("currentCarStatus", currentCarStatus);
-        model.addAttribute("canSendToRepair", repairEligibilityError(user, contract, currentCarStatus) == null);
+        model.addAttribute("canSendToRepair", getSendToRepairError(user, contract, currentCarStatus) == null);
         model.addAttribute("customer", customerService.findById(contract.getCustomerId()));
         model.addAttribute("damages", damageService.findDamagesByReportId(reportId));
         model.addAttribute("totalCost", damageService.calculateTotalCost(reportId));
@@ -129,7 +129,7 @@ public class DamageController {
         Contract contract = contractService.findById(report.getContractId());
         int carId = contract.getCarId();
 
-        String error = repairEligibilityError(user, contract, carService.getCurrentStatus(carId));
+        String error = getSendToRepairError(user, contract, carService.getCurrentStatus(carId));
         if (error != null) {
             model.addAttribute("error", error);
             return showDamageReport(reportId, model, session);
@@ -139,7 +139,7 @@ public class DamageController {
         return "redirect:/damage-reports/" + reportId;
     }
 
-    private String repairEligibilityError(User user, Contract contract, String currentCarStatus) {
+    private String getSendToRepairError(User user, Contract contract, String currentCarStatus) {
         if (!user.hasRole(Role.DAMAGE_AND_REPAIR)) {
             return "Only Damage and Repair can send cars to repair.";
         }
