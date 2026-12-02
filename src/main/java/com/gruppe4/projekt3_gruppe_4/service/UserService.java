@@ -52,4 +52,8 @@ public class UserService {
     public List<User> findAllUsersByRole(Role role) {
         return userRepo.findAllUsersByRole(role);
     }
+
+    public User findUserById(int id) {
+        return userRepo.findUserById(id);
+    }
 }

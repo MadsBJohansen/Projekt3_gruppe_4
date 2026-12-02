@@ -7,7 +7,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
-import java.sql.SQLException;
 import java.util.List;
 
 @Repository
@@ -29,6 +28,15 @@ public class UserRepo {
         String sql = "SELECT * FROM user WHERE username = ?";
         try {
             return jdbcTemplate.queryForObject(sql, userRowMapper, username);
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        }
+    }
+
+    public User findUserById(int id) {
+        String sql = "SELECT * FROM user WHERE id = ?";
+        try {
+            return jdbcTemplate.queryForObject(sql, userRowMapper, id);
         } catch (EmptyResultDataAccessException e) {
             return null;
         }
@@ -58,4 +66,5 @@ public class UserRepo {
         String sql = "SELECT * FROM user WHERE role = ?";
         return jdbcTemplate.query(sql, userRowMapper, role.name());
     }
+
 }
