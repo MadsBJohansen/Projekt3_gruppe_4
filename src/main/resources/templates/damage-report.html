@@ -30,7 +30,9 @@
             <section class="panel">
                 <div class="car-title">
                     <h2 th:text="${car.brand} + ' ' + ${car.model} + ' · ' + ${car.licensePlate}"></h2>
-                    <span class="badge">Returned</span>
+                    <span class="badge"
+                          th:classappend="|car-status-${currentCarStatus}|"
+                          th:text="${currentCarStatus == null ? 'Unknown' : #strings.capitalize(#strings.toLowerCase(#strings.replace(currentCarStatus, '_', ' ')))}"></span>
                 </div>
 
                 <div class="info-grid">
@@ -47,8 +49,8 @@
                         <span th:text="${endDate}"></span>
                     </div>
                     <div class="info-box">
-                        <span class="info-label">Mileage</span>
-                        <span th:text="${car.mileage} + ' km'"></span>
+                        <span class="info-label">Mileage at return</span>
+                        <span th:text="${contract.returnMileage != null ? contract.returnMileage + ' km' : 'Not recorded'}"></span>
                     </div>
                 </div>
             </section>
@@ -86,9 +88,16 @@
                     <strong th:text="'Total: ' + ${totalCost} + ' DKK'"></strong>
                 </footer>
             </section>
-            <form th:action="@{/damage-reports/{id}/finish(id=${report.id})}" method="post" class="finish-form">
-                <button type="submit" class="btn">Finish Report</button>
-            </form>
+            <div class="finish-form form-actions">
+                <form th:if="${canSendToRepair}"
+                      th:action="@{/damage-reports/{reportId}/send-to-repair(reportId=${report.id})}"
+                      method="post" class="form-inline">
+                    <button type="submit" class="btn">Send to repair</button>
+                </form>
+                <form th:action="@{/damage-reports/{id}/finish(id=${report.id})}" method="post" class="form-inline">
+                    <button type="submit" class="btn">Finish Report</button>
+                </form>
+            </div>
         </div>
     </div>
 </main>

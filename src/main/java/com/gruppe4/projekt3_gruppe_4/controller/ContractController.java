@@ -1,5 +1,7 @@
 package com.gruppe4.projekt3_gruppe_4.controller;
 
+import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
+import com.gruppe4.projekt3_gruppe_4.exceptions.ContractException;
 import com.gruppe4.projekt3_gruppe_4.enums.Role;
 import com.gruppe4.projekt3_gruppe_4.model.Contract;
 import com.gruppe4.projekt3_gruppe_4.model.User;
@@ -11,6 +13,10 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 @Controller
 public class ContractController {
@@ -36,13 +42,14 @@ public class ContractController {
         }
 
         Contract contract = contractService.findById(id);
-        model.addAttribute("contract", contractService.findById(id));
+        model.addAttribute("contract", contract);
         model.addAttribute("car", carService.findById(contract.getCarId()));
         model.addAttribute("customer", customerService.findById(contract.getCustomerId()));
         model.addAttribute("location", locationService.findById(contract.getLocationId()));
         model.addAttribute("customers", customerService.findAllCustomers());
         model.addAttribute("cars", carService.findAllCars());
         model.addAttribute("locations", locationService.findAllLocations());
+        model.addAttribute("canSetCarStatus", contractService.canSetCarStatus(contract));
 
 
         return "contract";
@@ -65,12 +72,26 @@ public class ContractController {
             return "redirect:/";
         }
 
-        model.addAttribute("contracts", contractService.findAllContracts());
+        List<Contract> contracts = new ArrayList<>(contractService.findAllContracts());
+        contracts.sort(Comparator.comparingInt(this::contractStatusOrder)
+                .thenComparing(Contract::getStartDate, Comparator.reverseOrder())
+                .thenComparing(Contract::getId, Comparator.reverseOrder()));
+        model.addAttribute("contracts", contracts);
         model.addAttribute("cars", carService.findAllCars());
         model.addAttribute("customers", customerService.findAllCustomers());
         model.addAttribute("contract", new Contract());
         model.addAttribute("locations", locationService.findAllLocations());
         return "contracts";
+    }
+
+    private int contractStatusOrder(Contract contract) {
+        if (contract.getCanceledAt() != null) {
+            return 3;
+        }
+        if (contract.getCarReturnDate() != null) {
+            return 2;
+        }
+        return 1;
     }
 
     @PostMapping("/contract/createContract")
@@ -85,9 +106,38 @@ public class ContractController {
             return showContracts(model, session);
         }
         contract.setUserId(user.getId());
-        contractService.createContract(contract);
+        try {
+            contractService.createContract(contract);
+        } catch (ContractException e) {
+            model.addAttribute("error", e.getMessage());
+            return showContracts(model, session);
+        }
 
         return "redirect:/contract/showContracts";
+    }
+
+    @PostMapping("/contract/registerReturn")
+    public String registerReturn(@RequestParam int id,
+                                 @RequestParam int returnMileage,
+                                 HttpSession session,
+                                 Model model) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return "redirect:/";
+        }
+        if (!user.hasRole(Role.DATA_REGISTRATION)) {
+            model.addAttribute("error", "Only Data Registration can register returns");
+            return showContract(id, model, session);
+        }
+
+        try {
+            contractService.registerReturn(id, returnMileage);
+        } catch (ContractException e) {
+            model.addAttribute("error", e.getMessage());
+            return showContract(id, model, session);
+        }
+
+        return "redirect:/contract/" + id + "/showContract";
     }
 
     @PostMapping("/contract/cancelContract")
@@ -103,6 +153,26 @@ public class ContractController {
         contractService.cancelContract(id);
         return "redirect:/contract/showContracts";
 
+    }
+
+    @PostMapping("/contract/changeContractStatus")
+    public String changeContractStatus(Model model,
+                                       @RequestParam CarStatus status,
+                                       @RequestParam int contractId,
+                                       HttpSession session){
+
+        if(session.getAttribute("user") == null){
+            return "redirect:/";
+        }
+        Contract contract = contractService.findById(contractId);
+        try {
+            contractService.changeContractStatus(contract, status);
+            return "redirect:/contract/" + contractId + "/showContract";
+
+        } catch (ContractException e) {
+            model.addAttribute("error", e.getMessage());
+            return showContract(contractId, model, session);
+        }
     }
 
 }

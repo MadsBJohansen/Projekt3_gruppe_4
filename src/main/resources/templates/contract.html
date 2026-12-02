@@ -22,7 +22,7 @@
     <div class="car-title">
       <h2 th:text="${car.brand} + ' || ' + ${car.model} + ' || ' + ${car.licensePlate}"></h2>
       <span class="badge badge-canceled" th:if="${contract.canceledAt != null}">Canceled</span>
-      <span class="badge badge-returned" th:if="${contract.canceledAt == null and contract.carReturnDate != null}">Returned</span>
+      <span class="badge badge-returned" th:if="${contract.canceledAt == null and contract.carReturnDate != null}">Completed</span>
       <span class="badge badge-active" th:if="${contract.canceledAt == null and contract.carReturnDate == null}">Active</span>
     </div>
 
@@ -60,7 +60,29 @@
         <span th:text="${contract.canceledAt}"></span>
       </div>
     </div>
+
+    <form class="car-status-actions" th:if="${canSetCarStatus}"
+          th:action="@{/contract/changeContractStatus}" method="post">
+      <input type="hidden" name="contractId" th:value="${contract.id}">
+      <input type="hidden" name="status" value="READY_FOR_PICKUP">
+      <button class="btn" type="submit">Mark ready for pickup</button>
+    </form>
   </section>
+
+  <form class="panel return-panel" th:action="@{/contract/registerReturn}" method="post"
+        aria-labelledby="car-return-heading"
+        th:if="${contract.carReturnDate == null and contract.canceledAt == null}">
+    <input type="hidden" name="id" th:value="${contract.id}">
+
+    <h2 id="car-return-heading">Car return</h2>
+    <div class="return-fields">
+      <div class="form-field">
+        <label for="returnMileage">Mileage at return (km)</label>
+        <input id="returnMileage" name="returnMileage" type="number" min="0" required>
+      </div>
+      <button type="submit" class="btn">Register return</button>
+    </div>
+  </form>
 
   <div id="edit-contract" popover class="modal modal-sm">
     <form class="form form-grid" th:object="${contract}" th:action="@{/contract/updateContract}"
@@ -120,7 +142,7 @@
 
       <div class="form-actions span-all">
         <button type="submit" class="btn">Update</button>
-        <button type="button" popovertarget="edit-contract" popovertargetaction="hide" class="btn">Cancel</button>
+        <button type="button" popovertarget="edit-contract" popovertargetaction="hide" class="btn">Close editor</button>
       </div>
     </form>
 

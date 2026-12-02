@@ -18,16 +18,14 @@ public class DamageRepo {
                     rs.getInt("damage_report_id"),
                     rs.getString("description"),
                     rs.getBigDecimal("repair_cost")));
-    private final RowMapper<DamageReport> damageReportRowMapper = (rs, rowNum) -> {
-        DamageReport report = new DamageReport(
+
+    private final RowMapper<DamageReport> damageReportRowMapper = (rs, rowNum) ->
+        new DamageReport(
                 rs.getInt("id"),
                 rs.getInt("contract_id"),
                 rs.getInt("user_id"),
                 rs.getDate("date").toLocalDate(),
                 rs.getBoolean("finished"));
-
-        return report;
-    };
 
     public DamageRepo(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;

@@ -137,9 +137,65 @@ public class ContractService {
         return contractRepo.findById(contractId);
     }
 
+    @Transactional
+    public void registerReturn(int contractId, int returnMileage) {
+        if (returnMileage < 0) {
+            throw new ContractException("Return mileage cannot be negative");
+        }
+
+        Contract contract = findById(contractId);
+        int updated = contractRepo.registerReturn(contractId, LocalDate.now(), returnMileage);
+
+        if (updated == 0) {
+            throw new ContractException("This car has already been returned or the contract has been canceled.");
+        }
+
+        carService.updateMileage(contract.getCarId(), returnMileage);
+        carService.changeStatus(contract.getCarId(), CarStatus.RETURNED);
+    }
+
     public void cancelContract(int id){
         LocalDateTime canceledAt = now();
         contractRepo.cancelContract(id, canceledAt);
+    }
+
+    public boolean canSetCarStatus(Contract contract) {
+        return carStatusChangeError(contract) == null;
+    }
+
+    public boolean isLatestContract(Contract contract) {
+        Integer latestId = contractRepo.findLatestContractId(contract.getCarId());
+        return latestId != null && latestId == contract.getId();
+    }
+
+    public void changeContractStatus(Contract contract, CarStatus status) {
+        if (status != CarStatus.READY_FOR_PICKUP) {
+            throw new ContractException("Illegal status change!");
+        }
+
+        String error = carStatusChangeError(contract);
+        if (error != null) {
+            throw new ContractException(error);
+        }
+
+        carService.changeStatus(contract.getCarId(), status);
+    }
+
+    private String carStatusChangeError(Contract contract) {
+        if (contract.getCanceledAt() != null) {
+            return "You cannot change the car status from a canceled contract.";
+        }
+        if (!isLatestContract(contract)) {
+            return "Car status can only be changed from the latest contract.";
+        }
+        String currentStatus = carService.getCurrentStatus(contract.getCarId());
+        if (CarStatus.RENTED.name().equals(currentStatus)) {
+            return "This car is currently rented.";
+        }
+        if (CarStatus.READY_FOR_PICKUP.name().equals(currentStatus)) {
+            return "This car is already ready for pickup.";
+        }
+        return null;
     }
 }
 

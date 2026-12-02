@@ -455,6 +455,23 @@ a {
     font-size: 18px;
 }
 
+.return-panel {
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 16px;
+}
+
+.return-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.return-fields input {
+    min-height: 44px;
+}
+
 .car-title {
     display: flex;
     align-items: center;
@@ -467,11 +484,11 @@ a {
 }
 
 .badge {
-    padding: 2px 10px;
+    padding: 4px 10px;
     background-color: #fdf1e7;
     color: #7a3e0e;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
 }
 
@@ -494,6 +511,31 @@ a {
 .badge-finished {
     background-color: #eaf6ec;
     color: #1e5e2c;
+}
+
+.car-status-AVAILABLE,
+.car-status-READY_FOR_PICKUP {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.car-status-RENTED,
+.car-status-RESERVED {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
+.car-status-RETURNED,
+.car-status-DAMAGED,
+.car-status-UNDER_REPAIR {
+    background-color: #fdf1e7;
+    color: #7a3e0e;
+}
+
+.car-status-SOLD,
+.car-status-DISCHARGED {
+    background-color: #374151;
+    color: #fff;
 }
 
 .info-grid {
@@ -522,9 +564,8 @@ a {
 
 .car-status-actions {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 16px;
 }
 
 .car-status-actions .btn {

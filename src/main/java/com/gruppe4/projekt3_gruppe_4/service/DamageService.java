@@ -18,7 +18,9 @@ public class DamageService {
     private final ContractRepo contractRepo;
 
 
-    public DamageService(DamageRepo damageRepo, ContractService contractService, ContractRepo contractRepo) {
+    public DamageService(DamageRepo damageRepo,
+                         ContractService contractService,
+                         ContractRepo contractRepo) {
         this.damageRepo = damageRepo;
         this.contractService = contractService;
         this.contractRepo = contractRepo;

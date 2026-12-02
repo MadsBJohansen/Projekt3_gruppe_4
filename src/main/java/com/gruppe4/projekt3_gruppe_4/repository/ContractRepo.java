@@ -24,6 +24,7 @@ public class ContractRepo {
                     rs.getInt("user_id"),
                     rs.getDate("start_date").toLocalDate(),
                     rs.getObject("car_return_date", LocalDate.class),
+                    rs.getObject("return_mileage", Integer.class),
                     rs.getObject("canceled_at", LocalDateTime.class),
                     rs.getInt("period"),
                     rs.getBigDecimal("monthly_price"));
@@ -41,9 +42,36 @@ public class ContractRepo {
 
     }
 
+    public int registerReturn(int contractId, LocalDate returnDate, int returnMileage) {
+        String sql = """
+            UPDATE contract
+            SET car_return_date = ?, return_mileage = ?
+            WHERE id = ?
+              AND car_return_date IS NULL
+              AND canceled_at IS NULL
+            """;
+
+        return jdbcTemplate.update(sql, returnDate, returnMileage, contractId);
+    }
+
     public Contract findById(int id) {
         String sql = "SELECT * FROM contract WHERE id = ?";
         return jdbcTemplate.queryForObject(sql, contractRowMapper, id);
+    }
+
+    public Integer findLatestContractId(int carId) {
+        String sql = """
+                SELECT id
+                FROM contract
+                WHERE car_id = ?
+                ORDER BY start_date DESC, id DESC
+                LIMIT 1
+                """;
+        List<Integer> ids = jdbcTemplate.queryForList(sql, Integer.class, carId);
+        if (ids.isEmpty()) {
+            return null;
+        }
+        return ids.getFirst();
     }
 
     public List<Contract> findAllContracts() {

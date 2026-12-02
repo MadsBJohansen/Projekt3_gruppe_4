@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,6 +20,7 @@
   <table class="data-table">
     <thead>
     <tr>
+      <th>Status</th>
       <th>ID</th>
       <th>Customer ID</th>
       <th>Car ID</th>
@@ -32,6 +33,14 @@
     </thead>
     <tbody>
     <tr class="clickable-row" th:each="contract : ${contracts}">
+
+      <td>
+        <a th:href="@{/contract/{id}/showContract(id=${contract.id})}">
+          <span class="badge badge-canceled" th:if="${contract.canceledAt != null}">Canceled</span>
+          <span class="badge badge-returned" th:if="${contract.canceledAt == null and contract.carReturnDate != null}">Completed</span>
+          <span class="badge badge-active" th:if="${contract.canceledAt == null and contract.carReturnDate == null}">Active</span>
+        </a>
+      </td>
       <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.id}"></a></td>
       <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.customerId}"></a></td>
       <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.carId}"></a></td>
@@ -65,6 +74,7 @@
         <select id="carId" name="carId" required>
           <option value="" disabled selected>Choose car</option>
           <option th:each="car : ${cars}"
+                  th:if="${car.status == 'AVAILABLE'}"
                   th:value="${car.id}"
                   th:text="${car.brand + ' ' + car.model + ' · ' + car.licensePlate}"></option>
         </select>
