@@ -164,8 +164,9 @@ public class ContractController {
         if(session.getAttribute("user") == null){
             return "redirect:/";
         }
-        Contract contract = contractService.findById(contractId);
+
         try {
+            Contract contract = contractService.findById(contractId);
             contractService.changeContractStatus(contract, status);
             return "redirect:/contract/" + contractId + "/showContract";
 
@@ -174,5 +175,23 @@ public class ContractController {
             return showContract(contractId, model, session);
         }
     }
+
+    @PostMapping("/contract/updateContract")
+    public String updateContract(@ModelAttribute Contract contract, Model model, HttpSession session){
+
+        if(session.getAttribute("user") == null){
+            return "redirect:/";
+        }
+
+        try {
+            contractService.updateContract(contract);
+        }catch (ContractException e){
+            model.addAttribute("error", e.getMessage());
+        }
+
+        return showContract(contract.getId(), model, session);
+    }
+
+
 
 }

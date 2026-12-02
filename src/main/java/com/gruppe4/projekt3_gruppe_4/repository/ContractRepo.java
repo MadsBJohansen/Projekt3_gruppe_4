@@ -88,4 +88,26 @@ public class ContractRepo {
                      """;
         jdbcTemplate.update(sql, canceledAt, id);
     }
+
+    public void updateContract(Contract contract){
+        String sql = """
+                        UPDATE contract
+                        SET customer_id = ?,
+                            car_id = ?,
+                            location_id = ?,
+                            start_date = ?,
+                            period = ?,
+                            monthly_price = ?
+                        WHERE id = ?
+                     """;
+
+        jdbcTemplate.update(sql,
+                contract.getCustomerId(),
+                contract.getCarId(),
+                contract.getLocationId(),
+                contract.getStartDate(),
+                contract.getPeriod(),
+                contract.getMonthlyPrice(),
+                contract.getId());
+    }
 }

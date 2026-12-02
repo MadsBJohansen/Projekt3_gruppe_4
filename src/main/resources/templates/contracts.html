@@ -27,6 +27,7 @@
       <th>Location ID</th>
       <th>Start date</th>
       <th>Return date</th>
+      <th>Canceled at</th>
       <th>Period</th>
       <th>Monthly price</th>
     </tr>
@@ -47,6 +48,7 @@
       <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.locationId}"></a></td>
       <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.startDate}"></a></td>
       <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.carReturnDate} ?: '-'"></a></td>
+      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.canceledAt} ?: '-'"></a></td>
       <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.period} + ' months'"></a></td>
       <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.monthlyPrice} + ' DKK'"></a></td>
     </tr>
