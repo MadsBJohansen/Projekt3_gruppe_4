@@ -8,6 +8,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Year;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -141,5 +143,43 @@ public class CarService {
 
     private boolean isMissing(String value) {
         return value == null || value.isBlank();
+    }
+
+    public int carsStatusOrderNumber(Car car) {
+
+        return switch (car.getStatus()) {
+            case "READY_FOR_PICKUP" -> 2;
+            case "RENTED" -> 3;
+            case "RESERVED" -> 4;
+            case "RETURNED" -> 5;
+            case "UNDER_REPAIR" -> 6;
+            case "DAMAGED" -> 7;
+            case "SOLD" -> 8;
+            case "DISCHARGED" -> 9;
+            default -> 1;
+        };
+    }
+
+    public List<Car> findAllCarsOrderedByStatus(){
+
+        //sorts by car status
+        Comparator<Car> sortByStatus = new Comparator<Car>() {
+
+            @Override
+            public int compare(Car car1, Car car2) {
+
+                CarStatus status1 = CarStatus.valueOf(car1.getStatus());
+                CarStatus status2 = CarStatus.valueOf(car2.getStatus());
+
+                int statusPriority1 = status1.ordinal();
+                int statusPriority2 = status2.ordinal();
+
+                return statusPriority1 - statusPriority2;
+            }
+        };
+
+        List<Car> carsByStatus = findAllCars();
+        carsByStatus.sort(sortByStatus);
+        return carsByStatus;
     }
 }
