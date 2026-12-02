@@ -83,27 +83,13 @@ public class CarController {
             return showCar(model, car.getId(), session);
         }
         carService.updateCar(car);
-        return "redirect:/car/"+ car.getId() + "/showCar";
-    }
-
-    @GetMapping("/car/user-page")
-    public String showCreateCarForm(Model model, HttpSession session) {
-        if (session.getAttribute("user") == null) {
-            return "redirect:/";
-        }
-
-        model.addAttribute("car", new Car());
-        model.addAttribute("locations", locationService.findAllLocations());
-        model.addAttribute("cars", carService.findAllCars());
-
-        return "user-page";
+        return showCar(model,car.getId(), session);
     }
 
     @PostMapping("/car/cars/create")
     public String createCar(
             @ModelAttribute("car") Car car,
             BindingResult bindingResult,
-            @RequestParam(defaultValue = "false") boolean fromCars,
             Model model,
             HttpSession session) {
         User user = (User) session.getAttribute("user");
@@ -111,28 +97,28 @@ public class CarController {
             return "redirect:/";
         }
         if (!user.hasRole(Role.DATA_REGISTRATION)) {
-            return showCreateCarError(model, fromCars, "Only Data Registration can add new cars");
+            return showCreateCarError(model, "Only Data Registration can add new cars");
         }
 
         if (bindingResult.hasErrors()) {
-            return showCreateCarError(model, fromCars,
+            return showCreateCarError(model,
                     "Enter valid numbers for mileage, price, CO2 emission, and year.");
         }
 
         try {
             carService.createCar(car);
         } catch (IllegalArgumentException exception) {
-            return showCreateCarError(model, fromCars, exception.getMessage());
+            return showCreateCarError(model, exception.getMessage());
         }
 
-        return fromCars ? "redirect:/car/showCars" : "redirect:/car/user-page";
+        return "redirect:/car/showCars";
     }
 
-    private String showCreateCarError(Model model, boolean fromCars, String message) {
+    private String showCreateCarError(Model model, String message) {
         model.addAttribute("error", message);
         model.addAttribute("openCreateCar", true);
         model.addAttribute("locations", locationService.findAllLocations());
         model.addAttribute("cars", carService.findAllCars());
-        return fromCars ? "cars" : "user-page";
+        return "cars";
     }
 }

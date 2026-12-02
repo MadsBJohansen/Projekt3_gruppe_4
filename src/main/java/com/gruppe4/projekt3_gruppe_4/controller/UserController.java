@@ -15,9 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class UserController {
-    private final CarService carService;
     private final CustomerService customerService;
-    private final LocationService locationService;
     private final ZipCodeService zipCodeService;
     private final UserService userService;
 
@@ -27,7 +25,6 @@ public class UserController {
                           ZipCodeService zipCodeService, UserService userService) {
         this.carService = carService;
         this.customerService = customerService;
-        this.locationService = locationService;
         this.zipCodeService = zipCodeService;
         this.userService = userService;
     }
@@ -38,11 +35,8 @@ public class UserController {
             return "redirect:/";
         }
 
-        model.addAttribute("car", new Car());
         model.addAttribute("customer", new Customer());
         model.addAttribute("zipCodes", zipCodeService.findAllZipCodes());
-        model.addAttribute("locations", locationService.findAllLocations());
-        model.addAttribute("cars", carService.findAllCars());
 
         return "user-page";
     }
