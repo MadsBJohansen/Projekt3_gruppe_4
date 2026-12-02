@@ -1,6 +1,7 @@
 package com.gruppe4.projekt3_gruppe_4.controller;
 
 import com.gruppe4.projekt3_gruppe_4.enums.Role;
+import com.gruppe4.projekt3_gruppe_4.exceptions.UserException;
 import com.gruppe4.projekt3_gruppe_4.model.Car;
 import com.gruppe4.projekt3_gruppe_4.model.Customer;
 import com.gruppe4.projekt3_gruppe_4.service.*;
@@ -8,10 +9,7 @@ import com.gruppe4.projekt3_gruppe_4.model.User;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 @Controller
 public class UserController {
@@ -43,8 +41,23 @@ public class UserController {
     }
 
     @PostMapping("/user/createUser")
-    public String createUser() {
-        return "users";
+    public String createUser(@ModelAttribute ("newUser")User newUser, @RequestParam String password, Model model, HttpSession session) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return "redirect:/";
+        }
+        if (!user.hasRole(Role.ADMIN)) {
+            model.addAttribute("error", "Only the administrator of this site have, authorization to create new users");
+            return "user-page";
+        }
+
+        try {
+            userService.createUser(newUser, password);
+            return "redirect:/user/showUsers";
+        } catch (UserException e) {
+            model.addAttribute("error", e.getMessage());
+            return showUsers(session, model);
+        }
     }
 
     @GetMapping("/user/{userId}/showUser")
@@ -57,8 +70,10 @@ public class UserController {
             model.addAttribute("error", "Only the administrator of this site have, access to this page");
             return showUserPage(model, session);
         }
-        user = userService.findUserById(userId);
-        model.addAttribute("user", user);
+
+        User selectedUser = userService.findUserById(userId);
+        model.addAttribute("updateUser", selectedUser);
+        model.addAttribute("roles", Role.values());
         return "user";
     }
 
@@ -74,6 +89,27 @@ public class UserController {
         }
 
         model.addAttribute("userlist", userService.findAllUsers());
+        model.addAttribute("newUser", new User());
+        model.addAttribute("roles", Role.values());
         return "users";
+    }
+
+    @PostMapping("/user/updateUser")
+    public String updateUser(@ModelAttribute("updateUser")User updateUser, Model model, HttpSession session) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return "redirect:/";
+        }
+        if (!user.hasRole(Role.ADMIN)) {
+            model.addAttribute("Only the administrator of the site have authorization to edit a user details");
+            return showUserPage(model, session);
+        }
+
+        try {
+            userService.updateUser(updateUser);
+            return "redirect:/user/" + updateUser.getId() + "/showUser";
+        } catch (UserException e) {
+            return showUser(updateUser.getId(), model, session);
+        }
     }
 }

@@ -67,4 +67,20 @@ public class UserRepo {
         return jdbcTemplate.query(sql, userRowMapper, role.name());
     }
 
+    public void updateUser (User user) {
+        String sql = """
+                    UPDATE user
+                    SET first_name = ?,
+                        last_name = ?,
+                        username = ?,
+                        role = ?
+                    WHERE id = ?   
+                """;
+        jdbcTemplate.update(sql,
+                user.getFirstName(),
+                user.getLastName(),
+                user.getUsername(),
+                user.getRole().name(),
+                user.getId());
+    }
 }

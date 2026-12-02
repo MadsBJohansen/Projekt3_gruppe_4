@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Users</title>
+    <title>User</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -13,10 +13,10 @@
     <p class="error" th:if="${error}" th:text="${error}" role="alert"></p>
     <div class="user-layout">
         <aside class="panel profile-card">
-            <span class="avatar" th:text="${#strings.substring(user.firstName,0,1) + #strings.substring(user.lastName,0,1)}"></span>
-            <h2 th:text="${user.getFirstName()} + ' ' + ${user.getLastName()}"></h2>
-            <span th:text="${user.getFirstName().toLowerCase()}"></span>
-            <span class="badge badge-active" th:text="${user.getRole().name()}"></span>
+            <span class="avatar" th:text="${#strings.substring(updateUser.firstName,0,1) + #strings.substring(updateUser.lastName,0,1)}"></span>
+            <h2 th:text="${updateUser.getFirstName()} + ' ' + ${updateUser.getLastName()}"></h2>
+            <span th:text="${updateUser.getFirstName().toLowerCase()}"></span>
+            <span class="badge badge-active" th:text="${updateUser.getRole().name()}"></span>
             <button class="btn" type="submit" popovertarget="edit-user">Edit user</button>
         </aside>
 
@@ -25,12 +25,46 @@
         <h2>Details</h2>
         <dl class="detail-list">
             <div><dt>User Id</dt><dd th:text="${userId}"></dd></div>
-            <div><dt>First name</dt><dd th:text="${user.firstName}"></dd></div>
-            <div><dt>Last name</dt><dd th:text="${user.lastName}"></dd></div>
-            <div><dt>Username</dt><dd th:text="${user.username}"></dd></div>
-            <div><dt>Role</dt><dd><span class="badge badge-active" th:text="${user.role}"></span></dd></div>
+            <div><dt>First name</dt><dd th:text="${updateUser.firstName}"></dd></div>
+            <div><dt>Last name</dt><dd th:text="${updateUser.lastName}"></dd></div>
+            <div><dt>Username</dt><dd th:text="${updateUser.username}"></dd></div>
+            <div><dt>Role</dt><dd><span class="badge badge-active" th:text="${updateUser.role}"></span></dd></div>
         </dl>
     </section>
+    </div>
+
+    <div id="edit-user" popover class="modal modal-sm">
+        <form class="form form-grid" th:object="${updateUser}" th:action="@{/user/updateUser}" onsubmit="return confirm('Keep updates?')" method="post">
+            <h2 class="span-all" th:text="${'Edit User ID: ' + updateUser.id}">Edit User</h2>
+
+            <input type="hidden" th:field="*{id}">
+
+            <div class="form-field">
+                <label for="firstName">First name</label>
+                <input id="firstName" type="text" th:field="*{firstName}" required>
+            </div>
+            <div class="form-field">
+                <label for="lastName">Last name</label>
+                <input id="lastName" type="text" th:field="*{lastName}" required>
+            </div>
+            <div class="form-field">
+                <label for="username">Username</label>
+                <input id="username" type="text" th:field="*{username}" required>
+            </div>
+            <div class="form-field">
+                <label for="role">Role</label>
+                <select id="role" th:field="*{role}">
+                    <option th:each="role : ${roles}"
+                            th:value="${role}"
+                            th:text="${role.name()}"></option>
+                </select>
+            </div>
+
+            <div class="form-actions span-all">
+                <button type="submit" class="btn">Update</button>
+                <button type="button" popovertarget="edit-user" popovertargetaction="hide" class="btn btn-secondary">Cancel</button>
+            </div>
+        </form>
     </div>
 </main>
 </body>
