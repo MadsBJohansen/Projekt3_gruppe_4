@@ -14,9 +14,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -157,6 +160,72 @@ class ContractServiceTest {
         verify(contractRepo).findLatestContractId(carId);
         verifyNoMoreInteractions(contractRepo);
         verifyNoInteractions(carService);
+    }
+
+    @Test
+    void shouldMakeCarAvailableWhenLatestPickupIsCanceled() {
+        Contract contract = pickupContract();
+        int carId = contract.getCarId();
+        when(contractRepo.findLatestContractId(carId)).thenReturn(contract.getId());
+        when(carService.getCurrentStatus(carId)).thenReturn(CarStatus.READY_FOR_PICKUP.name());
+
+        contractService.cancelContract(contract.getId());
+
+        verify(contractRepo).hasOtherOpenContract(carId, contract.getId());
+        verify(carService).changeStatus(carId, CarStatus.AVAILABLE);
+    }
+
+    @Test
+    void shouldNotReleaseCarWhenOlderContractIsCanceled() {
+        Contract contract = pickupContract();
+        when(contractRepo.findLatestContractId(contract.getCarId())).thenReturn(9);
+
+        contractService.cancelContract(contract.getId());
+
+        verifyNoInteractions(carService);
+    }
+
+    @Test
+    void shouldNotReleaseCarWithAnotherOpenContract() {
+        Contract contract = pickupContract();
+        int carId = contract.getCarId();
+        when(contractRepo.findLatestContractId(carId)).thenReturn(contract.getId());
+        when(carService.getCurrentStatus(carId)).thenReturn(CarStatus.READY_FOR_PICKUP.name());
+        when(contractRepo.hasOtherOpenContract(carId, contract.getId())).thenReturn(true);
+
+        contractService.cancelContract(contract.getId());
+
+        verify(carService, never()).changeStatus(carId, CarStatus.AVAILABLE);
+    }
+
+    @Test
+    void shouldNotReleaseRentedCarWhenContractIsCanceled() {
+        Contract contract = pickupContract();
+        int carId = contract.getCarId();
+        when(contractRepo.findLatestContractId(carId)).thenReturn(contract.getId());
+        when(carService.getCurrentStatus(carId)).thenReturn(CarStatus.RENTED.name());
+
+        contractService.cancelContract(contract.getId());
+
+        verify(carService, never()).changeStatus(carId, CarStatus.AVAILABLE);
+    }
+
+    @Test
+    void shouldNotChangeCarWhenCancellationWasAlreadyRecorded() {
+        when(contractRepo.cancelContract(eq(8), any(LocalDateTime.class))).thenReturn(0);
+
+        contractService.cancelContract(8);
+
+        verify(contractRepo, never()).findById(8);
+        verifyNoInteractions(carService);
+    }
+
+    private Contract pickupContract() {
+        Contract contract = validContract();
+        contract.setId(8);
+        when(contractRepo.cancelContract(eq(8), any(LocalDateTime.class))).thenReturn(1);
+        when(contractRepo.findById(8)).thenReturn(contract);
+        return contract;
     }
 
     private void assertRejected(Contract contract, String expectedMessage) {

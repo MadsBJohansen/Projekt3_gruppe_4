@@ -79,14 +79,27 @@ public class ContractRepo {
         return jdbcTemplate.query(sql, contractRowMapper);
     }
 
-    public void cancelContract(int id, LocalDateTime canceledAt){
-
+    public int cancelContract(int id, LocalDateTime canceledAt) {
         String sql = """
-                        UPDATE contract
-                        SET canceled_at = ?
-                        WHERE id = ?
-                     """;
-        jdbcTemplate.update(sql, canceledAt, id);
+                UPDATE contract
+                SET canceled_at = ?
+                WHERE id = ? AND canceled_at IS NULL
+                """;
+        return jdbcTemplate.update(sql, canceledAt, id);
+    }
+
+    public boolean hasOtherOpenContract(int carId, int contractId) {
+        String sql = """
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM contract
+                    WHERE car_id = ?
+                      AND id <> ?
+                      AND canceled_at IS NULL
+                      AND car_return_date IS NULL
+                )
+                """;
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject(sql, Boolean.class, carId, contractId));
     }
 
     public void updateContract(Contract contract){
