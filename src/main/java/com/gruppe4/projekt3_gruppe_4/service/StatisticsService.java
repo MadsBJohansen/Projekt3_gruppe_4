@@ -8,6 +8,7 @@ import com.gruppe4.projekt3_gruppe_4.repository.ContractRepo;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ import java.util.Map;
 public class StatisticsService {
     private final CarRepo carRepo;
     private final ContractRepo contractRepo;
+    
     public StatisticsService(CarRepo carRepo, ContractRepo contractRepo) {
         this.carRepo = carRepo;
         this.contractRepo = contractRepo;
@@ -49,5 +51,16 @@ public class StatisticsService {
 
     public int getRentedCarCount() {
         return carRepo.countCarsByStatus(CarStatus.RENTED.name());
+    }
+
+    public List<Contract> getActiveContracts(){
+        List<Contract> activeContracts = new ArrayList<>();
+
+        for (Contract contract : contractRepo.findAllContracts()){
+            if (contract.getCarReturnDate() == null){
+                activeContracts.add(contract);
+            }
+        }
+        return activeContracts;
     }
 }

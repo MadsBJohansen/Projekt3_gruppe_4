@@ -19,7 +19,7 @@ public class StatisticsController {
         this.contractService = contractService;
     }
 
-    @GetMapping("/statistics")
+    @GetMapping("/statistics/showStatistics")
     public String showStatistics(@RequestParam(required = false) CarStatus status,
                                  HttpSession session, Model model) {
         if (session.getAttribute("user") == null) {
@@ -39,6 +39,7 @@ public class StatisticsController {
         model.addAttribute("countPerStatus", statisticsService.getCarCountPerStatus());
         model.addAttribute("statuses", CarStatus.values());
         model.addAttribute("selectedStatus", status);
+        model.addAttribute("activeContracts", statisticsService.getActiveContracts());
         return "statistics";
      }
 }

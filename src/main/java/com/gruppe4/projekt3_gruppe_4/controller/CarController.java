@@ -83,7 +83,7 @@ public class CarController {
             return showCar(model, car.getId(), session);
         }
         carService.updateCar(car);
-        return "redirect:/car/"+ car.getId() + "/showCar";
+        return showCar(model,car.getId(), session);
     }
 
     @GetMapping("/car/user-page")
