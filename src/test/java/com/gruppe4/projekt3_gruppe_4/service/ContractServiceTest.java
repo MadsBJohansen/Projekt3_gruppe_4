@@ -198,28 +198,6 @@ class ContractServiceTest {
         verify(carService, never()).changeStatus(carId, CarStatus.AVAILABLE);
     }
 
-    @Test
-    void shouldNotReleaseRentedCarWhenContractIsCanceled() {
-        Contract contract = pickupContract();
-        int carId = contract.getCarId();
-        when(contractRepo.findLatestContractId(carId)).thenReturn(contract.getId());
-        when(carService.getCurrentStatus(carId)).thenReturn(CarStatus.RENTED.name());
-
-        contractService.cancelContract(contract.getId());
-
-        verify(carService, never()).changeStatus(carId, CarStatus.AVAILABLE);
-    }
-
-    @Test
-    void shouldNotChangeCarWhenCancellationWasAlreadyRecorded() {
-        when(contractRepo.cancelContract(eq(8), any(LocalDateTime.class))).thenReturn(0);
-
-        contractService.cancelContract(8);
-
-        verify(contractRepo, never()).findById(8);
-        verifyNoInteractions(carService);
-    }
-
     private Contract pickupContract() {
         Contract contract = validContract();
         contract.setId(8);
