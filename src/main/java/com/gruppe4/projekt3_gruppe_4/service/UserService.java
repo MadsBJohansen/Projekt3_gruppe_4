@@ -1,6 +1,8 @@
 package com.gruppe4.projekt3_gruppe_4.service;
 
 import com.gruppe4.projekt3_gruppe_4.enums.Role;
+import com.gruppe4.projekt3_gruppe_4.exceptions.UserException;
+import com.gruppe4.projekt3_gruppe_4.model.Customer;
 import com.gruppe4.projekt3_gruppe_4.model.User;
 import com.gruppe4.projekt3_gruppe_4.repository.UserRepo;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -21,22 +23,6 @@ public class UserService {
         return encoder.encode(rawpassword);
     }
 
-    public boolean createUser(User user, String rawPassword) {
-        if (userRepo.findByUsername(user.getUsername()) != null) {
-            return false;
-        }
-
-        if (user.getUsername() == null || user.getUsername().isBlank() ||
-        rawPassword == null || rawPassword.isBlank()) {
-            return false;
-        }
-
-        user.setPasswordHash(hashPassword(rawPassword));
-        userRepo.saveUser(user);
-
-        return true;
-    }
-
     public User login(String username, String password) {
         User user = userRepo.findByUsername(username);
         if (user != null && encoder.matches(password, user.getPasswordHash())) {
@@ -55,5 +41,17 @@ public class UserService {
 
     public User findUserById(int id) {
         return userRepo.findUserById(id);
+    }
+
+    public void createUser(User user, String rawPassword) {
+        if (user.getUsername() == null || user.getUsername().isBlank() ||
+                rawPassword == null || rawPassword.isBlank()) {
+            throw new UserException("Username and password are required");
+        }
+        if (userRepo.findByUsername(user.getUsername()) != null) {
+            throw new UserException("Username already exists");
+        }
+        user.setPasswordHash(hashPassword(rawPassword));
+        userRepo.saveUser(user);
     }
 }

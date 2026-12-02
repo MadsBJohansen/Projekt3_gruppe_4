@@ -13,7 +13,7 @@
     <div class="page-header">
         <h1>Users</h1>
         <p class="error" th:if="${error}" th:text="${error}"></p>
-        <button class="btn" type="submit">+ Create User</button>
+        <button class="btn" type="button" popovertarget="create-user">+ Create User</button>
     </div>
 
     <table class="data-table">
@@ -36,6 +36,41 @@
             </tr>
         </tbody>
     </table>
+
+    <div id="create-user" popover class="modal modal-sm">
+        <form class="form form-grid" th:object="${newUser}" th:action="@{/user/createUser}" method="post">
+            <h2 class="span-all">New user</h2>
+
+            <div class="form-field">
+                <label for="firstName">First name</label>
+                <input type="text" id="firstName" th:field="*{firstName}" required>
+            </div>
+            <div class="form-field">
+                <label for="lastName">Last name</label>
+                <input type="text" id="lastName" th:field="*{lastName}" required>
+            </div>
+            <div class="form-field">
+                <label for="username">Username</label>
+                <input type="text" id="username" th:field="*{username}" required>
+            </div>
+            <div class="form-field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <div class="form-field span-all">
+                <label for="role">Role</label>
+                <select id="role" th:field="*{role}" required>
+                    <option value="" disabled selected>Select role</option>
+                    <option th:each="role : ${roles}" th:value="${role}" th:text="${role}"></option>
+                </select>
+            </div>
+
+            <div class="form-actions span-all">
+                <button type="submit" class="btn">Create</button>
+                <button type="button" class="btn" popovertarget="create-user" popovertargetaction="hide">Close</button>
+            </div>
+        </form>
+    </div>
 
 </main>
 </body>
