@@ -54,4 +54,8 @@ public class UserService {
         user.setPasswordHash(hashPassword(rawPassword));
         userRepo.saveUser(user);
     }
+
+    public void updateUser(User user) {
+        userRepo.updateUser(user);
+    }
 }

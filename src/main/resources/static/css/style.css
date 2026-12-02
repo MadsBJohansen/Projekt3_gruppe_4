@@ -240,6 +240,16 @@ a {
     outline-offset: 3px;
 }
 
+.btn-secondary {
+    background: var(--surface-color);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+    background: var(--background-color);
+}
+
 /* 8. Pop-up Forms */
 .modal, .modal-panel {
     max-width: calc(100vw - 48px);

@@ -70,8 +70,10 @@ public class UserController {
             model.addAttribute("error", "Only the administrator of this site have, access to this page");
             return showUserPage(model, session);
         }
-        user = userService.findUserById(userId);
-        model.addAttribute("user", user);
+
+        User selectedUser = userService.findUserById(userId);
+        model.addAttribute("updateUser", selectedUser);
+        model.addAttribute("roles", Role.values());
         return "user";
     }
 
@@ -90,5 +92,24 @@ public class UserController {
         model.addAttribute("newUser", new User());
         model.addAttribute("roles", Role.values());
         return "users";
+    }
+
+    @PostMapping("/user/updateUser")
+    public String updateUser(@ModelAttribute("updateUser")User updateUser, Model model, HttpSession session) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return "redirect:/";
+        }
+        if (!user.hasRole(Role.ADMIN)) {
+            model.addAttribute("Only the administrator of the site have authorization to edit a user details");
+            return showUserPage(model, session);
+        }
+
+        try {
+            userService.updateUser(updateUser);
+            return "redirect:/user/" + updateUser.getId() + "/showUser";
+        } catch (UserException e) {
+            return showUser(updateUser.getId(), model, session);
+        }
     }
 }
