@@ -38,7 +38,8 @@ public class ContractService {
         validatePeriod(contract);
         validateCarAvailability(contract);
 
-        contract.setMonthlyPrice(calculateMonthlyPrice(contract.getCarId()));
+        //Calculates monthly price with discount. (3 months = 0%, 6 months = 5%, 12 months = 10%)
+        contract.setMonthlyPrice(calculateMonthlyPrice(contract.getCarId()).multiply(rateDiscount(contract)));
 
         contractRepo.saveContract(contract);
         carService.changeStatus(contract.getCarId(), CarStatus.RENTED);
@@ -206,10 +207,26 @@ public class ContractService {
         return monthlyCost.multiply(profitMargin);
     }
 
+    public BigDecimal rateDiscount(Contract contract){
+
+        if (contract.getPeriod() == 6){
+            // 6 months 5% discount
+            return new BigDecimal("0.95");
+
+        } else if(contract.getPeriod() == 12) {
+            // 12 months 10% discount
+            return new BigDecimal("0.9");
+        }
+        return new BigDecimal("1");
+    }
+
     public void updateContract(Contract contract) throws ContractException{
         validatePeriod(contract);
         validateRequiredIds(contract);
         validateStartDate(contract);
+
+        //Calculates monthly price with discount. (3 months = 0%, 6 months = 5%, 12 months = 10%)
+        contract.setMonthlyPrice(calculateMonthlyPrice(contract.getCarId()).multiply(rateDiscount(contract)));
         contractRepo.updateContract(contract);
 
     }
