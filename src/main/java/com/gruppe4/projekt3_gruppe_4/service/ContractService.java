@@ -2,6 +2,7 @@ package com.gruppe4.projekt3_gruppe_4.service;
 
 import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
 import com.gruppe4.projekt3_gruppe_4.exceptions.ContractException;
+import com.gruppe4.projekt3_gruppe_4.model.Car;
 import com.gruppe4.projekt3_gruppe_4.model.Contract;
 import com.gruppe4.projekt3_gruppe_4.model.DamageReport;
 import com.gruppe4.projekt3_gruppe_4.repository.ContractRepo;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -34,8 +36,9 @@ public class ContractService {
         validateRequiredIds(contract);
         validateStartDate(contract);
         validatePeriod(contract);
-        validateMonthlyPrice(contract);
         validateCarAvailability(contract);
+
+        contract.setMonthlyPrice(calculateMonthlyPrice(contract.getCarId()));
 
         contractRepo.saveContract(contract);
         carService.changeStatus(contract.getCarId(), CarStatus.RENTED);
@@ -67,16 +70,6 @@ public class ContractService {
                 && contract.getPeriod() != 6
                 && contract.getPeriod() != 12) {
             throw new ContractException("Period must be 3, 6 or 12 months");
-        }
-    }
-
-    private void validateMonthlyPrice(Contract contract) {
-        if (contract.getMonthlyPrice() == null) {
-            throw new ContractException("Monthly price is required");
-        }
-
-        if (contract.getMonthlyPrice().compareTo(BigDecimal.ZERO) < 0) {
-            throw new ContractException("Monthly price cannot be negative");
         }
     }
 
@@ -196,6 +189,29 @@ public class ContractService {
             return "This car is already ready for pickup.";
         }
         return null;
+    }
+
+    public BigDecimal calculateMonthlyPrice(int carId){
+        Car car = carService.findById(carId);
+
+        // The car is expected to be sold for
+        // 70% of the base price,
+        // 36 months after the car is bought.
+        // Profit margin is 30%
+        BigDecimal rate = new BigDecimal("0.3");
+        BigDecimal totalMonthsOwned = new BigDecimal("36");
+        BigDecimal basePriceMinusSalesPrice = car.getBasePrice().multiply(rate);
+        BigDecimal profitMargin = new BigDecimal("1.3");
+        BigDecimal monthlyCost = basePriceMinusSalesPrice.divide(totalMonthsOwned, 2, RoundingMode.HALF_UP);
+        return monthlyCost.multiply(profitMargin);
+    }
+
+    public void updateContract(Contract contract) throws ContractException{
+        validatePeriod(contract);
+        validateRequiredIds(contract);
+        validateStartDate(contract);
+        contractRepo.updateContract(contract);
+
     }
 }
 
