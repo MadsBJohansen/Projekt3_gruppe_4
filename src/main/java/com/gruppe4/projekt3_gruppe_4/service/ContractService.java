@@ -15,6 +15,7 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import static java.time.LocalDateTime.now;
@@ -93,6 +94,25 @@ public class ContractService {
 
     public List<Contract> findAllContracts () {
         return contractRepo.findAllContracts();
+    }
+
+    public List<Contract> findContractsForOverview() {
+        List<Contract> contracts = new ArrayList<>(findAllContracts());
+        contracts.sort(Comparator.comparingInt(this::contractStatusOrder)
+                .thenComparing(Contract::getStartDate, Comparator.reverseOrder())
+                .thenComparing(Contract::getId, Comparator.reverseOrder()));
+
+        return contracts;
+    }
+
+    private int contractStatusOrder(Contract contract) {
+        if (contract.getCanceledAt() != null) {
+            return 3;
+        }
+        if (contract.getCarReturnDate() != null) {
+            return 2;
+        }
+        return 1;
     }
 
     public List<Contract> findAllEndedContracts() {
