@@ -18,6 +18,7 @@ public class UserController {
     private final CustomerService customerService;
     private final ZipCodeService zipCodeService;
     private final UserService userService;
+    private final CarService carService;
 
     public UserController(CarService carService,
                           CustomerService customerService,
