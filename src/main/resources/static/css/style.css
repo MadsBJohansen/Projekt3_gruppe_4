@@ -216,20 +216,26 @@ a {
     cursor: pointer;
 }
 
-.btn-delete {
-    padding: 6px 12px;
-    background: none;
-    color: #b42318;
-    border: 1px solid transparent;
-    border-radius: 6px;
+.btn-delete,
+.btn.btn-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: var(--border-radius);
+    background: #b42318;
+    color: var(--surface-color);
     font: inherit;
-    font-size: 14px;
+    font-size: 15px;
+    font-weight: 600;
     cursor: pointer;
 }
 
-.btn-delete:hover {
-    border-color: #b42318;
-    background-color: #fef3f2;
+.btn-delete:hover,
+.btn.btn-delete:hover {
+    background: #912018;
 }
 
 .btn:hover {
