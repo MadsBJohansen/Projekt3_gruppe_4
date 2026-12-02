@@ -30,7 +30,7 @@ public class CarController {
         }
         model.addAttribute("car", new Car());
         model.addAttribute("locations", locationService.findAllLocations());
-        model.addAttribute("cars", carService.findAllCars());
+        model.addAttribute("cars", carService.findAllCarsOrderedByStatus());
         return "cars";
     }
 
