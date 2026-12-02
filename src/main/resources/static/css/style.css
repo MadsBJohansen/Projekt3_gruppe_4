@@ -665,3 +665,62 @@ a.tools-card {
 .kpi-grid .panel {
     margin: 0;
 }
+
+.user-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+.profile-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+}
+.profile-card h2 {
+    margin: 8px 0 0;
+    font-size: 20px;
+}
+.profile-card .btn {
+    width: 100%;
+    margin-top: 12px;
+}
+.profile-meta {
+    color: var(--muted-color);
+    font-size: 14px;
+}
+.avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background-color: #dbeafe;
+    color: var(--primary-color);
+    font-size: 30px;
+    font-weight: 700;
+}
+.detail-list {
+    margin: 0;
+}
+.detail-list div {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+.detail-list div:last-child {
+    border-bottom: none;
+}
+.detail-list dt {
+    color: var(--muted-color);
+    font-size: 14px;
+}
+.detail-list dd {
+    margin: 0;
+    font-weight: 500;
+}

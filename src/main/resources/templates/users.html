@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Users</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="page">
+    <div class="page-header">
+        <h1>Users</h1>
+        <p class="error" th:if="${error}" th:text="${error}"></p>
+        <button class="btn" type="submit">+ Create User</button>
+    </div>
+
+    <table class="data-table">
+        <thead>
+        <tr>
+            <th>Id</th>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Username</th>
+            <th>Role</th>
+        </tr>
+        </thead>
+        <tbody>
+            <tr class="clickable-row" th:each="user : ${userlist}">
+                <td> <a th:href="@{/user/{userId}/showUser(userId = ${user.id})}" th:text="${user.id}"></a></td>
+                <td> <a th:href="@{/user/{userId}/showUser(userId = ${user.id})}" th:text="${user.getFirstName()}"></a></td>
+                <td> <a th:href="@{/user/{userId}/showUser(userId = ${user.id})}" th:text="${user.getLastName()}"></a></td>
+                <td> <a th:href="@{/user/{userId}/showUser(userId = ${user.id})}" th:text="${user.username}"></a></td>
+                <td> <a th:href="@{/user/{userId}/showUser(userId = ${user.id})}" th:text="${user.role}"></a></td>
+            </tr>
+        </tbody>
+    </table>
+
+</main>
+</body>
+</html>

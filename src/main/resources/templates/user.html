@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Users</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="page">
+    <p class="error" th:if="${error}" th:text="${error}" role="alert"></p>
+    <div class="user-layout">
+        <aside class="panel profile-card">
+            <span class="avatar" th:text="${#strings.substring(user.firstName,0,1) + #strings.substring(user.lastName,0,1)}"></span>
+            <h2 th:text="${user.getFirstName()} + ' ' + ${user.getLastName()}"></h2>
+            <span th:text="${user.getFirstName().toLowerCase()}"></span>
+            <span class="badge badge-active" th:text="${user.getRole().name()}"></span>
+            <button class="btn" type="submit" popovertarget="edit-user">Edit user</button>
+        </aside>
+
+
+    <section class="panel">
+        <h2>Details</h2>
+        <dl class="detail-list">
+            <div><dt>User Id</dt><dd th:text="${userId}"></dd></div>
+            <div><dt>First name</dt><dd th:text="${user.firstName}"></dd></div>
+            <div><dt>Last name</dt><dd th:text="${user.lastName}"></dd></div>
+            <div><dt>Username</dt><dd th:text="${user.username}"></dd></div>
+            <div><dt>Role</dt><dd><span class="badge badge-active" th:text="${user.role}"></span></dd></div>
+        </dl>
+    </section>
+    </div>
+</main>
+</body>
+</html>
