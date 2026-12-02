@@ -173,9 +173,22 @@ public class ContractService {
         carService.changeStatus(contract.getCarId(), CarStatus.RETURNED);
     }
 
-    public void cancelContract(int id){
+    @Transactional
+    public void cancelContract(int id) {
         LocalDateTime canceledAt = now();
-        contractRepo.cancelContract(id, canceledAt);
+        if (contractRepo.cancelContract(id, canceledAt) == 0) {
+            return;
+        }
+
+        Contract contract = findById(id);
+        int carId = contract.getCarId();
+
+        if (contract.getCarReturnDate() == null
+                && isLatestContract(contract)
+                && CarStatus.READY_FOR_PICKUP.name().equals(carService.getCurrentStatus(carId))
+                && !contractRepo.hasOtherOpenContract(carId, id)) {
+            carService.changeStatus(carId, CarStatus.AVAILABLE);
+        }
     }
 
     public boolean canSetCarStatus(Contract contract) {
