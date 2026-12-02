@@ -119,8 +119,8 @@
                     <div class="form-actions span-all">
                         <button type="submit" class="btn">Create</button>
                         <button type="button" th:if="${openCreateCar != true}" popovertarget="create-car"
-                            popovertargetaction="hide" class="btn">Cancel</button>
-                        <a class="btn" th:if="${openCreateCar == true}" th:href="@{/car/showCars}">Cancel</a>
+                            popovertargetaction="hide" class="btn btn-secondary">Cancel</button>
+                        <a class="btn btn-secondary" th:if="${openCreateCar == true}" th:href="@{/car/showCars}">Cancel</a>
                     </div>
                 </form>
 

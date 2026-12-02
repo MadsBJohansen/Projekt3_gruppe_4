@@ -62,7 +62,7 @@
             </section>
 
             <div class="car-status-actions" th:if="${currentCarStatus != 'DISCHARGED'}">
-                <button class="btn" type="button" popovertarget="confirm-remove-car">Remove from rental</button>
+                <button class="btn-delete" type="button" popovertarget="confirm-remove-car">Remove from rental</button>
             </div>
 
             <div id="confirm-remove-car" class="modal modal-sm" popover
@@ -73,9 +73,9 @@
                     <h2 id="remove-car-title">Remove this car from rental?</h2>
                     <p id="remove-car-description">This car will no longer be available for new rental contracts.</p>
                     <div class="form-actions">
-                        <button class="btn" type="button" popovertarget="confirm-remove-car"
+                        <button class="btn btn-secondary" type="button" popovertarget="confirm-remove-car"
                                 popovertargetaction="hide" autofocus>Cancel</button>
-                        <button class="btn" type="submit">Remove from rental</button>
+                        <button class="btn-delete" type="submit">Remove from rental</button>
                     </div>
                 </form>
             </div>
@@ -154,7 +154,7 @@
                     </div>
                     <div class="form-actions span-all">
                         <button type="submit" class="btn">Update</button>
-                        <button type="button" popovertarget="edit-car" popovertargetaction="hide" class="btn">Close editor</button>
+                        <button type="button" popovertarget="edit-car" popovertargetaction="hide" class="btn btn-secondary">Close editor</button>
                     </div>
                 </form>
 
