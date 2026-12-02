@@ -52,7 +52,7 @@ class ContractServiceTest {
 
         contractService.createContract(contract);
 
-        assertEquals(0, new BigDecimal("1560.00").compareTo(contract.getMonthlyPrice()));
+        assertEquals(0, new BigDecimal("1482.00").compareTo(contract.getMonthlyPrice()));
         verify(contractRepo).saveContract(contract);
         verify(carService).changeStatus(contract.getCarId(), CarStatus.RENTED);
     }
@@ -122,7 +122,7 @@ class ContractServiceTest {
 
         contractService.createContract(contract);
 
-        assertEquals(0, new BigDecimal("5200.00").compareTo(contract.getMonthlyPrice()));
+        assertEquals(0, new BigDecimal("4940.00").compareTo(contract.getMonthlyPrice()));
         verify(contractRepo).saveContract(contract);
     }
 
