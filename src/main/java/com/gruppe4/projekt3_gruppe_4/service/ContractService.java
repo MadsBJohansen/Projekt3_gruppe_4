@@ -137,6 +137,11 @@ public class ContractService {
         }
 
         Contract contract = findById(contractId);
+
+        if (!isLatestContract(contract)) {
+            throw new ContractException("A return can only be registered on the car's latest contract.");
+        }
+
         int updated = contractRepo.registerReturn(contractId, LocalDate.now(), returnMileage);
 
         if (updated == 0) {

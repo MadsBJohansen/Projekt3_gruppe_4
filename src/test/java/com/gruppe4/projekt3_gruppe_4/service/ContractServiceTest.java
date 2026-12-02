@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -134,6 +135,28 @@ class ContractServiceTest {
 
         verify(contractRepo, never()).saveContract(contract);
         verify(carService, never()).changeStatus(contract.getCarId(), CarStatus.RENTED);
+    }
+
+    @Test
+    void shouldRejectReturnOnOlderContract() {
+        Contract oldContract = validContract();
+        oldContract.setId(4);
+        int carId = oldContract.getCarId();
+
+        when(contractRepo.findById(4)).thenReturn(oldContract);
+        when(contractRepo.findLatestContractId(carId)).thenReturn(8);
+
+        ContractException exception = assertThrows(
+                ContractException.class,
+                () -> contractService.registerReturn(4, 28000)
+        );
+
+        assertEquals("A return can only be registered on the car's latest contract.",
+                exception.getMessage());
+        verify(contractRepo).findById(4);
+        verify(contractRepo).findLatestContractId(carId);
+        verifyNoMoreInteractions(contractRepo);
+        verifyNoInteractions(carService);
     }
 
     private void assertRejected(Contract contract, String expectedMessage) {
