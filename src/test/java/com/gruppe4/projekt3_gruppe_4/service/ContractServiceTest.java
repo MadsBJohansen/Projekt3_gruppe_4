@@ -2,6 +2,7 @@ package com.gruppe4.projekt3_gruppe_4.service;
 
 import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
 import com.gruppe4.projekt3_gruppe_4.exceptions.ContractException;
+import com.gruppe4.projekt3_gruppe_4.model.Car;
 import com.gruppe4.projekt3_gruppe_4.model.Contract;
 import com.gruppe4.projekt3_gruppe_4.repository.ContractRepo;
 import com.gruppe4.projekt3_gruppe_4.repository.DamageRepo;
@@ -19,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -41,12 +43,16 @@ class ContractServiceTest {
     }
 
     @Test
-    void shouldCreateAvailableContract() {
+    void shouldCreateAvailableContractWithCalculatedMonthlyPrice() {
         Contract contract = validContract();
+        Car car = new Car();
+        car.setBasePrice(new BigDecimal("144000.00"));
         when(carService.getCurrentStatus(contract.getCarId())).thenReturn("AVAILABLE");
+        when(carService.findById(contract.getCarId())).thenReturn(car);
 
         contractService.createContract(contract);
 
+        assertEquals(0, new BigDecimal("1560.00").compareTo(contract.getMonthlyPrice()));
         verify(contractRepo).saveContract(contract);
         verify(carService).changeStatus(contract.getCarId(), CarStatus.RENTED);
     }
@@ -106,21 +112,18 @@ class ContractServiceTest {
     }
 
     @Test
-    void shouldRejectMissingMonthlyPrice() {
-        Contract contract = validContract();
-        contract.setMonthlyPrice(null);
-
-        assertRejected(contract, "Monthly price is required");
-        verifyNoInteractions(carService);
-    }
-
-    @Test
-    void shouldRejectNegativeMonthlyPrice() {
+    void shouldUseCalculatedPriceEvenWhenMonthlyPriceIsSubmitted() {
         Contract contract = validContract();
         contract.setMonthlyPrice(new BigDecimal("-0.01"));
+        Car car = new Car();
+        car.setBasePrice(new BigDecimal("480000.00"));
+        when(carService.getCurrentStatus(contract.getCarId())).thenReturn("AVAILABLE");
+        when(carService.findById(contract.getCarId())).thenReturn(car);
 
-        assertRejected(contract, "Monthly price cannot be negative");
-        verifyNoInteractions(carService);
+        contractService.createContract(contract);
+
+        assertEquals(0, new BigDecimal("5200.00").compareTo(contract.getMonthlyPrice()));
+        verify(contractRepo).saveContract(contract);
     }
 
     @Test
@@ -132,6 +135,28 @@ class ContractServiceTest {
 
         verify(contractRepo, never()).saveContract(contract);
         verify(carService, never()).changeStatus(contract.getCarId(), CarStatus.RENTED);
+    }
+
+    @Test
+    void shouldRejectReturnOnOlderContract() {
+        Contract oldContract = validContract();
+        oldContract.setId(4);
+        int carId = oldContract.getCarId();
+
+        when(contractRepo.findById(4)).thenReturn(oldContract);
+        when(contractRepo.findLatestContractId(carId)).thenReturn(8);
+
+        ContractException exception = assertThrows(
+                ContractException.class,
+                () -> contractService.registerReturn(4, 28000)
+        );
+
+        assertEquals("A return can only be registered on the car's latest contract.",
+                exception.getMessage());
+        verify(contractRepo).findById(4);
+        verify(contractRepo).findLatestContractId(carId);
+        verifyNoMoreInteractions(contractRepo);
+        verifyNoInteractions(carService);
     }
 
     private void assertRejected(Contract contract, String expectedMessage) {
@@ -152,7 +177,6 @@ class ContractServiceTest {
         contract.setUserId(4);
         contract.setStartDate(LocalDate.of(2026, 11, 27));
         contract.setPeriod(6);
-        contract.setMonthlyPrice(new BigDecimal("3999.00"));
         return contract;
     }
 }
