@@ -156,6 +156,16 @@ public class ContractService {
         return contractRepo.findById(contractId);
     }
 
+    public List<Contract> findAllCompletedContracts(){
+        List<Contract> completedContracts = new ArrayList<>();
+        for (Contract contract : findAllEndedContracts()){
+            if (contract.getCanceledAt() == null){
+                completedContracts.add(contract);
+            }
+        }
+        return completedContracts;
+    }
+
     @Transactional
     public void registerReturn(int contractId, int returnMileage) {
         if (returnMileage < 0) {

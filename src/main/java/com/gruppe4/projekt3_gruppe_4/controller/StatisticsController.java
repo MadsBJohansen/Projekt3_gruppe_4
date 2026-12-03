@@ -45,7 +45,7 @@ public class StatisticsController {
         if (contractStatus.equals("Active")){
             model.addAttribute("contracts",contractService.findAllActiveContracts());
         } else if (contractStatus.equals("Completed")) {
-            model.addAttribute("contracts",contractService.findAllEndedContracts());
+            model.addAttribute("contracts",contractService.findAllCompletedContracts());
         } else if (contractStatus.equals("Canceled")){
             model.addAttribute("contracts",contractService.findAllCanceledContracts());
         } else {
