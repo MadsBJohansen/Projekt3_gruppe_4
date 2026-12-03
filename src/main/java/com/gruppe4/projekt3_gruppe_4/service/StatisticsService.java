@@ -17,10 +17,12 @@ import java.util.Map;
 public class StatisticsService {
     private final CarRepo carRepo;
     private final ContractRepo contractRepo;
-    
-    public StatisticsService(CarRepo carRepo, ContractRepo contractRepo) {
+    private final ContractService contractService;
+
+    public StatisticsService(CarRepo carRepo, ContractRepo contractRepo, ContractService contractService) {
         this.carRepo = carRepo;
         this.contractRepo = contractRepo;
+        this.contractService = contractService;
     }
 
     public List<Car> getCarsByStatus(String status) {
@@ -56,5 +58,15 @@ public class StatisticsService {
 
     public List<Contract> getAllContracts(){
         return contractRepo.findAllContracts();
+    }
+
+    public BigDecimal getTotalRevenue() {
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (Contract contract : contractService.findAllCompletedContracts()) {
+            BigDecimal period = BigDecimal.valueOf(contract.getPeriod());
+            total = total.add(contract.getMonthlyPrice().multiply(period));
+        }
+        return total;
     }
 }

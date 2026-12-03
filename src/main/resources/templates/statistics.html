@@ -14,11 +14,13 @@
     <h1>Statistics</h1>
     <div class="kpi-grid">
         <section class="panel">
-            <span class="info-label">Rented cars</span>
+            <span class="info-label">Rented cars at the moment</span>
             <p class="kpi-value" th:text="${rentedCount}"></p>
         </section>
         <section class="panel">
-            <span class="info-label">Total monthly price of rented cars</span>
+            <span class="info-label">Total revenue</span>
+            <p class="kpi-value" th:text="${totalRevenue} + ' DKK'"></p>
+            <span class="info-label">Monthly revenue</span>
             <p class="kpi-value" th:text="${totalPrice} + ' DKK'"></p>
         </section>
     </div>
