@@ -35,8 +35,10 @@
                 <td> <a th:href="@{/user/{userId}/showUser(userId = ${user.id})}" th:text="${user.username}"></a></td>
                 <td> <a th:href="@{/user/{userId}/showUser(userId = ${user.id})}" th:text="${user.role}"></a></td>
                 <td>
-                    <span class="badge badge-active" th:if="${user.active}">Active</span>
-                    <span class="badge badge-canceled" th:unless="${user.active}">Inactive</span>
+                    <a th:href="@{/user/{userId}/showUser(userId = ${user.id})}">
+                        <span class="badge badge-active" th:if="${user.active}">Active</span>
+                        <span class="badge badge-canceled" th:unless="${user.active}">Inactive</span>
+                    </a>
                 </td>
             </tr>
         </tbody>
