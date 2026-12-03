@@ -68,7 +68,7 @@ public class ContractController {
             return "redirect:/";
         }
 
-        model.addAttribute("contracts", contractService.findContractsForOverview());
+        model.addAttribute("contracts", contractService.findContractsOrderedByStatus());
         model.addAttribute("cars", carService.findAllCars());
         model.addAttribute("customers", customerService.findAllCustomers());
         model.addAttribute("contract", new Contract());

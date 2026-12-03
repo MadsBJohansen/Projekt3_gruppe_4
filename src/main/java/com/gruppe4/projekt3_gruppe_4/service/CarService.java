@@ -162,12 +162,13 @@ public class CarService {
 
     public List<Car> findAllCarsOrderedByStatus(){
 
-        //sorts by car status
+        // This Comparator sorts by car enum status
         Comparator<Car> sortByStatus = new Comparator<Car>() {
 
             @Override
             public int compare(Car car1, Car car2) {
 
+                // valueOf() converts the car's status String to the matching CarStatus constant
                 CarStatus status1 = CarStatus.valueOf(car1.getStatus());
                 CarStatus status2 = CarStatus.valueOf(car2.getStatus());
 

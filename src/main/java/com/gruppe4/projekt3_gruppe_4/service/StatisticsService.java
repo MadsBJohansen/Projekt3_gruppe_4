@@ -53,14 +53,8 @@ public class StatisticsService {
         return carRepo.countCarsByStatus(CarStatus.RENTED.name());
     }
 
-    public List<Contract> getActiveContracts(){
-        List<Contract> activeContracts = new ArrayList<>();
 
-        for (Contract contract : contractRepo.findAllContracts()){
-            if (contract.getCarReturnDate() == null){
-                activeContracts.add(contract);
-            }
-        }
-        return activeContracts;
+    public List<Contract> getAllContracts(){
+        return contractRepo.findAllContracts();
     }
 }
