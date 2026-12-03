@@ -194,20 +194,16 @@ public class ContractService {
 
     @Transactional
     public void cancelContract(int id) {
-        LocalDateTime canceledAt = now();
-        if (contractRepo.cancelContract(id, canceledAt) == 0) {
-            return;
-        }
-
         Contract contract = findById(id);
         if (!canCancel(contract)) {
             throw new ContractException("Only contracts that have not started can be canceled");
         }
 
+        contractRepo.cancelContract(id, now());
+
         int carId = contract.getCarId();
         if (isLatestContract(contract) && !contractRepo.hasOtherOpenContract(carId, id)) {
             carService.changeStatus(carId, CarStatus.AVAILABLE);
-
         }
     }
 
@@ -319,7 +315,7 @@ public class ContractService {
 
     public boolean canRegisterReturn(Contract c) {
         return c.getCanceledAt() == null
-                && c.getCarReturnDate() != null
+                && c.getCarReturnDate() == null
                 && !c.getStartDate().isAfter(LocalDate.now());
     }
 
