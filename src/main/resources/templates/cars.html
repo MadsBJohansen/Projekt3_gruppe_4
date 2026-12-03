@@ -47,7 +47,6 @@
                             <td><a th:href="@{/car/{id}/showCar(id=${car.id})}" th:text="${car.model}"></a></td>
                             <td><a th:href="@{/car/{id}/showCar(id=${car.id})}" th:text="${car.year}"></a></td>
                             <td><a th:href="@{/car/{id}/showCar(id=${car.id})}" th:text="${car.mileage}"></a></td>
-                            <td><a th:href="@{/car/{id}/showCar(id=${car.id})}">View</a></td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(cars)}">
                             <td colspan="6">No cars found</td>

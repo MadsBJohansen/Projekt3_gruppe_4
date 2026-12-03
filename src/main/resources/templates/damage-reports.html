@@ -47,7 +47,6 @@
                 <span class="badge" th:classappend="${report.finished} ? 'badge-finished'"
                       th:text="${report.finished ? 'Finished' : 'Draft'}"></span>
             </td>
-            <td><a th:href="@{/damage-reports/{reportId}(reportId=${report.id})}">View</a></td>
         </tr>
     </tbody>
 </table>
