@@ -22,14 +22,14 @@ public class DamageService {
                          ContractService contractService,
                          ContractRepo contractRepo) {
         this.damageRepo = damageRepo;
-        this.contractService = contractService;
+        this.contractService = contractService; 
         this.contractRepo = contractRepo;
     }
 
     @Transactional
     public int createDamageReport(int contractId, int userId) {
         Contract contract = contractRepo.findById(contractId);
-        if (contract == null ||!contractService.isContractEnded(contract)) {
+        if (contract == null ||!contractService.isReadyForDamageReport(contract)) {
             throw new IllegalStateException("Contract has not ended");
         }
 
