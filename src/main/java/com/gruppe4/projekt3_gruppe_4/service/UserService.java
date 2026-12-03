@@ -25,7 +25,7 @@ public class UserService {
 
     public User login(String username, String password) {
         User user = userRepo.findByUsername(username);
-        if (user != null && encoder.matches(password, user.getPasswordHash())) {
+        if (user != null && user.isActive() && encoder.matches(password, user.getPasswordHash())) {
             return user;
         }
         return null;
@@ -57,5 +57,13 @@ public class UserService {
 
     public void updateUser(User user) {
         userRepo.updateUser(user);
+    }
+
+    public void deactivateUser(int userId) {
+        userRepo.updateActiveStatus(userId, false);
+    }
+
+    public void activateUser(int userId) {
+        userRepo.updateActiveStatus(userId, true);
     }
 }

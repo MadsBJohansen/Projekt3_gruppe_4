@@ -18,6 +18,13 @@
             <span th:text="${updateUser.getFirstName().toLowerCase()}"></span>
             <span class="badge badge-active" th:text="${updateUser.getRole().name()}"></span>
             <button class="btn" type="submit" popovertarget="edit-user">Edit user</button>
+
+            <form th:unless="${isSelf}" th:action="@{/user/updateActiveStatus}" method="post">
+                <input type="hidden" name="userId" th:value="${updateUser.id}">
+                <button type="submit"
+                        th:class="${updateUser.active} ? 'btn btn-delete' : 'btn btn-success'"
+                        th:text="${updateUser.active} ? 'Deactivate' : 'Activate'"></button>
+            </form>
         </aside>
 
 
