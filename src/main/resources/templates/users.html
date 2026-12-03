@@ -24,6 +24,7 @@
             <th>Last Name</th>
             <th>Username</th>
             <th>Role</th>
+            <th>Status</th>
         </tr>
         </thead>
         <tbody>
@@ -33,6 +34,10 @@
                 <td> <a th:href="@{/user/{userId}/showUser(userId = ${user.id})}" th:text="${user.getLastName()}"></a></td>
                 <td> <a th:href="@{/user/{userId}/showUser(userId = ${user.id})}" th:text="${user.username}"></a></td>
                 <td> <a th:href="@{/user/{userId}/showUser(userId = ${user.id})}" th:text="${user.role}"></a></td>
+                <td>
+                    <span class="badge badge-active" th:if="${user.active}">Active</span>
+                    <span class="badge badge-canceled" th:unless="${user.active}">Inactive</span>
+                </td>
             </tr>
         </tbody>
     </table>

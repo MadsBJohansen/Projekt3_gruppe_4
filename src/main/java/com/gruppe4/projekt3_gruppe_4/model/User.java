@@ -8,6 +8,7 @@ public class User {
     private String username;
     private String passwordHash;
     private Role role;
+    private boolean active;
 
     public int getId() {
         return id;
@@ -56,6 +57,7 @@ public class User {
         this.username = username;
         this.passwordHash = passwordHash;
         this.role = role;
+
     }
 
     public User() {
@@ -69,6 +71,14 @@ public class User {
         this.role = role;
     }
 
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
     public boolean hasRole(Role... roles) {
         if (role == Role.ADMIN) {
             return true;
@@ -80,4 +90,5 @@ public class User {
         }
         return false;
     }
+
 }

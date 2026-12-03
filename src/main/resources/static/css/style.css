@@ -256,6 +256,14 @@ a {
     background: var(--background-color);
 }
 
+.btn.btn-success {
+    background: #15803d;
+}
+
+.btn.btn-success:hover {
+    background: #166534;
+}
+
 /* 8. Pop-up Forms */
 .modal, .modal-panel {
     max-width: calc(100vw - 48px);
@@ -739,4 +747,8 @@ a.tools-card {
 .detail-list dd {
     margin: 0;
     font-weight: 500;
+}
+
+.profile-card form {
+    width: 100%;
 }

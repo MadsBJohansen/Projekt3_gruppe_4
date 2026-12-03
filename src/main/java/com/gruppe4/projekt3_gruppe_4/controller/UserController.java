@@ -30,7 +30,7 @@ public class UserController {
 
     @GetMapping("/user/showUser-page")
     public String showUserPage(Model model, HttpSession session) {
-        if (session.getAttribute("user") == null){
+        if (session.getAttribute("user") == null) {
             return "redirect:/";
         }
 
@@ -41,7 +41,7 @@ public class UserController {
     }
 
     @PostMapping("/user/createUser")
-    public String createUser(@ModelAttribute ("newUser")User newUser, @RequestParam String password, Model model, HttpSession session) {
+    public String createUser(@ModelAttribute("newUser") User newUser, @RequestParam String password, Model model, HttpSession session) {
         User user = (User) session.getAttribute("user");
         if (user == null) {
             return "redirect:/";
@@ -72,6 +72,7 @@ public class UserController {
         }
 
         User selectedUser = userService.findUserById(userId);
+        model.addAttribute("isSelf", user.getId() == userId);
         model.addAttribute("updateUser", selectedUser);
         model.addAttribute("roles", Role.values());
         return "user";
@@ -95,7 +96,7 @@ public class UserController {
     }
 
     @PostMapping("/user/updateUser")
-    public String updateUser(@ModelAttribute("updateUser")User updateUser, Model model, HttpSession session) {
+    public String updateUser(@ModelAttribute("updateUser") User updateUser, Model model, HttpSession session) {
         User user = (User) session.getAttribute("user");
         if (user == null) {
             return "redirect:/";
@@ -111,5 +112,32 @@ public class UserController {
         } catch (UserException e) {
             return showUser(updateUser.getId(), model, session);
         }
+    }
+
+    @PostMapping("/user/updateActiveStatus")
+    public String updateActiveStatus(@RequestParam int userId,
+                                     Model model, HttpSession session) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return "redirect:/";
+        }
+        if (!user.hasRole(Role.ADMIN)) {
+            model.addAttribute("error", "Only the admin have authorization to change a users active status");
+            return showUserPage(model, session);
+        }
+        if (user.getId() == userId) {
+            model.addAttribute("error", "You can't deactivate yourself");
+            return showUser(userId, model, session);
+        }
+        User targetUser = userService.findUserById(userId);
+        if (targetUser == null) {
+            return "redirect:/user/showUsers";
+        }
+        if (targetUser.isActive()) {
+            userService.deactivateUser(userId);
+        } else {
+            userService.activateUser(userId);
+        }
+        return "redirect:/user/" + userId + "/showUser";
     }
 }

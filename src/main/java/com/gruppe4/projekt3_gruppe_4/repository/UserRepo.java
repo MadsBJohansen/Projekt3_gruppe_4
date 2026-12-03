@@ -12,13 +12,16 @@ import java.util.List;
 @Repository
 public class UserRepo {
     private final JdbcTemplate jdbcTemplate;
-    private final RowMapper<User> userRowMapper = (rs, rowNum) ->
-            new User(rs.getInt("id"),
+    private final RowMapper<User> userRowMapper = (rs, rowNum) -> {
+           User user = new User(rs.getInt("id"),
                     rs.getString("first_name"),
                     rs.getString("last_name"),
                     rs.getString("username"),
                     rs.getString("password_hash"),
                     Role.valueOf(rs.getString("role")));
+                    user.setActive(rs.getBoolean("active"));
+                    return user;
+    };
 
     public UserRepo(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -82,5 +85,14 @@ public class UserRepo {
                 user.getUsername(),
                 user.getRole().name(),
                 user.getId());
+    }
+
+    public void updateActiveStatus(int userId, boolean active) {
+        String sql = """
+                UPDATE user
+                SET active = ?
+                WHERE id = ?
+                """;
+        jdbcTemplate.update(sql, active, userId);
     }
 }
