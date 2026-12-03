@@ -69,9 +69,9 @@
     </form>
   </section>
 
-  <form class="panel return-panel" th:action="@{/contract/registerReturn}" method="post"
+  <form class="panel return-panel"  th:action="@{/contract/registerReturn}" method="post"
         aria-labelledby="car-return-heading"
-        th:if="${contract.carReturnDate == null and contract.canceledAt == null}">
+        th:if="${canRegisterReturn}">
     <input type="hidden" name="id" th:value="${contract.id}">
 
     <h2 id="car-return-heading">Car return</h2>
@@ -82,6 +82,11 @@
       </div>
       <button type="submit" class="btn">Register return</button>
     </div>
+  </form>
+  <form class="cancel-form" th:action="@{/contract/cancelContract}" method="post"
+          th:if="${canCancel}" onsubmit="return confirm('Cancel this contract?')">
+    <input type="hidden" name="id" th:value="${contract.id}">
+    <button type="submit" class="btn-delete">Cancel Contract</button>
   </form>
 
   <div id="edit-contract" popover class="modal modal-sm">

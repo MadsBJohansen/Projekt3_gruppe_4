@@ -752,3 +752,7 @@ a.tools-card {
 .profile-card form {
     width: 100%;
 }
+
+.cancel-form {
+    margin-top: 16px;
+}

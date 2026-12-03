@@ -38,6 +38,8 @@ public class ContractController {
         }
 
         Contract contract = contractService.findById(id);
+        model.addAttribute("canCancel", contractService.canCancel(contract));
+        model.addAttribute("canRegisterReturn", contractService.canRegisterReturn(contract));
         model.addAttribute("contract", contract);
         model.addAttribute("car", carService.findById(contract.getCarId()));
         model.addAttribute("customer", customerService.findById(contract.getCustomerId()));
