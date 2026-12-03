@@ -13,9 +13,9 @@
             <section>
                 <h1>Welcome, <span th:text="${session.user.firstName}"></span></h1>
                 <div class="workspace-grid">
-                    <button type="button" class="tools-card" popovertarget="create-contract">
+                    <a class="tools-card" th:href="@{/contract/showContracts}">
                         <h3>+ Create Contract</h3>
-                    </button>
+                    </a>
                     <a class="tools-card" th:href="@{/car/showCars}">
                         <h3>+ Create Car</h3>
                     </a>

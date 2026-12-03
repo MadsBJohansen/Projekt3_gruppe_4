@@ -55,6 +55,7 @@ public class StatisticsController {
         model.addAttribute("statuses", CarStatus.values());
         model.addAttribute("selectedStatus", status);
         model.addAttribute("contractStatus", contractStatus);
+        model.addAttribute("totalRevenue", statisticsService.getTotalRevenue());
 
         return "statistics";
      }
