@@ -133,7 +133,7 @@ public class ContractService {
 
     public List<Contract> findPendingContracts() {
         List<Contract> result = new ArrayList<>();
-        for (Contract c : findAllEndedContracts()) {
+        for (Contract c : findAllCompletedContracts()) {
             DamageReport report = damageRepo.findReportByContractId(c.getId());
             if (report == null || !report.isFinished()) {
                 result.add(c);
@@ -144,7 +144,7 @@ public class ContractService {
 
     public List<Contract> findContractsWithoutReport() {
         List<Contract> result = new ArrayList<>();
-        for (Contract c : findAllEndedContracts()) {
+        for (Contract c : findAllCompletedContracts()) {
             if (damageRepo.findReportByContractId(c.getId()) == null) {
                 result.add(c);
             }
@@ -163,6 +163,10 @@ public class ContractService {
         }
 
         Contract contract = findById(contractId);
+
+        if (!canRegisterReturn(contract)) {
+            throw new ContractException("The rental has not started yet. Cancel the contract instead.");
+        }
 
         if (!isLatestContract(contract)) {
             throw new ContractException("A return can only be registered on the car's latest contract.");
@@ -186,13 +190,14 @@ public class ContractService {
         }
 
         Contract contract = findById(id);
-        int carId = contract.getCarId();
+        if (!canCancel(contract)) {
+            throw new ContractException("Only contracts that have not started can be canceled");
+        }
 
-        if (contract.getCarReturnDate() == null
-                && isLatestContract(contract)
-                && CarStatus.READY_FOR_PICKUP.name().equals(carService.getCurrentStatus(carId))
-                && !contractRepo.hasOtherOpenContract(carId, id)) {
+        int carId = contract.getCarId();
+        if (isLatestContract(contract) && !contractRepo.hasOtherOpenContract(carId, id)) {
             carService.changeStatus(carId, CarStatus.AVAILABLE);
+
         }
     }
 
@@ -294,6 +299,22 @@ public class ContractService {
             }
         }
         return canceledContracts;
+    }
+
+    public boolean canCancel(Contract c) {
+        return c.getCanceledAt() == null
+                && c.getCarReturnDate() == null
+                && c.getStartDate().isAfter(LocalDate.now());
+    }
+
+    public boolean canRegisterReturn(Contract c) {
+        return c.getCanceledAt() == null
+                && c.getCarReturnDate() != null
+                && !c.getStartDate().isAfter(LocalDate.now());
+    }
+
+    public boolean isReadyForDamageReport(Contract c) {
+        return c.getCarReturnDate() != null && c.getCanceledAt() == null;
     }
 }
 
