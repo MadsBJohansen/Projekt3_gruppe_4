@@ -96,7 +96,7 @@ public class ContractService {
         return contractRepo.findAllContracts();
     }
 
-    public List<Contract> findContractsForOverview() {
+    public List<Contract> findContractsOrderedByStatus() {
         List<Contract> contracts = new ArrayList<>(findAllContracts());
         contracts.sort(Comparator.comparingInt(this::contractStatusOrder)
                 .thenComparing(Contract::getStartDate, Comparator.reverseOrder())
@@ -105,7 +105,11 @@ public class ContractService {
         return contracts;
     }
 
-    private int contractStatusOrder(Contract contract) {
+    // Gives a contract a status order from 1-3.
+    // 1 == active
+    // 2 == returned
+    // 3 == canceled
+    public int contractStatusOrder(Contract contract) {
         if (contract.getCanceledAt() != null) {
             return 3;
         }
@@ -118,13 +122,14 @@ public class ContractService {
     public List<Contract> findAllEndedContracts() {
         List<Contract> endedContracts = new ArrayList<>();
         for (Contract c : findAllContracts()) {
-            if (isContractEnded(c)) {
+            if (c.getCarReturnDate() != null) {
                 endedContracts.add(c);
             }
         }
-
         return endedContracts;
     }
+
+
 
     public List<Contract> findPendingContracts() {
         List<Contract> result = new ArrayList<>();
@@ -267,6 +272,28 @@ public class ContractService {
         contract.setMonthlyPrice(calculateMonthlyPrice(contract.getCarId()).multiply(rateDiscount(contract)));
         contractRepo.updateContract(contract);
 
+    }
+
+    public List<Contract> findAllActiveContracts(){
+        List<Contract> activeContracts = new ArrayList<>();
+
+        for (Contract contract : contractRepo.findAllContracts()){
+            if (contract.getCarReturnDate() == null){
+                activeContracts.add(contract);
+            }
+        }
+        return activeContracts;
+    }
+
+    public List<Contract> findAllCanceledContracts(){
+        List<Contract> canceledContracts = new ArrayList<>();
+
+        for (Contract contract : contractRepo.findAllContracts()){
+            if (contract.getCanceledAt() != null){
+                canceledContracts.add(contract);
+            }
+        }
+        return canceledContracts;
     }
 }
 
