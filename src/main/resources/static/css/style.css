@@ -810,3 +810,8 @@ a.tools-card {
 .current-contract h2 {
     margin: 0 0 4px;
 }
+
+.badge-upcoming {
+    background: #fef3c7;
+    color: #92400e;
+}

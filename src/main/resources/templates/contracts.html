@@ -37,9 +37,8 @@
 
       <td>
         <a th:href="@{/contract/{id}/showContract(id=${contract.id})}">
-          <span class="badge badge-canceled" th:if="${contract.canceledAt != null}">Canceled</span>
-          <span class="badge badge-returned" th:if="${contract.canceledAt == null and contract.carReturnDate != null}">Completed</span>
-          <span class="badge badge-active" th:if="${contract.canceledAt == null and contract.carReturnDate == null}">Active</span>
+          <span class="badge" th:classappend="|badge-${#strings.toLowerCase(contract.status)}|"
+                th:text="${contract.status}"></span>
         </a>
       </td>
       <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.id}"></a></td>
