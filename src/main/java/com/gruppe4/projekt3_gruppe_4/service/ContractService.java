@@ -284,7 +284,7 @@ public class ContractService {
         List<Contract> activeContracts = new ArrayList<>();
 
         for (Contract contract : contractRepo.findAllContracts()){
-            if (contract.getCarReturnDate() == null){
+            if (contract.getCarReturnDate() == null && contract.getCanceledAt() == null){
                 activeContracts.add(contract);
             }
         }

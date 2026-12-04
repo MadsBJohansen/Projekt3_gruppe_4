@@ -65,7 +65,7 @@ a {
     align-items: center;
     gap: 12px;
     min-height: 48px;
-    padding: 0 24px;
+    padding: 10px 24px;
     background: #2f3a4a;
     color: var(--surface-color);
 }
@@ -86,9 +86,10 @@ a {
     font-weight: 700;
 }
 .tabs {
-    padding: 0 24px;
+    padding: 5px 24px;
     background: #f5f5f5;
     border-bottom: 1px solid var(--border-color);
+
 }
 .tabs ul {
     display: flex;
@@ -96,6 +97,7 @@ a {
     list-style: none;
     margin: 0;
     padding: 0;
+
 }
 .tabs a {
     display: block;
@@ -107,6 +109,10 @@ a {
 .tabs a.active {
     color: var(--primary-color);
     border-bottom-color: var(--primary-color);
+}
+
+.tabs a:hover{
+    transform: scale(1.10);
 }
 
 /* 5. Cards */
