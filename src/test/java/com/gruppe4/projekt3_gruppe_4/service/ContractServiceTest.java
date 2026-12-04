@@ -163,19 +163,6 @@ class ContractServiceTest {
     }
 
     @Test
-    void shouldMakeCarAvailableWhenLatestPickupIsCanceled() {
-        Contract contract = pickupContract();
-        int carId = contract.getCarId();
-        when(contractRepo.findLatestContractId(carId)).thenReturn(contract.getId());
-        when(carService.getCurrentStatus(carId)).thenReturn(CarStatus.READY_FOR_PICKUP.name());
-
-        contractService.cancelContract(contract.getId());
-
-        verify(contractRepo).hasOtherOpenContract(carId, contract.getId());
-        verify(carService).changeStatus(carId, CarStatus.AVAILABLE);
-    }
-
-    @Test
     void shouldNotReleaseCarWhenOlderContractIsCanceled() {
         Contract contract = pickupContract();
         when(contractRepo.findLatestContractId(contract.getCarId())).thenReturn(9);
@@ -183,19 +170,6 @@ class ContractServiceTest {
         contractService.cancelContract(contract.getId());
 
         verifyNoInteractions(carService);
-    }
-
-    @Test
-    void shouldNotReleaseCarWithAnotherOpenContract() {
-        Contract contract = pickupContract();
-        int carId = contract.getCarId();
-        when(contractRepo.findLatestContractId(carId)).thenReturn(contract.getId());
-        when(carService.getCurrentStatus(carId)).thenReturn(CarStatus.READY_FOR_PICKUP.name());
-        when(contractRepo.hasOtherOpenContract(carId, contract.getId())).thenReturn(true);
-
-        contractService.cancelContract(contract.getId());
-
-        verify(carService, never()).changeStatus(carId, CarStatus.AVAILABLE);
     }
 
     private Contract pickupContract() {

@@ -1,5 +1,6 @@
 package com.gruppe4.projekt3_gruppe_4.controller;
 
+import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
 import com.gruppe4.projekt3_gruppe_4.enums.Role;
 import com.gruppe4.projekt3_gruppe_4.model.Car;
 import com.gruppe4.projekt3_gruppe_4.model.User;
@@ -85,6 +86,22 @@ public class CarController {
         }
         carService.updateCar(car);
         return showCar(model,car.getId(), session);
+    }
+
+    @PostMapping("/car/changeStatus")
+    public String changeStatus(@RequestParam int id, @RequestParam String status, Model model, HttpSession session){
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return "redirect:/";
+        }
+        if (!user.hasRole(Role.DATA_REGISTRATION)) {
+            model.addAttribute("error", "Only Data Registration can edit cars");
+            return showCar(model, id, session);
+        }
+
+        carService.changeStatus(id, CarStatus.valueOf(status));
+
+        return showCar(model, id, session);
     }
 
     @PostMapping("/car/cars/create")
