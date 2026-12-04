@@ -10,7 +10,7 @@
 <header th:replace="~{fragments/header :: header}"></header>
 
 <main class="page">
-    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <p class="error" th:if="${error}" th:text="${error}" role="alert"></p>
     <div class="user-layout" th:object="${car}">
         <aside class="panel profile-card">
             <span class="license-plate"><span class="license-plate-country">DK</span><span th:text="*{licensePlate}"></span></span>
@@ -20,6 +20,13 @@
                   th:text="${currentCarStatus}"></span>
 
             <button class="btn" type="button" popovertarget="edit-car">Edit car</button>
+
+            <!-- Fra main: sætter bilen tilbage til AVAILABLE -->
+            <form th:action="@{/car/changeStatus}" method="post">
+                <input type="hidden" name="id" th:value="${car.id}">
+                <input type="hidden" name="status" value="AVAILABLE">
+                <button class="btn btn-secondary" type="submit">Mark available</button>
+            </form>
 
             <form class="remove-car-form cancel-form" th:if="${canRemove}" th:action="@{/car/removeFromRental}"
                   method="post"
@@ -34,14 +41,15 @@
                 <h2>Details</h2>
                 <dl class="detail-list">
                     <div>
-                        <dt>VIN</dt><dd th:text="*{vin}"></dd>
+                        <dt>VIN</dt>
+                        <dd th:text="*{vin}"></dd>
                     </div>
                     <div>
                         <dt>Mileage</dt>
                         <dd th:text="|${car.mileage} km|"></dd>
                     </div>
                     <div>
-                        <dt>CO₂ emissions</dt>
+                        <dt>CO2 emissions</dt>
                         <dd th:text="|${car.co2Emission} g/km|"></dd>
                     </div>
                     <div>
@@ -63,7 +71,7 @@
                     <span class="profile-meta"
                           th:text="|${currentCustomer.firstName} ${currentCustomer.lastName} - from ${currentContract.startDate} - ${currentContract.period} months|"></span>
                 </div>
-                <a th:href="@{/contract/{id}/showContract(id=${currentContract.id})}">Open contract →</a>
+                <a th:href="@{/contract/{id}/showContract(id=${currentContract.id})}">Open contract</a>
             </section>
         </div>
     </div>
