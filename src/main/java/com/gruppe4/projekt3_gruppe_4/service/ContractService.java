@@ -167,7 +167,7 @@ public class ContractService {
 
     @Transactional
     public void registerReturn(int contractId, int returnMileage) {
-        if (returnMileage < 0) {
+        if (returnMileage < 0   ) {
             throw new ContractException("Return mileage cannot be negative");
         }
 
