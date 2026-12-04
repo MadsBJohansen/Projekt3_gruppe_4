@@ -174,4 +174,13 @@ public class CarService {
         return !CarStatus.DISCHARGED.name().equals(status)
                 && !CarStatus.RENTED.name().equals(status);
     }
+
+    public boolean canMarkAsAvailable(int carId) {
+        String status = getCurrentStatus(carId);
+        return CarStatus.RETURNED.name().equals(status)
+                || CarStatus.UNDER_REPAIR.name().equals(status)
+                || CarStatus.DAMAGED.name().equals(status);
+    }
 }
+
+

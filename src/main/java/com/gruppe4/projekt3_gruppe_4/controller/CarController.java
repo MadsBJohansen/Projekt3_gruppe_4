@@ -55,6 +55,7 @@ public class CarController {
                 model.addAttribute("currentCustomer", customerService.findById(currentContract.getCustomerId()));
             }
             Car car = carService.findById(carId);
+            model.addAttribute("canMarkAsAvailable", carService.canMarkAsAvailable(carId));
             model.addAttribute("canRemove", carService.canRemove(carId));
             model.addAttribute("car", car);
             model.addAttribute("currentCarStatus", carService.getCurrentStatus(carId));
