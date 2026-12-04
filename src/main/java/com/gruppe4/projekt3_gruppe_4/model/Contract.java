@@ -134,4 +134,17 @@ private BigDecimal monthlyPrice;
     public void setMonthlyPrice(BigDecimal monthlyPrice) {
         this.monthlyPrice = monthlyPrice;
     }
+
+    public String getStatus() {
+        if (canceledAt != null) {
+            return "Canceled";
+        }
+        if (carReturnDate != null) {
+            return "Completed";
+        }
+        if (startDate.isAfter(LocalDate.now())) {
+            return "Upcoming";
+        }
+        return "Active";
+    }
 }
