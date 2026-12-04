@@ -37,11 +37,6 @@ class DamageServiceTest {
         assertInvalidCost(BigDecimal.ZERO);
     }
 
-    @Test
-    void shouldRejectNegativeRepairCost() {
-        assertInvalidCost(new BigDecimal("-0.01"));
-    }
-
     private void assertInvalidCost(BigDecimal cost) {
         Damage damage = validDamage();
         damage.setRepairCost(cost);

@@ -49,6 +49,7 @@ class ContractServiceTest {
     @Test
     void shouldCreateAvailableContractWithCalculatedMonthlyPrice() {
         Contract contract = validContract();
+        contract.setMonthlyPrice(new BigDecimal("-0.01"));
         Car car = new Car();
         car.setBasePrice(new BigDecimal("144000.00"));
         when(carService.getCurrentStatus(contract.getCarId())).thenReturn("AVAILABLE");
@@ -113,21 +114,6 @@ class ContractServiceTest {
 
         assertRejected(contract, "Period must be 3, 6 or 12 months");
         verifyNoInteractions(carService);
-    }
-
-    @Test
-    void shouldUseCalculatedPriceEvenWhenMonthlyPriceIsSubmitted() {
-        Contract contract = validContract();
-        contract.setMonthlyPrice(new BigDecimal("-0.01"));
-        Car car = new Car();
-        car.setBasePrice(new BigDecimal("480000.00"));
-        when(carService.getCurrentStatus(contract.getCarId())).thenReturn("AVAILABLE");
-        when(carService.findById(contract.getCarId())).thenReturn(car);
-
-        contractService.createContract(contract);
-
-        assertEquals(0, new BigDecimal("4940.00").compareTo(contract.getMonthlyPrice()));
-        verify(contractRepo).saveContract(contract);
     }
 
     @Test
@@ -222,17 +208,18 @@ class ContractServiceTest {
     }
 
     @Test
-    void shouldEditContractWithoutChangingItsCurrentCarStatus() {
+    void shouldKeepAgreedPriceAndCarStatusWhenEditingLocationAndStartDate() {
         Contract savedContract = validContract();
+        savedContract.setMonthlyPrice(new BigDecimal("1250.00"));
         Contract update = contractUpdate(savedContract, savedContract.getCarId());
-        Car currentCar = new Car();
-        currentCar.setBasePrice(new BigDecimal("144000.00"));
-        when(carService.findById(savedContract.getCarId())).thenReturn(currentCar);
+        update.setLocationId(2);
+        update.setStartDate(savedContract.getStartDate().plusDays(1));
 
         contractService.updateContract(update);
 
+        assertEquals(savedContract.getMonthlyPrice(), update.getMonthlyPrice());
         verify(contractRepo).updateContract(update);
-        verifyNoMoreInteractions(carService);
+        verifyNoInteractions(carService);
     }
 
     private Contract contractUpdate(Contract savedContract, int carId) {

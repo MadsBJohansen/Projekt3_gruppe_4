@@ -291,7 +291,11 @@ public class ContractService {
             validateCarAvailability(newCarId, contract.getId());
         }
 
-        contract.setMonthlyPrice(calculateMonthlyPrice(newCarId).multiply(rateDiscount(contract)));
+        if (carChanged || contract.getPeriod() != savedContract.getPeriod()) {
+            contract.setMonthlyPrice(calculateMonthlyPrice(newCarId).multiply(rateDiscount(contract)));
+        } else {
+            contract.setMonthlyPrice(savedContract.getMonthlyPrice());
+        }
         contractRepo.updateContract(contract);
 
         if (carChanged) {

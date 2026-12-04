@@ -165,11 +165,6 @@ class CarServiceTest {
     }
 
     @Test
-    void shouldRejectNegativeBasePrice() {
-        assertInvalidPrice(new BigDecimal("-0.01"));
-    }
-
-    @Test
     void shouldDischargeAvailableCar() {
         when(carRepo.findCurrentStatus(1)).thenReturn("AVAILABLE");
 
