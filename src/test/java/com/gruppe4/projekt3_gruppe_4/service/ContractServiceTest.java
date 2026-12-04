@@ -165,6 +165,7 @@ class ContractServiceTest {
     @Test
     void shouldNotReleaseCarWhenOlderContractIsCanceled() {
         Contract contract = pickupContract();
+        contract.setStartDate(LocalDate.now().plusDays(1));
         when(contractRepo.findLatestContractId(contract.getCarId())).thenReturn(9);
 
         contractService.cancelContract(contract.getId());
