@@ -36,6 +36,7 @@ public class DamageController {
         }
         model.addAttribute("contracts", contractService.findContractsWithoutReport());
         model.addAttribute("reports", damageService.findAllReports());
+        model.addAttribute("pendingContracts", contractService.findPendingContracts());
         return "damage-reports";
     }
 
