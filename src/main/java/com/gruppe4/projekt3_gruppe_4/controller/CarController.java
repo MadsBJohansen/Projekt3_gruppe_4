@@ -2,7 +2,11 @@ package com.gruppe4.projekt3_gruppe_4.controller;
 
 import com.gruppe4.projekt3_gruppe_4.enums.Role;
 import com.gruppe4.projekt3_gruppe_4.model.Car;
+import com.gruppe4.projekt3_gruppe_4.model.Contract;
 import com.gruppe4.projekt3_gruppe_4.model.User;
+import com.gruppe4.projekt3_gruppe_4.repository.CustomerRepo;
+import com.gruppe4.projekt3_gruppe_4.service.ContractService;
+import com.gruppe4.projekt3_gruppe_4.service.CustomerService;
 import com.gruppe4.projekt3_gruppe_4.service.LocationService;
 import com.gruppe4.projekt3_gruppe_4.service.CarService;
 import jakarta.servlet.http.HttpSession;
@@ -17,10 +21,14 @@ public class CarController {
 
     private final CarService carService;
     private final LocationService locationService;
+    private final ContractService contractService;
+    private final CustomerService customerService;
 
-    public CarController(CarService carService, LocationService locationService) {
+    public CarController(CarService carService, LocationService locationService, ContractService contractService, CustomerRepo customerRepo, CustomerService customerService) {
         this.carService = carService;
         this.locationService = locationService;
+        this.contractService = contractService;
+        this.customerService = customerService;
     }
 
     @GetMapping("/car/showCars")
@@ -40,6 +48,11 @@ public class CarController {
             return "redirect:/";
         }
         try {
+            Contract currentContract = contractService.findCurrentContract(carId);
+            model.addAttribute("currentContract", currentContract);
+            if (currentContract != null) {
+                model.addAttribute("currentCustomer", customerService.findById(currentContract.getCustomerId()));
+            }
             Car car = carService.findById(carId);
             model.addAttribute("canRemove", carService.canRemove(carId));
             model.addAttribute("car", car);
