@@ -760,3 +760,8 @@ a.tools-card {
 .user-layout > .panel + .panel {
     margin-top: 0;
 }
+
+.remove-car-form {
+    display: flex;
+    justify-content: flex-end;
+}

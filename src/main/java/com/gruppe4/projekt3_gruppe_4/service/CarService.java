@@ -183,4 +183,10 @@ public class CarService {
         carsByStatus.sort(sortByStatus);
         return carsByStatus;
     }
+
+    public boolean canRemove(int carId) {
+        String status = getCurrentStatus(carId);
+        return !CarStatus.DISCHARGED.name().equals(status)
+                && !CarStatus.RENTED.name().equals(status);
+    }
 }

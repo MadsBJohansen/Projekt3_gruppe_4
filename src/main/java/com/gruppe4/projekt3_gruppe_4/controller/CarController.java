@@ -41,6 +41,7 @@ public class CarController {
         }
         try {
             Car car = carService.findById(carId);
+            model.addAttribute("canRemove", carService.canRemove(carId));
             model.addAttribute("car", car);
             model.addAttribute("currentCarStatus", carService.getCurrentStatus(carId));
             model.addAttribute("locations", locationService.findAllLocations());

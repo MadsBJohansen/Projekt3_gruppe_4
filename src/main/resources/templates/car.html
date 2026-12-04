@@ -61,28 +61,11 @@
                 </div>
             </section>
 
-            <div class="car-status-actions" th:if="${currentCarStatus != 'DISCHARGED'}">
-                <button class="btn-delete" type="button" popovertarget="confirm-remove-car">Remove from rental</button>
-            </div>
-
-            <div id="confirm-remove-car" class="modal modal-sm" popover
-                 th:if="${currentCarStatus != 'DISCHARGED'}"
-                 role="dialog" aria-labelledby="remove-car-title" aria-describedby="remove-car-description">
-                <form class="form" th:action="@{/car/removeFromRental}" method="post">
+                <form class="remove-car-form cancel-form" th:if="${canRemove}" th:action="@{/car/removeFromRental}" method="post"
+                      onsubmit="return confirm('Remove from rental?')">
                     <input type="hidden" name="carId" th:value="${car.id}">
-                    <h2 id="remove-car-title">Remove this car from rental?</h2>
-                    <p id="remove-car-description">This car will no longer be available for new rental contracts.</p>
-                    <div class="form-actions">
-                        <button class="btn btn-secondary" type="button" popovertarget="confirm-remove-car"
-                                popovertargetaction="hide" autofocus>Cancel</button>
-                        <button class="btn-delete" type="submit">Remove from rental</button>
-                    </div>
+                    <button type="submit" class="btn btn-delete">Remove car from rental</button>
                 </form>
-            </div>
-
-            <p class="error" th:if="${removeCarError}"
-               th:text="${removeCarError}" role="alert"></p>
-
 
             <div id="edit-car" popover class="modal modal-lg" th:object="${car}">
                 <form class="form form-grid" th:action="@{/car/editCar}" method="post">
