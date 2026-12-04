@@ -765,3 +765,42 @@ a.tools-card {
     display: flex;
     justify-content: flex-end;
 }
+
+/* Car page layout */
+
+.license-plate {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: 2px solid var(--text-color);
+    border-radius: 6px;
+    background: var(--surface-color);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+.license-plate-country {
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: var(--primary-color);
+    color: var(--surface-color);
+    font-size: 11px;
+    letter-spacing: 0;
+}
+.detail-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+.current-contract {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+.current-contract h2 {
+    margin: 0 0 4px;
+}

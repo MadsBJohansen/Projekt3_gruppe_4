@@ -317,5 +317,17 @@ public class ContractService {
     public boolean isReadyForDamageReport(Contract c) {
         return c.getCarReturnDate() != null && c.getCanceledAt() == null;
     }
+
+    public Contract findCurrentContract(int carId) {
+        Integer latestId = contractRepo.findLatestContractId(carId);
+        if (latestId == null) {
+            return null;
+        }
+        Contract contract = findById(latestId);
+        if (contract.getCanceledAt() != null || contract.getCarReturnDate() != null) {
+            return null;
+        }
+        return contract;
+    }
 }
 
