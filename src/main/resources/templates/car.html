@@ -1,152 +1,160 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Car</title>
-        <link rel="stylesheet" th:href="@{/css/style.css}">
-    </head>
-    <body>
-        <header th:replace="~{fragments/header :: header}"></header>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Car</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
 
-        <main class="page">
-            <div class="page-header">
-                <h1 th:text="'Car ID: ' + ${car.id}"></h1>
-                <form th:action="@{/car/changeStatus}" method="post">
-                    <input type="hidden" name="id" th:value="${car.id}">
-                    <input type="hidden" name="status" th:value="AVAILABLE">
-                    <button class="btn" type="submit" >Mark Available</button>
-                </form>
-                <button class="btn" type="button" popovertarget="edit-car">Edit car</button>
-            </div>
-            <p class="error" th:if="${error}" th:text="${error}"></p>
-            <section class="panel" th:object="${car}">
-                <div class="car-title">
-                    <h2 th:text="|*{brand} *{model}|">Car details</h2>
-                    <span class="badge"
-                          th:classappend="|car-status-${currentCarStatus}|"
-                          th:text="${currentCarStatus == null ? 'Unknown' : #strings.capitalize(#strings.toLowerCase(#strings.replace(currentCarStatus, '_', ' ')))}"></span>
-                </div>
+<main class="page">
+    <p class="error" th:if="${error}" th:text="${error}" role="alert"></p>
+    <div class="user-layout" th:object="${car}">
+        <aside class="panel profile-card">
+            <span class="license-plate"><span class="license-plate-country">DK</span><span th:text="*{licensePlate}"></span></span>
+            <h2 th:text="|*{brand} *{model}|"></h2>
+            <span class="profile-meta" th:text="|*{trimLevel} - *{year}|"></span>
+            <span class="badge" th:classappend="|car-status-${currentCarStatus}|"
+                  th:text="${currentCarStatus}"></span>
 
-                <div class="info-grid">
-                    <div class="info-box">
-                        <span class="info-label">VIN</span>
-                        <span th:text="*{vin}"></span>
+            <button class="btn" type="button" popovertarget="edit-car">Edit car</button>
+
+            <!-- Fra main: sætter bilen tilbage til AVAILABLE -->
+            <form th:action="@{/car/changeStatus}" method="post">
+                <input type="hidden" name="id" th:value="${car.id}">
+                <input type="hidden" name="status" value="AVAILABLE">
+                <button class="btn btn-secondary" type="submit">Mark available</button>
+            </form>
+
+            <form class="remove-car-form cancel-form" th:if="${canRemove}" th:action="@{/car/removeFromRental}"
+                  method="post"
+                  onsubmit="return confirm('Remove from rental?')">
+                <input type="hidden" name="carId" th:value="${car.id}">
+                <button type="submit" class="btn btn-delete">Remove car from rental</button>
+            </form>
+        </aside>
+
+        <div class="detail-column">
+            <section class="panel">
+                <h2>Details</h2>
+                <dl class="detail-list">
+                    <div>
+                        <dt>VIN</dt>
+                        <dd th:text="*{vin}"></dd>
                     </div>
-                    <div class="info-box">
-                        <span class="info-label">License plate</span>
-                        <span th:text="*{licensePlate}"></span>
+                    <div>
+                        <dt>Mileage</dt>
+                        <dd th:text="|${car.mileage} km|"></dd>
                     </div>
-                    <div class="info-box">
-                        <span class="info-label">Trim level</span>
-                        <span th:text="*{trimLevel}"></span>
+                    <div>
+                        <dt>CO2 emissions</dt>
+                        <dd th:text="|${car.co2Emission} g/km|"></dd>
                     </div>
-                    <div class="info-box">
-                        <span class="info-label">Year</span>
-                        <span th:text="*{year}"></span>
+                    <div>
+                        <dt>Base price</dt>
+                        <dd th:text="|${car.basePrice} DKK|"></dd>
                     </div>
-                    <div class="info-box">
-                        <span class="info-label">Mileage (km)</span>
-                        <span th:text="*{mileage}"></span>
+                    <div>
+                        <dt>Location</dt>
+                        <dd><span th:each="location : ${locations}"
+                                  th:if="${location.id == car.currentLocationId}"
+                                  th:text="${location.name}"></span></dd>
                     </div>
-                    <div class="info-box">
-                        <span class="info-label">Base price (DKK)</span>
-                        <span th:text="*{basePrice}"></span>
-                    </div>
-                    <div class="info-box">
-                        <span class="info-label">CO₂ emissions (g/km)</span>
-                        <span th:text="*{co2Emission}"></span>
-                    </div>
-                    <div class="info-box">
-                        <span class="info-label">Location</span>
-                        <span th:each="location : ${locations}"
-                              th:if="${location.id == car.currentLocationId}"
-                              th:text="${location.name}"></span>
-                    </div>
-                </div>
+                </dl>
             </section>
 
-                <form class="remove-car-form cancel-form" th:if="${canRemove}" th:action="@{/car/removeFromRental}" method="post"
-                      onsubmit="return confirm('Remove from rental?')">
-                    <input type="hidden" name="carId" th:value="${car.id}">
-                    <button type="submit" class="btn btn-delete">Remove car from rental</button>
-                </form>
+            <section class="panel current-contract" th:if="${currentContract != null}">
+                <div>
+                    <h2 th:text="'Current contract #' + ${currentContract.id}"></h2>
+                    <span class="profile-meta"
+                          th:text="|${currentCustomer.firstName} ${currentCustomer.lastName} - from ${currentContract.startDate} - ${currentContract.period} months|"></span>
+                </div>
+                <a th:href="@{/contract/{id}/showContract(id=${currentContract.id})}">Open contract</a>
+            </section>
+        </div>
+    </div>
 
-            <div id="edit-car" popover class="modal modal-lg" th:object="${car}">
-                <form class="form form-grid" th:action="@{/car/editCar}" method="post">
-                    <input type="hidden" th:field="*{id}">
-                    <h2 class="span-all">Car</h2>
 
-                    <div class="form-field">
-                        <label for="vin">VIN</label>
-                        <input id="vin" type="text" th:field="*{vin}" readonly>
-                    </div>
+    <div id="edit-car" popover class="modal modal-lg" th:object="${car}">
+        <form class="form form-grid" th:action="@{/car/editCar}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <h2 class="span-all">Car</h2>
 
-                    <div class="form-field">
-                        <label for="licensePlate">License plate</label>
-                        <input id="licensePlate" type="text"
-                               th:field="*{licensePlate}"
-                               minlength="7"
-                               maxlength="7"
-                               pattern="[A-Z]{2}[0-9]{5}"
-                               title="License plate must contain 2 letters and 5 digits."
-                               required>
-                    </div>
-
-                    <div class="form-field">
-                        <label for="brand">Brand</label>
-                        <input id="brand" type="text" th:field="*{brand}" maxlength="50" required>
-                    </div>
-
-                    <div class="form-field">
-                        <label for="model">Model</label>
-                        <input id="model" type="text" th:field="*{model}" maxlength="50" required>
-                    </div>
-
-                    <div class="form-field">
-                        <label for="trimLevel">Trim level</label>
-                        <input id="trimLevel" type="text" th:field="*{trimLevel}"
-                        maxlength="50" required>
-                    </div>
-
-                    <div class="form-field">
-                        <label for="year">Year</label>
-                        <input id="year" type="number" th:field="*{year}" required>
-                    </div>
-
-                    <div class="form-field">
-                        <label for="mileage">Mileage (km)</label>
-                        <input id="mileage" type="number" th:field="*{mileage}" min="0" required>
-                    </div>
-
-                    <div class="form-field">
-                        <label for="basePrice">Base price (DKK)</label>
-                        <input id="basePrice" type="number" th:field="*{basePrice}"
-                        min="0.01" max="99999999.99" step="0.01" required>
-                    </div>
-
-                    <div class="form-field">
-                        <label for="co2Emission">CO2 emission (g/km)</label>
-                        <input id="co2Emission" type="number" th:field="*{co2Emission}"
-                        min="0" max="9999.9" step="0.1" required>
-                    </div>
-
-                    <div class="form-field">
-                        <label for="currentLocationId">Location</label>
-                        <select id="currentLocationId" th:field="*{currentLocationId}" required>
-                            <option value="0" disabled>Select a location</option>
-                            <option th:each="location : ${locations}"
-                                th:value="${location.id}"
-                                th:text="${location.name}"></option>
-                        </select>
-                    </div>
-                    <div class="form-actions span-all">
-                        <button type="submit" class="btn">Update</button>
-                        <button type="button" popovertarget="edit-car" popovertargetaction="hide" class="btn btn-secondary">Cancel</button>
-                    </div>
-                </form>
-
+            <div class="form-field">
+                <label for="vin">VIN</label>
+                <input id="vin" type="text" th:field="*{vin}" readonly>
             </div>
-        </main>
-    </body>
+
+            <div class="form-field">
+                <label for="licensePlate">License plate</label>
+                <input id="licensePlate" type="text"
+                       th:field="*{licensePlate}"
+                       minlength="7"
+                       maxlength="7"
+                       pattern="[A-Z]{2}[0-9]{5}"
+                       title="License plate must contain 2 letters and 5 digits."
+                       required>
+            </div>
+
+            <div class="form-field">
+                <label for="brand">Brand</label>
+                <input id="brand" type="text" th:field="*{brand}" maxlength="50" required>
+            </div>
+
+            <div class="form-field">
+                <label for="model">Model</label>
+                <input id="model" type="text" th:field="*{model}" maxlength="50" required>
+            </div>
+
+            <div class="form-field">
+                <label for="trimLevel">Trim level</label>
+                <input id="trimLevel" type="text" th:field="*{trimLevel}"
+                       maxlength="50" required>
+            </div>
+
+            <div class="form-field">
+                <label for="year">Year</label>
+                <input id="year" type="number" th:field="*{year}" required>
+            </div>
+
+            <div class="form-field">
+                <label for="mileage">Mileage (km)</label>
+                <input id="mileage" type="number" th:field="*{mileage}" min="0" required>
+            </div>
+
+            <div class="form-field">
+                <label for="basePrice">Base price (DKK)</label>
+                <input id="basePrice" type="number" th:field="*{basePrice}"
+                       min="0.01" max="99999999.99" step="0.01" required>
+            </div>
+
+            <div class="form-field">
+                <label for="co2Emission">CO2 emission (g/km)</label>
+                <input id="co2Emission" type="number" th:field="*{co2Emission}"
+                       min="0" max="9999.9" step="0.1" required>
+            </div>
+
+            <div class="form-field">
+                <label for="currentLocationId">Location</label>
+                <select id="currentLocationId" th:field="*{currentLocationId}" required>
+                    <option value="0" disabled>Select a location</option>
+                    <option th:each="location : ${locations}"
+                            th:value="${location.id}"
+                            th:text="${location.name}"></option>
+                </select>
+            </div>
+            <div class="form-actions span-all">
+                <button type="submit" class="btn">Update</button>
+                <button type="button" popovertarget="edit-car" popovertargetaction="hide" class="btn btn-secondary">
+                    Cancel
+                </button>
+            </div>
+        </form>
+
+    </div>
+
+</main>
+</body>
 </html>
