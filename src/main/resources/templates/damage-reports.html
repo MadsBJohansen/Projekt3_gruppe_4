@@ -27,6 +27,19 @@
             </div>
         </details>
     </div>
+    <div class="damage-layout">
+    <aside class="panel">
+        <h2 th:text="'Pending review (' + ${#lists.size(pendingContracts)} + ')'"></h2>
+
+        <form th:each="c : ${pendingContracts}"
+              th:action="@{/damage-reports/create}" method="post">
+            <input type="hidden" name="contractId" th:value="${c.id}">
+            <button type="submit" class="btn pending-item" th:text="'Contract ' + ${c.id}"></button>
+        </form>
+
+        <p th:if="${pendingContracts.isEmpty()}">No contracts waiting</p>
+    </aside>
+
 
 <table class="data-table">
     <thead>
@@ -49,6 +62,7 @@
         </tr>
     </tbody>
 </table>
+    </div>
 </main>
 </body>
 </html>
