@@ -1,13 +1,10 @@
 package com.gruppe4.projekt3_gruppe_4.service;
 
 import com.gruppe4.projekt3_gruppe_4.exceptions.CustomerException;
-import com.gruppe4.projekt3_gruppe_4.model.Car;
 import com.gruppe4.projekt3_gruppe_4.model.Customer;
-import com.gruppe4.projekt3_gruppe_4.model.ZipCode;
 import com.gruppe4.projekt3_gruppe_4.repository.CustomerRepo;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -73,7 +70,7 @@ public class CustomerService {
         customer.setFirstName("DELETED");
         customer.setLastName("DELETED");
         customer.setEmail("DELETED@" + customer.getId());
-        customer.setPhoneNumber("" + LocalDateTime.now());
+        customer.setPhoneNumber("DELETED");
         customer.setStreetAddress("");
 
         customerRepo.update(customer);

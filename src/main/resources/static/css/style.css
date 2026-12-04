@@ -756,3 +756,7 @@ a.tools-card {
 .cancel-form {
     margin-top: 16px;
 }
+
+.user-layout > .panel + .panel {
+    margin-top: 0;
+}
