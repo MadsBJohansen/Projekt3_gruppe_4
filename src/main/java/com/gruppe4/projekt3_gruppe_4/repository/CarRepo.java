@@ -194,7 +194,11 @@ public class CarRepo {
                   )
                 """;
 
-        return jdbcTemplate.query(sql, carRowMapper, status);
+            List<Car> cars = jdbcTemplate.query(sql, carRowMapper, status);
+            for (Car car : cars) {
+                car.setStatus(status);
+            }
+            return cars;
     }
 
     public String findCurrentStatus(int carId) {

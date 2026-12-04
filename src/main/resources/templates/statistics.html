@@ -33,7 +33,7 @@
                 <option value="">All</option>
                 <option th:each="s : ${statuses}"
                         th:value="${s}"
-                        th:text="${s} + ' ( ' + ${countPerStatus.get(s)} + ')'"
+                        th:text="${s}"
                         th:selected="${s == selectedStatus}"></option>
             </select>
             <button type="submit" class="btn">Filter</button>
