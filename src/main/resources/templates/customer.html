@@ -31,14 +31,38 @@
         <section class="panel">
             <h2>Details</h2>
             <dl class="detail-list">
-                <div><dt>Customer ID</dt><dd th:text="${customer.id}"></dd></div>
-                <div><dt>First Name</dt><dd th:text="${customer.firstName}"></dd></div>
-                <div><dt>Last Name</dt><dd th:text="${customer.lastName}"></dd></div>
-                <div><dt>Email</dt><dd th:text="${customer.email}"></dd></div>
-                <div><dt>Phone number</dt><dd th:text="${customer.phoneNumber}"></dd></div>
-                <div><dt>Street address</dt><dd th:text="${customer.streetAddress}"></dd></div>
-                <div><dt>Zip code</dt><dd th:text="${zipCode.getZipCode()}"></dd></div>
-                <div><dt>City</dt><dd th:text="${zipCode.getCity()}"></dd></div>
+                <div>
+                    <dt>Customer ID</dt>
+                    <dd th:text="${customer.id}"></dd>
+                </div>
+                <div>
+                    <dt>First Name</dt>
+                    <dd th:text="${customer.firstName}"></dd>
+                </div>
+                <div>
+                    <dt>Last Name</dt>
+                    <dd th:text="${customer.lastName}"></dd>
+                </div>
+                <div>
+                    <dt>Email</dt>
+                    <dd th:text="${customer.email}"></dd>
+                </div>
+                <div>
+                    <dt>Phone number</dt>
+                    <dd th:text="${customer.phoneNumber}"></dd>
+                </div>
+                <div>
+                    <dt>Street address</dt>
+                    <dd th:text="${customer.streetAddress}"></dd>
+                </div>
+                <div>
+                    <dt>Zip code</dt>
+                    <dd th:text="${zipCode.getZipCode()}"></dd>
+                </div>
+                <div>
+                    <dt>City</dt>
+                    <dd th:text="${zipCode.getCity()}"></dd>
+                </div>
             </dl>
         </section>
     </div>

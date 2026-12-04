@@ -13,9 +13,7 @@
     <p class="error" th:if="${error}" th:text="${error}" role="alert"></p>
     <div class="user-layout" th:object="${car}">
         <aside class="panel profile-card">
-            <span class="license-plate"><span class="license-plate-country">DK</span><span th:text="*{licensePlate}"></span></span>
             <h2 th:text="|*{brand} *{model}|"></h2>
-            <span class="profile-meta" th:text="|*{trimLevel} - *{year}|"></span>
             <span class="badge" th:classappend="|car-status-${currentCarStatus}|"
                   th:text="${currentCarStatus}"></span>
 
@@ -40,6 +38,10 @@
                 <h2>Details</h2>
                 <dl class="detail-list">
                     <div>
+                        <dt>License Plate</dt>
+                        <dd th:text="*{licensePlate}"></dd>
+                    </div>
+                    <div>
                         <dt>VIN</dt>
                         <dd th:text="*{vin}"></dd>
                     </div>
@@ -52,6 +54,10 @@
                         <dd th:text="|${car.co2Emission} g/km|"></dd>
                     </div>
                     <div>
+                        <dt>Trim Level</dt>
+                        <dd th:text="|*{trimLevel} - *{year}|"></dd>
+                    </div>
+                    <div>
                         <dt>Base price</dt>
                         <dd th:text="|${car.basePrice} DKK|"></dd>
                     </div>
@@ -61,6 +67,7 @@
                                   th:if="${location.id == car.currentLocationId}"
                                   th:text="${location.name}"></span></dd>
                     </div>
+
                 </dl>
             </section>
 
