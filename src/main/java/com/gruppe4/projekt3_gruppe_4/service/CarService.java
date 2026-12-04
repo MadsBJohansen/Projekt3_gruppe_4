@@ -145,21 +145,6 @@ public class CarService {
         return value == null || value.isBlank();
     }
 
-    public int carsStatusOrderNumber(Car car) {
-
-        return switch (car.getStatus()) {
-            case "READY_FOR_PICKUP" -> 2;
-            case "RENTED" -> 3;
-            case "RESERVED" -> 4;
-            case "RETURNED" -> 5;
-            case "UNDER_REPAIR" -> 6;
-            case "DAMAGED" -> 7;
-            case "SOLD" -> 8;
-            case "DISCHARGED" -> 9;
-            default -> 1;
-        };
-    }
-
     public List<Car> findAllCarsOrderedByStatus(){
 
         // This Comparator sorts by car enum status
