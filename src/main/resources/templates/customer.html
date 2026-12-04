@@ -11,41 +11,37 @@
 <div th:replace="~{fragments/header :: header}"></div>
 
 <main class="page">
-    <div class="page-header">
-        <h1 th:text="'Customer ID: ' + ${customer.id}"></h1>
-        <button type="button" class="btn" popovertarget="edit-customer">Edit customer</button>
-    </div>
-
     <p class="error" th:if="${error}" th:text="${error}"></p>
-
-    <section class="panel">
-        <div class="car-title">
+    <div class="user-layout">
+        <aside class="panel profile-card">
+            <span class="avatar" th:text="${#strings.substring(customer.firstName,0,1) + #strings.substring(customer.lastName,0,1)}"></span>
             <h2 th:text="${customer.firstName} + ' ' + ${customer.lastName}"></h2>
-        </div>
+            <span th:text="${customer.firstName.toLowerCase()}"></span>
+            <button type="button" class="btn" popovertarget="edit-customer">Edit customer</button>
 
-        <div class="info-grid">
-            <div class="info-box">
-                <span class="info-label">Email</span>
-                <span th:text="${customer.email}"></span>
-            </div>
-            <div class="info-box">
-                <span class="info-label">Phone number</span>
-                <span th:text="${customer.phoneNumber}"></span>
-            </div>
-            <div class="info-box">
-                <span class="info-label">Street address</span>
-                <span th:text="${customer.streetAddress}"></span>
-            </div>
-            <div class="info-box">
-                <span class="info-label">Zip code</span>
-                <span th:text="${zipCode.zipCode}"></span>
-            </div>
-            <div class="info-box">
-                <span class="info-label">City</span>
-                <span th:text="${zipCode.city}"></span>
-            </div>
-        </div>
-    </section>
+            <form class="form" th:action="@{/customer/archiveCustomer}" method="post"
+                  onsubmit="return confirm('Delete this customer?')">
+                <input type="hidden" name="customerId" th:value="${customer.id}">
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-delete">Delete</button>
+                </div>
+            </form>
+        </aside>
+
+        <section class="panel">
+            <h2>Details</h2>
+            <dl class="detail-list">
+                <div><dt>Customer ID</dt><dd th:text="${customer.id}"></dd></div>
+                <div><dt>First Name</dt><dd th:text="${customer.firstName}"></dd></div>
+                <div><dt>Last Name</dt><dd th:text="${customer.lastName}"></dd></div>
+                <div><dt>Email</dt><dd th:text="${customer.email}"></dd></div>
+                <div><dt>Phone number</dt><dd th:text="${customer.phoneNumber}"></dd></div>
+                <div><dt>Street address</dt><dd th:text="${customer.streetAddress}"></dd></div>
+                <div><dt>Zip code</dt><dd th:text="${zipCode.getZipCode()}"></dd></div>
+                <div><dt>City</dt><dd th:text="${zipCode.getCity()}"></dd></div>
+            </dl>
+        </section>
+    </div>
 
     <div id="edit-customer" popover class="modal modal-sm">
         <form class="form form-grid" th:object="${customer}" th:action="@{/customer/updateCustomer}" onsubmit="return confirm('Keep updates?')" method="post">
