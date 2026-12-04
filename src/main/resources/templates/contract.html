@@ -13,10 +13,11 @@
 <main class="page">
   <div class="page-header">
     <h1 th:text="'Contract ID: ' + ${contract.id}"></h1>
-    <button class="btn" type="button" popovertarget="edit-contract">Edit contract</button>
+    <button class="btn" type="button" popovertarget="edit-contract" th:if="${canEditContract}">Edit contract</button>
   </div>
 
   <p class="error" th:if="${error}" th:text="${error}"></p>
+  <p role="status" th:if="${success}" th:text="${success}"></p>
 
   <section class="panel">
     <div class="car-title">
@@ -89,26 +90,21 @@
     <button type="submit" class="btn-delete">Cancel Contract</button>
   </form>
 
-  <div id="edit-contract" popover class="modal modal-sm">
+  <div id="edit-contract" popover class="modal modal-sm" th:if="${canEditContract}">
     <form class="form form-grid" th:object="${contract}" th:action="@{/contract/updateContract}"
           method="post" onsubmit="return confirm('Keep updates?')">
       <h2 class="span-all" th:text="'Edit contract: ' + ${contract.id}">Edit contract</h2>
 
       <input type="hidden" th:field="*{id}">
-      <input type="hidden" th:field="*{userId}">
-
       <div class="form-field">
-        <label for="customerId">Customer</label>
-        <select id="customerId" th:field="*{customerId}" required>
-          <option th:each="c : ${customers}"
-                  th:value="${c.id}"
-                  th:text="${c.firstName + ' ' + c.lastName}"></option>
-        </select>
+        <span>Customer</span>
+        <span th:text="${customer.firstName + ' ' + customer.lastName}"></span>
       </div>
       <div class="form-field">
         <label for="carId">Car</label>
         <select id="carId" th:field="*{carId}" required>
           <option th:each="c : ${cars}"
+                  th:if="${c.id == contract.carId or c.status == 'AVAILABLE'}"
                   th:value="${c.id}"
                   th:text="${c.brand + ' ' + c.model + ' · ' + c.licensePlate}"></option>
         </select>
@@ -135,15 +131,7 @@
           <option value="12">12 months</option>
         </select>
       </div>
-      <div class="form-field">
-        <label for="monthlyPrice">Monthly price (DKK)</label>
-        <input id="monthlyPrice" type="number" step="0.01" min="0" th:field="*{monthlyPrice}" required>
-      </div>
-
-      <div class="form-field">
-        <label for="carReturnDate">Return date</label>
-        <input id="carReturnDate" type="date" name="carReturnDate" th:value="${contract.carReturnDate}">
-      </div>
+      <p class="span-all">The monthly price is recalculated when the car or rental period changes.</p>
 
       <div class="form-actions span-all">
         <button type="submit" class="btn">Update</button>
@@ -152,7 +140,7 @@
     </form>
 
     <form class="form" th:action="@{/contract/cancelContract}" method="post"
-          onsubmit="return confirm('Cancel this contract?')">
+          th:if="${canCancel}" onsubmit="return confirm('Cancel this contract?')">
       <input type="hidden" name="id" th:value="${contract.id}">
       <div class="form-actions">
         <button type="submit" class="btn btn-delete">Cancel contract</button>

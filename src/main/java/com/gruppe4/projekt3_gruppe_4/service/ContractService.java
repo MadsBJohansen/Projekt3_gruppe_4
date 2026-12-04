@@ -36,7 +36,7 @@ public class ContractService {
         validateRequiredIds(contract);
         validateStartDate(contract);
         validatePeriod(contract);
-        validateCarAvailability(contract);
+        validateCarAvailability(contract.getCarId(), 0);
 
         //Calculates monthly price with discount. (3 months = 0%, 6 months = 5%, 12 months = 10%)
         contract.setMonthlyPrice(calculateMonthlyPrice(contract.getCarId()).multiply(rateDiscount(contract)));
@@ -74,9 +74,12 @@ public class ContractService {
         }
     }
 
-    private void validateCarAvailability(Contract contract) {
-        String status = carService.getCurrentStatus(contract.getCarId());
-        if (!"AVAILABLE".equals(status)) {
+    private void validateCarAvailability(int carId, int contractId) {
+        // Creation and editing must wait for each other when choosing the same car.
+        carService.lockCar(carId);
+        String status = carService.getCurrentStatus(carId);
+        if (!CarStatus.AVAILABLE.name().equals(status)
+                || contractRepo.hasOtherOpenContract(carId, contractId)) {
             throw new ContractException("The car is not available");
         }
     }
@@ -171,7 +174,7 @@ public class ContractService {
             throw new ContractException("Return mileage cannot be negative");
         }
 
-        Contract contract = findById(contractId);
+        Contract contract = contractRepo.findByIdForUpdate(contractId);
 
         if (!canRegisterReturn(contract)) {
             throw new ContractException("The rental has not started yet. Cancel the contract instead.");
@@ -193,7 +196,7 @@ public class ContractService {
 
     @Transactional
     public void cancelContract(int id) {
-        Contract contract = findById(id);
+        Contract contract = contractRepo.findByIdForUpdate(id);
         if (!canCancel(contract)) {
             throw new ContractException("Only contracts that have not started can be canceled");
         }
@@ -268,15 +271,43 @@ public class ContractService {
         return new BigDecimal("1");
     }
 
-    public void updateContract(Contract contract) throws ContractException{
+    @Transactional
+    public void updateContract(Contract contract) {
+        Contract savedContract = contractRepo.findByIdForUpdate(contract.getId());
+        if (!canEditContract(savedContract)) {
+            throw new ContractException("Completed or canceled contracts cannot be edited.");
+        }
+
+        contract.setCustomerId(savedContract.getCustomerId());
+        contract.setUserId(savedContract.getUserId());
         validatePeriod(contract);
         validateRequiredIds(contract);
         validateStartDate(contract);
 
-        //Calculates monthly price with discount. (3 months = 0%, 6 months = 5%, 12 months = 10%)
-        contract.setMonthlyPrice(calculateMonthlyPrice(contract.getCarId()).multiply(rateDiscount(contract)));
+        int newCarId = contract.getCarId();
+        int oldCarId = savedContract.getCarId();
+        boolean carChanged = newCarId != oldCarId;
+        if (carChanged) {
+            validateCarAvailability(newCarId, contract.getId());
+        }
+
+        if (carChanged || contract.getPeriod() != savedContract.getPeriod()) {
+            contract.setMonthlyPrice(calculateMonthlyPrice(newCarId).multiply(rateDiscount(contract)));
+        } else {
+            contract.setMonthlyPrice(savedContract.getMonthlyPrice());
+        }
         contractRepo.updateContract(contract);
 
+        if (carChanged) {
+            carService.changeStatus(newCarId, CarStatus.RENTED);
+            if (!contractRepo.hasOtherOpenContract(oldCarId, contract.getId())) {
+                carService.changeStatus(oldCarId, CarStatus.AVAILABLE);
+            }
+        }
+    }
+
+    public boolean canEditContract(Contract contract) {
+        return contract.getCarReturnDate() == null && contract.getCanceledAt() == null;
     }
 
     public List<Contract> findAllActiveContracts(){
