@@ -217,9 +217,6 @@ public class ContractService {
     }
 
     public void changeContractStatus(Contract contract, CarStatus status) {
-        if (status != CarStatus.READY_FOR_PICKUP) {
-            throw new ContractException("Illegal status change!");
-        }
 
         String error = carStatusChangeError(contract);
         if (error != null) {
@@ -240,9 +237,7 @@ public class ContractService {
         if (CarStatus.RENTED.name().equals(currentStatus)) {
             return "This car is currently rented.";
         }
-        if (CarStatus.READY_FOR_PICKUP.name().equals(currentStatus)) {
-            return "This car is already ready for pickup.";
-        }
+
         return null;
     }
 
