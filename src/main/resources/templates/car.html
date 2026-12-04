@@ -20,9 +20,8 @@
                   th:text="${currentCarStatus}"></span>
 
             <button class="btn" type="button" popovertarget="edit-car">Edit car</button>
-
-            <!-- Fra main: sætter bilen tilbage til AVAILABLE -->
-            <form th:action="@{/car/changeStatus}" method="post">
+            
+            <form th:if="${canMarkAsAvailable}" th:action="@{/car/changeStatus}" method="post">
                 <input type="hidden" name="id" th:value="${car.id}">
                 <input type="hidden" name="status" value="AVAILABLE">
                 <button class="btn btn-secondary" type="submit">Mark available</button>
