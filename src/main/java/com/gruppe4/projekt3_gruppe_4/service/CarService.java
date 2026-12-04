@@ -37,6 +37,10 @@ public class CarService {
         carRepo.saveStatus(carId, status.name());
     }
 
+    public void lockCar(int carId) {
+        carRepo.lockCar(carId);
+    }
+
     public Car findById(int id) {
         Car car = carRepo.findById(id);
         if (car == null) throw new IllegalArgumentException("Car not found");

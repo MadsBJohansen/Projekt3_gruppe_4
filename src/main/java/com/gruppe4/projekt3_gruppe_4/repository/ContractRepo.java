@@ -59,6 +59,11 @@ public class ContractRepo {
         return jdbcTemplate.queryForObject(sql, contractRowMapper, id);
     }
 
+    public Contract findByIdForUpdate(int id) {
+        String sql = "SELECT * FROM contract WHERE id = ? FOR UPDATE";
+        return jdbcTemplate.queryForObject(sql, contractRowMapper, id);
+    }
+
     public Integer findLatestContractId(int carId) {
         String sql = """
                 SELECT id
@@ -105,8 +110,7 @@ public class ContractRepo {
     public void updateContract(Contract contract){
         String sql = """
                         UPDATE contract
-                        SET customer_id = ?,
-                            car_id = ?,
+                        SET car_id = ?,
                             location_id = ?,
                             start_date = ?,
                             period = ?,
@@ -115,7 +119,6 @@ public class ContractRepo {
                      """;
 
         jdbcTemplate.update(sql,
-                contract.getCustomerId(),
                 contract.getCarId(),
                 contract.getLocationId(),
                 contract.getStartDate(),

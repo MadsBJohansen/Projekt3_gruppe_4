@@ -12,6 +12,7 @@ import com.gruppe4.projekt3_gruppe_4.service.LocationService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
@@ -33,20 +34,25 @@ public class ContractController {
                                Model model,
                                HttpSession session){
 
-        if(session.getAttribute("user") == null){
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
             return "redirect:/";
         }
 
         Contract contract = contractService.findById(id);
+        boolean canEditContract = user.hasRole(Role.DATA_REGISTRATION)
+                && contractService.canEditContract(contract);
+        model.addAttribute("canEditContract", canEditContract);
         model.addAttribute("canCancel", contractService.canCancel(contract));
         model.addAttribute("canRegisterReturn", contractService.canRegisterReturn(contract));
         model.addAttribute("contract", contract);
         model.addAttribute("car", carService.findById(contract.getCarId()));
         model.addAttribute("customer", customerService.findById(contract.getCustomerId()));
         model.addAttribute("location", locationService.findById(contract.getLocationId()));
-        model.addAttribute("customers", customerService.findAllCustomers());
-        model.addAttribute("cars", carService.findAllCars());
-        model.addAttribute("locations", locationService.findAllLocations());
+        if (canEditContract) {
+            model.addAttribute("cars", carService.findAllCars());
+            model.addAttribute("locations", locationService.findAllLocations());
+        }
         model.addAttribute("canSetCarStatus", contractService.canSetCarStatus(contract));
 
 
@@ -161,15 +167,28 @@ public class ContractController {
     }
 
     @PostMapping("/contract/updateContract")
-    public String updateContract(@ModelAttribute Contract contract, Model model, HttpSession session){
-
-        if(session.getAttribute("user") == null){
+    public String updateContract(@ModelAttribute("contractUpdate") Contract contract,
+                                 BindingResult bindingResult, Model model, HttpSession session) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
             return "redirect:/";
+        }
+        if (bindingResult.hasFieldErrors("id") || contract.getId() <= 0) {
+            return "redirect:/contract/showContracts";
+        }
+        if (!user.hasRole(Role.DATA_REGISTRATION)) {
+            model.addAttribute("error", "Only Data Registration can edit contracts.");
+            return showContract(contract.getId(), model, session);
+        }
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("error", "Check the car, location, start date, and period.");
+            return showContract(contract.getId(), model, session);
         }
 
         try {
             contractService.updateContract(contract);
-        }catch (ContractException e){
+            model.addAttribute("success", "Contract updated.");
+        } catch (ContractException e) {
             model.addAttribute("error", e.getMessage());
         }
 

@@ -30,6 +30,10 @@ public class CarRepo {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    public void lockCar(int carId) {
+        jdbcTemplate.queryForList("SELECT id FROM car WHERE id = ? FOR UPDATE", Integer.class, carId);
+    }
+
     public Car findById(int id) {
         String sql = "SELECT * FROM car WHERE id = ?";
         try {
