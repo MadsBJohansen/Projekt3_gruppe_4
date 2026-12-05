@@ -7,7 +7,7 @@
     --border-color: #d5d9dd;
     --muted-color: #556b82;
     --border-radius: 6px;
-    --modal-radius: 60px;
+    --modal-radius: 6px;
 }
 
 /* 2. Basic Page Styles */
@@ -486,6 +486,8 @@ a {
 }
 
 .return-panel {
+    display: flex;
+    flex-direction: column;
     width: fit-content;
     max-width: 100%;
     margin-top: 16px;
@@ -493,8 +495,7 @@ a {
 
 .return-fields {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
+    flex-direction: column;
     gap: 12px;
 }
 
