@@ -107,14 +107,6 @@
                 <button type="button" popovertarget="edit-customer" popovertargetaction="hide" class="btn btn-secondary">Cancel</button>
             </div>
         </form>
-
-        <form class="form" th:action="@{/customer/archiveCustomer}" method="post"
-              onsubmit="return confirm('Delete this customer?')">
-            <input type="hidden" name="customerId" th:value="${customer.id}">
-            <div class="form-actions">
-                <button type="submit" class="btn btn-delete">Delete</button>
-            </div>
-        </form>
     </div>
 </main>
 </body>

@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -170,11 +171,12 @@ public class ContractService {
 
     @Transactional
     public void registerReturn(int contractId, int returnMileage) {
-        if (returnMileage < 0   ) {
-            throw new ContractException("Return mileage cannot be negative");
-        }
 
-        Contract contract = contractRepo.findByIdForUpdate(contractId);
+        Contract contract = findById(contractId);
+        Car car = carService.findById(contract.getCarId());
+        if (returnMileage < car.getMileage()) {
+            throw new ContractException("Return mileage cannot be less than current mileage");
+        }
 
         if (!canRegisterReturn(contract)) {
             throw new ContractException("The rental has not started yet. Cancel the contract instead.");
