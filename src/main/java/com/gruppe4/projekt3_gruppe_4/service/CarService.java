@@ -149,28 +149,20 @@ public class CarService {
         return value == null || value.isBlank();
     }
 
-    public List<Car> findAllCarsOrderedByStatus(){
-
-        // This Comparator sorts by car enum status
-        Comparator<Car> sortByStatus = new Comparator<Car>() {
-
-            @Override
-            public int compare(Car car1, Car car2) {
-
-                // valueOf() converts the car's status String to the matching CarStatus constant
-                CarStatus status1 = CarStatus.valueOf(car1.getStatus());
-                CarStatus status2 = CarStatus.valueOf(car2.getStatus());
-
-                int statusPriority1 = status1.ordinal();
-                int statusPriority2 = status2.ordinal();
-
-                return statusPriority1 - statusPriority2;
-            }
-        };
-
-        List<Car> carsByStatus = findAllCars();
-        carsByStatus.sort(sortByStatus);
+    public List<Car> findAllCarsOrderedByStatus() {
+        List<Car> carsByStatus = new ArrayList<>(findAllCars());
+        carsByStatus.sort(Comparator.comparingInt(this::carStatusOrder));
         return carsByStatus;
+    }
+
+    private int carStatusOrder(Car car) {
+        for (CarStatus status : CarStatus.values()) {
+            if (status.name().equals(car.getStatus())) {
+                return status.ordinal();
+            }
+        }
+        // Older database rows can still contain a retired status.
+        return Integer.MAX_VALUE;
     }
 
     public boolean canRemove(int carId) {

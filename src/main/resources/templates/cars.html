@@ -32,12 +32,10 @@
                             <td>
                                 <a th:href="@{/car/{id}/showCar(id=${car.id})}">
                                     <span class="badge car-status-AVAILABLE" th:if="${car.status == 'AVAILABLE'}" >Available</span>
-                                    <span class="badge car-status-READY_FOR_PICKUP" th:if="${car.status == 'READY_FOR_PICKUP'}" >Ready For Pickup</span>
                                     <span class="badge car-status-RETURNED" th:if="${car.status == 'RETURNED'}">Returned</span>
                                     <span class="badge car-status-RENTED" th:if="${car.status == 'RENTED'}">Rented</span>
                                     <span class="badge car-status-DAMAGED" th:if="${car.status == 'DAMAGED'}">Damaged</span>
                                     <span class="badge car-status-DISCHARGED" th:if="${car.status == 'DISCHARGED'}">Discharged</span>
-                                    <span class="badge car-status-RESERVED" th:if="${car.status == 'RESERVED'}">Reserved</span>
                                     <span class="badge car-status-SOLD" th:if="${car.status == 'SOLD'}">Sold</span>
                                     <span class="badge car-status-UNDER_REPAIR" th:if="${car.status == 'UNDER_REPAIR'}">Under Repair</span>
                                 </a>
