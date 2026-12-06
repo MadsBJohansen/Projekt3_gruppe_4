@@ -157,7 +157,7 @@ public class ContractController {
 
         try {
             Contract contract = contractService.findById(contractId);
-            contractService.changeContractStatus(contract, status);
+            contractService.changeCarStatus(contract, status);
             return "redirect:/contract/" + contractId + "/showContract";
 
         } catch (ContractException e) {
