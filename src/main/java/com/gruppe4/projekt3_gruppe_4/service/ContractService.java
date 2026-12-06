@@ -186,10 +186,12 @@ public class ContractService {
             throw new ContractException("A return can only be registered on the car's latest contract.");
         }
 
-        int updated = contractRepo.registerReturn(contractId, LocalDate.now(), returnMileage);
+        int updated = contractRepo.registerReturn(
+                contractId, LocalDate.now(), returnMileage, contract.getCarId(), contract.getStartDate()
+        );
 
         if (updated == 0) {
-            throw new ContractException("This car has already been returned or the contract has been canceled.");
+            throw new ContractException("The return could not be registered. Reload the contract and check its details.");
         }
 
         carService.updateMileage(contract.getCarId(), returnMileage);
