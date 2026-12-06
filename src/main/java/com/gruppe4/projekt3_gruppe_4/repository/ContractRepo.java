@@ -43,7 +43,7 @@ public class ContractRepo {
     }
 
     public int registerReturn(int contractId, LocalDate returnDate, int returnMileage,
-                              int expectedCarId, LocalDate expectedStartDate) {
+                              int carId, LocalDate startDate) {
         String sql = """
             UPDATE contract
             SET car_return_date = ?, return_mileage = ?
@@ -55,7 +55,7 @@ public class ContractRepo {
             """;
 
         return jdbcTemplate.update(sql, returnDate, returnMileage, contractId,
-                expectedCarId, expectedStartDate);
+                carId, startDate);
     }
 
     public Contract findById(int id) {

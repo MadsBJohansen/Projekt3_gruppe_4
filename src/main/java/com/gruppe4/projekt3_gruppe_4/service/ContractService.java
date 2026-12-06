@@ -222,7 +222,7 @@ public class ContractService {
         return latestId != null && latestId == contract.getId();
     }
 
-    public void changeContractStatus(Contract contract, CarStatus status) {
+    public void changeCarStatus(Contract contract, CarStatus status) {
 
         String error = carStatusChangeError(contract);
         if (error != null) {
