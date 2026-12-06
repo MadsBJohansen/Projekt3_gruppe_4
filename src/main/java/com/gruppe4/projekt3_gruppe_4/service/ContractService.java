@@ -213,38 +213,9 @@ public class ContractService {
         }
     }
 
-    public boolean canSetCarStatus(Contract contract) {
-        return carStatusChangeError(contract) == null;
-    }
-
     public boolean isLatestContract(Contract contract) {
         Integer latestId = contractRepo.findLatestContractId(contract.getCarId());
         return latestId != null && latestId == contract.getId();
-    }
-
-    public void changeCarStatus(Contract contract, CarStatus status) {
-
-        String error = carStatusChangeError(contract);
-        if (error != null) {
-            throw new ContractException(error);
-        }
-
-        carService.changeStatus(contract.getCarId(), status);
-    }
-
-    private String carStatusChangeError(Contract contract) {
-        if (contract.getCanceledAt() != null) {
-            return "You cannot change the car status from a canceled contract.";
-        }
-        if (!isLatestContract(contract)) {
-            return "Car status can only be changed from the latest contract.";
-        }
-        String currentStatus = carService.getCurrentStatus(contract.getCarId());
-        if (CarStatus.RENTED.name().equals(currentStatus)) {
-            return "This car is currently rented.";
-        }
-
-        return null;
     }
 
     public BigDecimal calculateMonthlyPrice(int carId){

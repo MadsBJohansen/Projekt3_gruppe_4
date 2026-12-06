@@ -544,14 +544,12 @@ a {
     color: #1e5e2c;
 }
 
-.car-status-AVAILABLE,
-.car-status-READY_FOR_PICKUP {
+.car-status-AVAILABLE {
     background-color: #dcfce7;
     color: #15803d;
 }
 
-.car-status-RENTED,
-.car-status-RESERVED {
+.car-status-RENTED {
     background-color: #dbeafe;
     color: #1d4ed8;
 }
@@ -591,22 +589,6 @@ a {
 
 .panel + .panel {
     margin-top: 16px;
-}
-
-.car-status-actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 16px;
-}
-
-.car-status-actions .btn {
-    border: 1px solid var(--border-color);
-    background: var(--surface-color);
-    color: var(--text-color);
-}
-
-.car-status-actions .btn:hover {
-    background: var(--background-color);
 }
 
 .damage-layout {

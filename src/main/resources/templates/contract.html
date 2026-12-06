@@ -61,13 +61,6 @@
         <span th:text="${contract.canceledAt}"></span>
       </div>
     </div>
-
-    <form class="car-status-actions" th:if="${canSetCarStatus}"
-          th:action="@{/contract/changeContractStatus}" method="post">
-      <input type="hidden" name="contractId" th:value="${contract.id}">
-      <input type="hidden" name="status" value="READY_FOR_PICKUP">
-      <button class="btn" type="submit">Mark car ready for pickup</button>
-    </form>
   </section>
 
   <form class="panel return-panel"  th:action="@{/contract/registerReturn}" method="post"

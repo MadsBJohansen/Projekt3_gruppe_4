@@ -12,6 +12,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.Year;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -41,6 +42,21 @@ class CarServiceTest {
                 "Golf",
                 Year.now().getValue()
         );
+    }
+
+    @Test
+    void shouldSortCarsWithRetiredStatusesLast() {
+        Car readyForPickup = new Car();
+        readyForPickup.setStatus("READY_FOR_PICKUP");
+        Car reserved = new Car();
+        reserved.setStatus("RESERVED");
+        Car rented = new Car();
+        rented.setStatus("RENTED");
+        car.setStatus("AVAILABLE");
+        when(carRepo.findAllCars()).thenReturn(List.of(readyForPickup, rented, reserved, car));
+
+        assertEquals(List.of(car, rented, readyForPickup, reserved),
+                carService.findAllCarsOrderedByStatus());
     }
 
     @Test

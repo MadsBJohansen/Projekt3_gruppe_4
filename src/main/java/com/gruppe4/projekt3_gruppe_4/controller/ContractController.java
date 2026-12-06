@@ -1,6 +1,5 @@
 package com.gruppe4.projekt3_gruppe_4.controller;
 
-import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
 import com.gruppe4.projekt3_gruppe_4.exceptions.ContractException;
 import com.gruppe4.projekt3_gruppe_4.enums.Role;
 import com.gruppe4.projekt3_gruppe_4.model.Contract;
@@ -53,8 +52,6 @@ public class ContractController {
             model.addAttribute("cars", carService.findAllCars());
             model.addAttribute("locations", locationService.findAllLocations());
         }
-        model.addAttribute("canSetCarStatus", contractService.canSetCarStatus(contract));
-
 
         return "contract";
     }
@@ -143,27 +140,6 @@ public class ContractController {
         contractService.cancelContract(id);
         return "redirect:/contract/showContracts";
 
-    }
-
-    @PostMapping("/contract/changeContractStatus")
-    public String changeContractStatus(Model model,
-                                       @RequestParam CarStatus status,
-                                       @RequestParam int contractId,
-                                       HttpSession session){
-
-        if(session.getAttribute("user") == null){
-            return "redirect:/";
-        }
-
-        try {
-            Contract contract = contractService.findById(contractId);
-            contractService.changeCarStatus(contract, status);
-            return "redirect:/contract/" + contractId + "/showContract";
-
-        } catch (ContractException e) {
-            model.addAttribute("error", e.getMessage());
-            return showContract(contractId, model, session);
-        }
     }
 
     @PostMapping("/contract/updateContract")
