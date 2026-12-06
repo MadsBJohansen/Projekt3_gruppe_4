@@ -202,6 +202,24 @@ class CarServiceTest {
         verify(carRepo, never()).saveStatus(anyInt(), anyString());
     }
 
+    @Test
+    void shouldMarkReturnedCarAsAvailable() {
+        when(carRepo.findCurrentStatus(1)).thenReturn("RETURNED");
+
+        carService.markAsAvailable(1);
+
+        verify(carRepo).saveStatus(1, "AVAILABLE");
+    }
+
+    @Test
+    void shouldRejectMarkingRentedCarAsAvailable() {
+        when(carRepo.findCurrentStatus(1)).thenReturn("RENTED");
+
+        assertThrows(IllegalArgumentException.class, () -> carService.markAsAvailable(1));
+
+        verify(carRepo, never()).saveStatus(anyInt(), anyString());
+    }
+
     private void assertInvalidPrice(BigDecimal price) {
         car.setBasePrice(price);
         assertThrows(IllegalArgumentException.class, () -> carService.createCar(car));
