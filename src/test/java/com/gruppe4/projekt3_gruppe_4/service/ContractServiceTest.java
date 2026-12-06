@@ -131,9 +131,13 @@ class ContractServiceTest {
     void shouldRejectReturnOnOlderContract() {
         Contract oldContract = validContract();
         oldContract.setId(4);
+        oldContract.setStartDate(LocalDate.now().minusMonths(1));
         int carId = oldContract.getCarId();
+        Car car = new Car();
+        car.setMileage(27000);
 
-        when(contractRepo.findByIdForUpdate(4)).thenReturn(oldContract);
+        when(contractRepo.findById(4)).thenReturn(oldContract);
+        when(carService.findById(carId)).thenReturn(car);
         when(contractRepo.findLatestContractId(carId)).thenReturn(8);
 
         ContractException exception = assertThrows(
@@ -143,10 +147,35 @@ class ContractServiceTest {
 
         assertEquals("A return can only be registered on the car's latest contract.",
                 exception.getMessage());
-        verify(contractRepo).findByIdForUpdate(4);
+        verify(contractRepo).findById(4);
         verify(contractRepo).findLatestContractId(carId);
         verifyNoMoreInteractions(contractRepo);
-        verifyNoInteractions(carService);
+        verify(carService).findById(carId);
+        verifyNoMoreInteractions(carService);
+    }
+
+    @Test
+    void shouldLeaveCarUnchangedWhenReturnIsNotSaved() {
+        Contract contract = validContract();
+        contract.setId(4);
+        contract.setStartDate(LocalDate.now().minusMonths(1));
+        int carId = contract.getCarId();
+        Car car = new Car();
+        car.setMileage(27000);
+
+        when(contractRepo.findById(4)).thenReturn(contract);
+        when(carService.findById(carId)).thenReturn(car);
+        when(contractRepo.findLatestContractId(carId)).thenReturn(4);
+        when(contractRepo.registerReturn(eq(4), any(LocalDate.class), eq(28000),
+                eq(carId), eq(contract.getStartDate()))).thenReturn(0);
+
+        ContractException exception = assertThrows(
+                ContractException.class, () -> contractService.registerReturn(4, 28000));
+
+        assertEquals("The return could not be registered. Reload the contract and check its details.",
+                exception.getMessage());
+        verify(carService).findById(carId);
+        verifyNoMoreInteractions(carService);
     }
 
     @Test

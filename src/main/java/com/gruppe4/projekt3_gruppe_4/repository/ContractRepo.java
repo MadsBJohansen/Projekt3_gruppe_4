@@ -42,16 +42,20 @@ public class ContractRepo {
 
     }
 
-    public int registerReturn(int contractId, LocalDate returnDate, int returnMileage) {
+    public int registerReturn(int contractId, LocalDate returnDate, int returnMileage,
+                              int expectedCarId, LocalDate expectedStartDate) {
         String sql = """
             UPDATE contract
             SET car_return_date = ?, return_mileage = ?
             WHERE id = ?
+              AND car_id = ?
+              AND start_date = ?
               AND car_return_date IS NULL
               AND canceled_at IS NULL
             """;
 
-        return jdbcTemplate.update(sql, returnDate, returnMileage, contractId);
+        return jdbcTemplate.update(sql, returnDate, returnMileage, contractId,
+                expectedCarId, expectedStartDate);
     }
 
     public Contract findById(int id) {
