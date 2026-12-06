@@ -1,6 +1,5 @@
 package com.gruppe4.projekt3_gruppe_4.controller;
 
-import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
 import com.gruppe4.projekt3_gruppe_4.enums.Role;
 import com.gruppe4.projekt3_gruppe_4.model.Car;
 import com.gruppe4.projekt3_gruppe_4.model.Contract;
@@ -45,7 +44,8 @@ public class CarController {
 
     @GetMapping("/car/{carId}/showCar")
     public String showCar(Model model, @PathVariable int carId, HttpSession session) {
-        if (session.getAttribute("user") == null) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
             return "redirect:/";
         }
         try {
@@ -55,7 +55,8 @@ public class CarController {
                 model.addAttribute("currentCustomer", customerService.findById(currentContract.getCustomerId()));
             }
             Car car = carService.findById(carId);
-            model.addAttribute("canMarkAsAvailable", carService.canMarkAsAvailable(carId));
+            model.addAttribute("canMarkAsAvailable",
+                    user.hasRole(Role.DATA_REGISTRATION) && carService.canMarkAsAvailable(carId));
             model.addAttribute("canRemove", carService.canRemove(carId));
             model.addAttribute("car", car);
             model.addAttribute("currentCarStatus", carService.getCurrentStatus(carId));
@@ -102,20 +103,25 @@ public class CarController {
         return showCar(model,car.getId(), session);
     }
 
-    @PostMapping("/car/changeStatus")
-    public String changeStatus(@RequestParam int id, @RequestParam String status, Model model, HttpSession session){
+    @PostMapping("/car/markAsAvailable")
+    public String markAsAvailable(@RequestParam int carId, Model model, HttpSession session) {
         User user = (User) session.getAttribute("user");
         if (user == null) {
             return "redirect:/";
         }
         if (!user.hasRole(Role.DATA_REGISTRATION)) {
-            model.addAttribute("error", "Only Data Registration can edit cars");
-            return showCar(model, id, session);
+            model.addAttribute("error", "Only Data Registration can mark cars as available.");
+            return showCar(model, carId, session);
         }
 
-        carService.changeStatus(id, CarStatus.valueOf(status));
+        try {
+            carService.markAsAvailable(carId);
+        } catch (IllegalArgumentException exception) {
+            model.addAttribute("error", exception.getMessage());
+            return showCar(model, carId, session);
+        }
 
-        return showCar(model, id, session);
+        return "redirect:/car/" + carId + "/showCar";
     }
 
     @PostMapping("/car/cars/create")

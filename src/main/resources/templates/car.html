@@ -19,9 +19,8 @@
 
             <button class="btn" type="button" popovertarget="edit-car">Edit car</button>
             
-            <form th:if="${canMarkAsAvailable}" th:action="@{/car/changeStatus}" method="post">
-                <input type="hidden" name="id" th:value="${car.id}">
-                <input type="hidden" name="status" value="AVAILABLE">
+            <form th:if="${canMarkAsAvailable}" th:action="@{/car/markAsAvailable}" method="post">
+                <input type="hidden" name="carId" th:value="${car.id}">
                 <button class="btn btn-secondary" type="submit">Mark available</button>
             </form>
 

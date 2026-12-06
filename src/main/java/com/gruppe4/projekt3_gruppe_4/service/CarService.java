@@ -171,6 +171,15 @@ public class CarService {
                 && !CarStatus.RENTED.name().equals(status);
     }
 
+    @Transactional
+    public void markAsAvailable(int carId) {
+        lockCar(carId);
+        if (!canMarkAsAvailable(carId)) {
+            throw new IllegalArgumentException("This car cannot be marked as available.");
+        }
+        changeStatus(carId, CarStatus.AVAILABLE);
+    }
+
     public boolean canMarkAsAvailable(int carId) {
         String status = getCurrentStatus(carId);
         return CarStatus.RETURNED.name().equals(status)
