@@ -173,8 +173,7 @@ public class ContractService {
     public void registerReturn(int contractId, int returnMileage) {
 
         Contract contract = findById(contractId);
-        int carId = contract.getCarId();
-        Car car = carService.findById(carId);
+        Car car = carService.findById(contract.getCarId());
         if (returnMileage < car.getMileage()) {
             throw new ContractException("Return mileage cannot be less than current mileage");
         }
@@ -188,15 +187,15 @@ public class ContractService {
         }
 
         int updated = contractRepo.registerReturn(
-                contractId, LocalDate.now(), returnMileage, carId, contract.getStartDate()
+                contractId, LocalDate.now(), returnMileage, contract.getCarId(), contract.getStartDate()
         );
 
         if (updated == 0) {
             throw new ContractException("The return could not be registered. Reload the contract and check its details.");
         }
 
-        carService.updateMileage(carId, returnMileage);
-        carService.changeStatus(carId, CarStatus.RETURNED);
+        carService.updateMileage(contract.getCarId(), returnMileage);
+        carService.changeStatus(contract.getCarId(), CarStatus.RETURNED);
     }
 
     @Transactional
