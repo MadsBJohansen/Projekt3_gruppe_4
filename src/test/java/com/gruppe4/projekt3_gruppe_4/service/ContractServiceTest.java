@@ -62,9 +62,10 @@ class ContractServiceTest {
     @Test
     void shouldRejectUnavailableCar() {
         Contract contract = validContract();
-        when(carService.getCurrentStatus(contract.getCarId())).thenReturn("RENTED");
+        when(contractRepo.hasOverlappingContract(contract.getCarId(), contract.getId(),
+                contract.getStartDate(), contract.getContractEndDate())).thenReturn(true);
 
-        assertRejected(contract, "The car is not available");
+        assertRejected(contract, "The car is not available in this period");
 
         verify(contractRepo, never()).saveContract(contract);
         verify(carService, never()).changeStatus(contract.getCarId(), CarStatus.RENTED);
