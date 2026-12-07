@@ -119,9 +119,10 @@ class ContractServiceTest {
     @Test
     void shouldRejectUnavailableCar() {
         Contract contract = validContract();
-        when(carService.getCurrentStatus(contract.getCarId())).thenReturn("RENTED");
+        when(contractRepo.hasOverlappingContract(contract.getCarId(), contract.getId(),
+                contract.getStartDate(), contract.getContractEndDate())).thenReturn(true);
 
-        assertRejected(contract, "The car is not available");
+        assertRejected(contract, "The car is not available in this period");
 
         verify(contractRepo, never()).saveContract(contract);
         verify(carService, never()).changeStatus(contract.getCarId(), CarStatus.RENTED);
@@ -212,12 +213,13 @@ class ContractServiceTest {
     @Test
     void shouldRejectSwitchToRentedCarWithoutChangingContractOrStatuses() {
         Contract update = contractUpdate(validContract(), 3);
-        when(carService.getCurrentStatus(3)).thenReturn(CarStatus.RENTED.name());
+        when(contractRepo.hasOverlappingContract(3, update.getId(),
+                update.getStartDate(), update.getContractEndDate())).thenReturn(true);
 
         ContractException exception = assertThrows(
                 ContractException.class, () -> contractService.updateContract(update));
 
-        assertEquals("The car is not available", exception.getMessage());
+        assertEquals("The car is not available in this period", exception.getMessage());
         verify(contractRepo, never()).updateContract(any());
         verify(carService, never()).changeStatus(anyInt(), any());
     }
@@ -241,6 +243,7 @@ class ContractServiceTest {
         Contract savedContract = validContract();
         savedContract.setMonthlyPrice(new BigDecimal("1250.00"));
         Contract update = contractUpdate(savedContract, savedContract.getCarId());
+        when(carService.getCurrentStatus(update.getCarId())).thenReturn(CarStatus.RENTED.name());
         update.setLocationId(2);
         update.setStartDate(savedContract.getStartDate().plusDays(1));
 
@@ -248,7 +251,9 @@ class ContractServiceTest {
 
         assertEquals(savedContract.getMonthlyPrice(), update.getMonthlyPrice());
         verify(contractRepo).updateContract(update);
-        verifyNoInteractions(carService);
+        verify(contractRepo).hasOverlappingContract(update.getCarId(), update.getId(),
+                update.getStartDate(), update.getContractEndDate());
+        verify(carService, never()).changeStatus(anyInt(), any());
     }
 
     private Contract contractUpdate(Contract savedContract, int carId) {

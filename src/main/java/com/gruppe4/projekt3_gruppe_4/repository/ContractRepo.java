@@ -111,6 +111,24 @@ public class ContractRepo {
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject(sql, Boolean.class, carId, contractId));
     }
 
+    public boolean hasOverlappingContract(int carId, int contractId,
+                                          LocalDate newStart, LocalDate newEnd) {
+        String sql = """
+            SELECT EXISTS (
+                SELECT 1
+                FROM contract
+                WHERE car_id = ?
+                  AND id <> ?
+                  AND canceled_at IS NULL
+                  AND car_return_date IS NULL
+                  AND start_date < DATE_ADD(?, INTERVAL 1 MONTH)
+                  AND DATE_ADD(start_date, INTERVAL period + 1 MONTH) > ?
+            )
+            """;
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+                sql, Boolean.class, carId, contractId, newEnd, newStart));
+    }
+
     public void updateContract(Contract contract){
         String sql = """
                         UPDATE contract

@@ -25,6 +25,7 @@ public class ContractService {
     private final ContractRepo contractRepo;
     private final DamageRepo damageRepo;
     private final CarService carService;
+    private static final int RENTED_WITHIN_MONTHS = 4;
 
     public ContractService(ContractRepo contractRepo, DamageRepo damageRepo, CarService carService) {
         this.contractRepo = contractRepo;
@@ -37,13 +38,15 @@ public class ContractService {
         validateRequiredIds(contract);
         validateStartDate(contract);
         validatePeriod(contract);
-        validateCarAvailability(contract.getCarId(), 0);
+        validateCarAvailability(contract);
 
         //Calculates monthly price with discount. (3 months = 0%, 6 months = 5%, 12 months = 10%)
         contract.setMonthlyPrice(calculateMonthlyPrice(contract.getCarId()).multiply(rateDiscount(contract)));
 
         contractRepo.saveContract(contract);
-        carService.changeStatus(contract.getCarId(), CarStatus.RENTED);
+        if (contract.getStartDate().isBefore(LocalDate.now().plusMonths(RENTED_WITHIN_MONTHS))) {
+            carService.changeStatus(contract.getCarId(), CarStatus.RENTED);
+        }
     }
 
     private void validateRequiredIds(Contract contract) {
@@ -75,13 +78,13 @@ public class ContractService {
         }
     }
 
-    private void validateCarAvailability(int carId, int contractId) {
+    private void validateCarAvailability(Contract contract) {
         // Creation and editing must wait for each other when choosing the same car.
-        carService.lockCar(carId);
-        String status = carService.getCurrentStatus(carId);
-        if (!CarStatus.AVAILABLE.name().equals(status)
-                || contractRepo.hasOtherOpenContract(carId, contractId)) {
-            throw new ContractException("The car is not available");
+        carService.lockCar(contract.getCarId());
+        String status = carService.getCurrentStatus(contract.getCarId());
+        if (CarStatus.SOLD.name().equals(status) || CarStatus.DISCHARGED.name().equals(status)
+                || contractRepo.hasOverlappingContract(contract.getCarId(), contract.getId(), contract.getStartDate(), contract.getContractEndDate())) {
+            throw new ContractException("The car is not available in this period");
         }
     }
 
@@ -261,9 +264,12 @@ public class ContractService {
 
         int newCarId = contract.getCarId();
         int oldCarId = savedContract.getCarId();
+
         boolean carChanged = newCarId != oldCarId;
-        if (carChanged) {
-            validateCarAvailability(newCarId, contract.getId());
+        boolean datesChanged = !contract.getStartDate().equals(savedContract.getStartDate())
+                || contract.getPeriod() != savedContract.getPeriod();
+        if (carChanged || datesChanged) {
+            validateCarAvailability(contract);
         }
 
         if (carChanged || contract.getPeriod() != savedContract.getPeriod()) {
@@ -273,12 +279,23 @@ public class ContractService {
         }
         contractRepo.updateContract(contract);
 
+        boolean withinWindow = startsWithinRentedWindow(contract);
         if (carChanged) {
-            carService.changeStatus(newCarId, CarStatus.RENTED);
+            if (withinWindow) {
+                carService.changeStatus(newCarId, CarStatus.RENTED);
+            }
             if (!contractRepo.hasOtherOpenContract(oldCarId, contract.getId())) {
                 carService.changeStatus(oldCarId, CarStatus.AVAILABLE);
             }
+        } else if (datesChanged && withinWindow
+                && !CarStatus.RENTED.name().equals(carService.getCurrentStatus(newCarId))) {
+            carService.changeStatus(newCarId, CarStatus.RENTED);
         }
+
+    }
+
+    private boolean startsWithinRentedWindow(Contract contract) {
+        return contract.getStartDate().isBefore(LocalDate.now().plusMonths(RENTED_WITHIN_MONTHS));
     }
 
     public boolean canEditContract(Contract contract) {
