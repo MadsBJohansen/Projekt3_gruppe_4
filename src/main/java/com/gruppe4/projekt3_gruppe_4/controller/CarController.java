@@ -31,6 +31,11 @@ public class CarController {
         this.customerService = customerService;
     }
 
+    @ModelAttribute("maxCarYear")
+    public int getMaxCarYear() {
+        return carService.getMaxCarYear();
+    }
+
     @GetMapping("/car/showCars")
     public String showCars(Model model, HttpSession session) {
         if (session.getAttribute("user") == null) {
@@ -90,7 +95,7 @@ public class CarController {
     }
 
     @PostMapping("/car/editCar")
-    public String editCar(@ModelAttribute Car car, Model model, HttpSession session){
+    public String editCar(@ModelAttribute Car car, Model model, HttpSession session) {
         User user = (User) session.getAttribute("user");
         if (user == null) {
             return "redirect:/";

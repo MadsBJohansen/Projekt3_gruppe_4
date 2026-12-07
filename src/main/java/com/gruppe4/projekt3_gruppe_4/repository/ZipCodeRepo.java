@@ -23,7 +23,7 @@ public class ZipCodeRepo {
     }
 
     public List<ZipCode> findAllZipCodes(){
-        String sql = "SELECT * FROM zip_code";
+        String sql = "SELECT * FROM zip_code ORDER BY zip_code ASC";
         return jdbcTemplate.query(sql, zipCodeRowMapper);
     }
 

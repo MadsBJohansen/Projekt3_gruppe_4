@@ -121,7 +121,7 @@
 
             <div class="form-field">
                 <label for="year">Year</label>
-                <input id="year" type="number" th:field="*{year}" required>
+                <input id="year" type="number" th:field="*{year}" th:max="${maxCarYear}" required>
             </div>
 
             <div class="form-field">

@@ -222,6 +222,33 @@ class CarServiceTest {
     }
 
     @Test
+    void shouldRejectCarYearAfterNextYearWhenCreating() {
+        car.setYear(Year.now().getValue() + 2);
+
+        assertThrows(IllegalArgumentException.class, () -> carService.createCar(car));
+
+        verify(carRepo, never()).saveCar(any());
+    }
+
+    @Test
+    void shouldRejectCarYearAfterNextYearWhenEditing() {
+        car.setYear(Year.now().getValue() + 2);
+
+        assertThrows(IllegalArgumentException.class, () -> carService.updateCar(car));
+
+        verify(carRepo, never()).update(any());
+    }
+
+    @Test
+    void shouldAcceptNextYearWhenEditing() {
+        car.setYear(Year.now().getValue() + 1);
+
+        carService.updateCar(car);
+
+        verify(carRepo).update(car);
+    }
+
+    @Test
     void shouldShowDuplicateLicensePlateErrorWhenEditing() {
         doThrow(new DuplicateKeyException("Duplicate license plate")).when(carRepo).update(car);
 

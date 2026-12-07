@@ -28,6 +28,7 @@ public class CarService {
     }
 
     public void updateCar(Car car) {
+        validateMaxCarYear(car);
         try {
             carRepo.update(car);
         } catch (DuplicateKeyException exception) {
@@ -70,6 +71,7 @@ public class CarService {
     public void createCar(Car car) {
         validateRequiredFields(car);
         validateCarDetails(car);
+        validateMaxCarYear(car);
         checkDuplicates(car);
 
         carRepo.saveCar(car);
@@ -134,6 +136,17 @@ public class CarService {
         if (car.getCo2Emission() == null
                 || car.getCo2Emission().compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("CO2 emission must not be negative.");
+        }
+    }
+
+    public int getMaxCarYear() {
+        return Year.now().getValue() + 1;
+    }
+
+    private void validateMaxCarYear(Car car) {
+        int maxCarYear = getMaxCarYear();
+        if (car.getYear() > maxCarYear) {
+            throw new IllegalArgumentException("Car year cannot be later than " + maxCarYear + ".");
         }
     }
 
