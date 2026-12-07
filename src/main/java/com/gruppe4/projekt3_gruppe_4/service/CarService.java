@@ -3,6 +3,7 @@ package com.gruppe4.projekt3_gruppe_4.service;
 import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
 import com.gruppe4.projekt3_gruppe_4.model.Car;
 import com.gruppe4.projekt3_gruppe_4.repository.CarRepo;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,6 +15,7 @@ import java.util.List;
 
 @Service
 public class CarService {
+    private static final String DUPLICATE_LICENSE_PLATE_MESSAGE = "A car with this license plate is already registered.";
 
     private final CarRepo carRepo;
 
@@ -26,7 +28,11 @@ public class CarService {
     }
 
     public void updateCar(Car car) {
-        carRepo.update(car);
+        try {
+            carRepo.update(car);
+        } catch (DuplicateKeyException exception) {
+            throw new IllegalArgumentException(DUPLICATE_LICENSE_PLATE_MESSAGE, exception);
+        }
     }
 
     public void updateMileage(int carId, int mileage) {
@@ -139,9 +145,7 @@ public class CarService {
         }
 
         if (carRepo.existsByLicensePlate(car.getLicensePlate())) {
-            throw new IllegalArgumentException(
-                    "A car with this license plate is already registered."
-            );
+            throw new IllegalArgumentException(DUPLICATE_LICENSE_PLATE_MESSAGE);
         }
     }
 

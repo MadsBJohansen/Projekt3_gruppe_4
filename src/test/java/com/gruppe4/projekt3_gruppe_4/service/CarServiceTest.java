@@ -9,6 +9,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DuplicateKeyException;
 
 import java.math.BigDecimal;
 import java.time.Year;
@@ -218,6 +219,16 @@ class CarServiceTest {
         assertThrows(IllegalArgumentException.class, () -> carService.markAsAvailable(1));
 
         verify(carRepo, never()).saveStatus(anyInt(), anyString());
+    }
+
+    @Test
+    void shouldShowDuplicateLicensePlateErrorWhenEditing() {
+        doThrow(new DuplicateKeyException("Duplicate license plate")).when(carRepo).update(car);
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class, () -> carService.updateCar(car));
+
+        assertEquals("A car with this license plate is already registered.", exception.getMessage());
     }
 
     private void assertInvalidPrice(BigDecimal price) {
