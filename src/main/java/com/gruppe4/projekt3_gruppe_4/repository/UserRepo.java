@@ -77,7 +77,7 @@ public class UserRepo {
                         last_name = ?,
                         username = ?,
                         role = ?
-                    WHERE id = ?   
+                    WHERE id = ?
                 """;
         jdbcTemplate.update(sql,
                 user.getFirstName(),
