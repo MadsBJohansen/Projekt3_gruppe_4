@@ -99,8 +99,12 @@ public class CarController {
             model.addAttribute("error", "Only Data Registration can edit cars");
             return showCar(model, car.getId(), session);
         }
-        carService.updateCar(car);
-        return showCar(model,car.getId(), session);
+        try {
+            carService.updateCar(car);
+        } catch (IllegalArgumentException exception) {
+            model.addAttribute("error", exception.getMessage());
+        }
+        return showCar(model, car.getId(), session);
     }
 
     @PostMapping("/car/markAsAvailable")
