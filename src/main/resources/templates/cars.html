@@ -96,6 +96,7 @@
                         <label for="year">Year</label>
                         <input id="year" type="number" th:field="*{year}"
                         th:min="${#dates.year(#dates.createNow()) - 5}"
+                        th:max="${maxCarYear}"
                         step="1" required>
                     </div>
 
