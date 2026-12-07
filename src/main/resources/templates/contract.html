@@ -50,7 +50,7 @@
       </div>
       <div class="info-box">
         <span class="info-label">Monthly price</span>
-        <span th:text="${contract.monthlyPrice} + ' DKK'"></span>
+        <span th:text="${#numbers.formatDecimal(contract.monthlyPrice, 1, 'POINT', 2, 'COMMA')} + ' DKK'"></span>
       </div>
       <div class="info-box">
         <span class="info-label">Mileage</span>

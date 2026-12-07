@@ -15,6 +15,7 @@
                     <h1>Cars</h1>
                     <button class="btn" type="button" popovertarget="create-car">+ Create car</button>
                 </div>
+                <p class="error" th:if="${error != null and openCreateCar != true}" th:text="${error}"></p>
                 <table class="data-table">
                     <thead>
                         <tr>
@@ -57,7 +58,7 @@
                 <form class="form form-grid" th:action="@{/car/cars/create}" th:object="${car}" method="post">
                     <h2 class="span-all">New car</h2>
 
-                    <p class="error span-all" th:if="${error}" th:text="${error}"></p>
+                    <p class="error span-all" th:if="${error != null and openCreateCar == true}" th:text="${error}"></p>
 
                     <div class="form-field">
                         <label for="vin">VIN</label>

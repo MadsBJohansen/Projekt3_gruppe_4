@@ -58,7 +58,7 @@
                     </div>
                     <div>
                         <dt>Base price</dt>
-                        <dd th:text="|${car.basePrice} DKK|"></dd>
+                        <dd th:text="${#numbers.formatDecimal(car.basePrice, 1, 'POINT', 2, 'COMMA')} + ' DKK'"></dd>
                     </div>
                     <div>
                         <dt>Location</dt>

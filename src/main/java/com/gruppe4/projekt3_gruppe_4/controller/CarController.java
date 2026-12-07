@@ -144,7 +144,8 @@ public class CarController {
             return "redirect:/";
         }
         if (!user.hasRole(Role.DATA_REGISTRATION)) {
-            return showCreateCarError(model, "Only Data Registration can add new cars");
+            model.addAttribute("error", "Only Data Registration can add new cars");
+            return showCars(model, session);
         }
 
         if (bindingResult.hasErrors()) {
