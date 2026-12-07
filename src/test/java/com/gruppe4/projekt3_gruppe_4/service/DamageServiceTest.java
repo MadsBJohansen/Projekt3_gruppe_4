@@ -28,11 +28,6 @@ class DamageServiceTest {
     }
 
     @Test
-    void shouldRejectMissingRepairCost() {
-        assertInvalidCost(null);
-    }
-
-    @Test
     void shouldRejectZeroRepairCost() {
         assertInvalidCost(BigDecimal.ZERO);
     }

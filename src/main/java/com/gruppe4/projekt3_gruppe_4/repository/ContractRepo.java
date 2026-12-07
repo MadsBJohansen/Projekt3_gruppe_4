@@ -97,6 +97,11 @@ public class ContractRepo {
         return jdbcTemplate.update(sql, canceledAt, id);
     }
 
+    public boolean hasContractsForCustomer(int customerId) {
+        String sql = "SELECT EXISTS (SELECT 1 FROM contract WHERE customer_id = ?)";
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject(sql, Boolean.class, customerId));
+    }
+
     public boolean hasOtherOpenContract(int carId, int contractId) {
         String sql = """
                 SELECT EXISTS (
