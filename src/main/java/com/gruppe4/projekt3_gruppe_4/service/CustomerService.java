@@ -2,6 +2,7 @@ package com.gruppe4.projekt3_gruppe_4.service;
 
 import com.gruppe4.projekt3_gruppe_4.exceptions.CustomerException;
 import com.gruppe4.projekt3_gruppe_4.model.Customer;
+import com.gruppe4.projekt3_gruppe_4.repository.ContractRepo;
 import com.gruppe4.projekt3_gruppe_4.repository.CustomerRepo;
 import org.springframework.stereotype.Service;
 
@@ -12,10 +13,12 @@ import java.util.List;
 public class CustomerService {
     private final CustomerRepo customerRepo;
     private final ZipCodeService zipCodeService;
+    private final ContractRepo contractRepo;
 
-    public CustomerService(CustomerRepo customerRepo, ZipCodeService zipCodeService) {
+    public CustomerService(CustomerRepo customerRepo, ZipCodeService zipCodeService, ContractRepo contractRepo) {
         this.customerRepo = customerRepo;
         this.zipCodeService = zipCodeService;
+        this.contractRepo = contractRepo;
     }
 
     public Customer findById(int id){
@@ -66,7 +69,11 @@ public class CustomerService {
         customerRepo.update(customer);
     }
 
-    public void archiveCustomer(Customer customer){
+    public void archiveCustomer(Customer customer) {
+        if (contractRepo.hasContractsForCustomer(customer.getId())) {
+            throw new CustomerException("This customer has a contract and cannot be archived.");
+        }
+
         customer.setFirstName("DELETED");
         customer.setLastName("DELETED");
         customer.setEmail("DELETED@" + customer.getId());

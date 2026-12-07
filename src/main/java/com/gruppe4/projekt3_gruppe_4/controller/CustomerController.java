@@ -81,29 +81,24 @@ public class CustomerController {
     }
 
     @PostMapping("/customer/archiveCustomer")
-    public String archiveCustomer(@RequestParam int customerId, Model model, HttpSession session){
+    public String archiveCustomer(@RequestParam int customerId, Model model, HttpSession session) {
         User user = (User) session.getAttribute("user");
         if (user == null) {
             return "redirect:/";
         }
         if (!user.hasRole(Role.DATA_REGISTRATION)) {
-            model.addAttribute("error", "Only Data Registration can edit cars");
-            return showCustomer(customerId, model, session);
+            model.addAttribute("error", "Only Data Registration can archive customers");
+            return showCustomers(model, session);
         }
+
         try {
             Customer customer = customerService.findById(customerId);
             customerService.archiveCustomer(customer);
-            return "redirect:/customer/" + customerId +"/showCustomer";
-
-        }catch (CustomerException e){
-            Customer customer = customerService.findById(customerId);
-            model.addAttribute("zipCodes", zipCodeService.findAllZipCodes());
-            model.addAttribute("customer", customer);
-            model.addAttribute("zipCode", zipCodeService.findById(customer.getZipCodeId()));
+            return "redirect:/customer/showCustomers";
+        } catch (CustomerException e) {
             model.addAttribute("error", e.getMessage());
-            return "customer";
+            return showCustomers(model, session);
         }
-
     }
 
     @GetMapping("/customer/showCustomers")
