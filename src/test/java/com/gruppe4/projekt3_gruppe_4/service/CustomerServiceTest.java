@@ -43,7 +43,7 @@ class CustomerServiceTest {
     }
 
     @Test
-    void shouldArchiveCustomerWithoutRentalAgreements() {
+    void shouldArchiveCustomerWithoutContracts() {
         Customer customer = validCustomer();
         customer.setId(5);
         when(contractRepo.hasContractsForCustomer(5)).thenReturn(false);
@@ -56,7 +56,7 @@ class CustomerServiceTest {
     }
 
     @Test
-    void shouldRejectArchivingCustomerWithRentalAgreements() {
+    void shouldRejectArchivingCustomerWithContracts() {
         Customer customer = validCustomer();
         customer.setId(5);
         when(contractRepo.hasContractsForCustomer(5)).thenReturn(true);
