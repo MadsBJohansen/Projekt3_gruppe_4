@@ -65,7 +65,7 @@
 
                 <div class="damage-row" th:each="d : ${damages}">
                     <span th:text="${d.description}"></span>
-                    <span th:text="${d.repairCost}"></span>
+                    <span th:text="${#numbers.formatDecimal(d.repairCost, 1, 'POINT', 2, 'COMMA')}"></span>
                     <form th:action="@{/damage-reports/{rid}/damages/{did}/delete(rid = ${report.id}, did = ${d.id})}" method="post" class="form-inline">
                         <button th:if="${!report.isFinished()}" type="submit" class="btn-delete" aria-label="Delete damage">Delete</button>
                     </form>
@@ -85,7 +85,7 @@
 
                 <footer class="damage-footer">
                     <span th:text="${#lists.size(damages)} + ' damages registered'"></span>
-                    <strong th:text="'Total: ' + ${totalCost} + ' DKK'"></strong>
+                    <strong th:text="'Total: ' + ${#numbers.formatDecimal(totalCost, 1, 'POINT', 2, 'COMMA')} + ' DKK'"></strong>
                 </footer>
             </section>
             <div class="finish-form form-actions">

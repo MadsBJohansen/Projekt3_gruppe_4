@@ -19,9 +19,9 @@
         </section>
         <section class="panel">
             <span class="info-label">Total revenue</span>
-            <p class="kpi-value" th:text="${totalRevenue} + ' DKK'"></p>
+            <p class="kpi-value" th:text="${#numbers.formatDecimal(totalRevenue, 1, 'POINT', 2, 'COMMA')} + ' DKK'"></p>
             <span class="info-label">Monthly revenue</span>
-            <p class="kpi-value" th:text="${totalPrice} + ' DKK'"></p>
+            <p class="kpi-value" th:text="${#numbers.formatDecimal(totalPrice, 1, 'POINT', 2, 'COMMA')} + ' DKK'"></p>
         </section>
     </div>
 
@@ -106,7 +106,7 @@
                 <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.startDate}"></a></td>
                 <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.carReturnDate} ?: '-'"></a></td>
                 <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.period} + ' months'"></a></td>
-                <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.monthlyPrice} + ' DKK'"></a></td>
+                <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${#numbers.formatDecimal(contract.monthlyPrice, 1, 'POINT', 2, 'COMMA')} + ' DKK'"></a></td>
             </tr>
             <tr th:if="${#lists.isEmpty(contracts)}">
                 <td colspan="8">No contracts found</td>
