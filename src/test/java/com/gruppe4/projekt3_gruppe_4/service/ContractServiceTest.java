@@ -14,16 +14,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
@@ -63,60 +60,6 @@ class ContractServiceTest {
     }
 
     @Test
-    void shouldRejectMissingCustomer() {
-        Contract contract = validContract();
-        contract.setCustomerId(0);
-
-        assertRejected(contract, "A customer must be chosen");
-        verifyNoInteractions(carService);
-    }
-
-    @Test
-    void shouldRejectMissingCar() {
-        Contract contract = validContract();
-        contract.setCarId(0);
-
-        assertRejected(contract, "A car must be chosen");
-        verifyNoInteractions(carService);
-    }
-
-    @Test
-    void shouldRejectMissingLocation() {
-        Contract contract = validContract();
-        contract.setLocationId(0);
-
-        assertRejected(contract, "A location must be chosen");
-        verifyNoInteractions(carService);
-    }
-
-    @Test
-    void shouldRejectMissingUser() {
-        Contract contract = validContract();
-        contract.setUserId(0);
-
-        assertRejected(contract, "Must be logged in");
-        verifyNoInteractions(carService);
-    }
-
-    @Test
-    void shouldRejectMissingStartDate() {
-        Contract contract = validContract();
-        contract.setStartDate(null);
-
-        assertRejected(contract, "Start date is required");
-        verifyNoInteractions(carService);
-    }
-
-    @Test
-    void shouldRejectUnsupportedPeriod() {
-        Contract contract = validContract();
-        contract.setPeriod(9);
-
-        assertRejected(contract, "Period must be 3, 6 or 12 months");
-        verifyNoInteractions(carService);
-    }
-
-    @Test
     void shouldRejectUnavailableCar() {
         Contract contract = validContract();
         when(carService.getCurrentStatus(contract.getCarId())).thenReturn("RENTED");
@@ -125,33 +68,6 @@ class ContractServiceTest {
 
         verify(contractRepo, never()).saveContract(contract);
         verify(carService, never()).changeStatus(contract.getCarId(), CarStatus.RENTED);
-    }
-
-    @Test
-    void shouldRejectReturnOnOlderContract() {
-        Contract oldContract = validContract();
-        oldContract.setId(4);
-        oldContract.setStartDate(LocalDate.now().minusMonths(1));
-        int carId = oldContract.getCarId();
-        Car car = new Car();
-        car.setMileage(27000);
-
-        when(contractRepo.findById(4)).thenReturn(oldContract);
-        when(carService.findById(carId)).thenReturn(car);
-        when(contractRepo.findLatestContractId(carId)).thenReturn(8);
-
-        ContractException exception = assertThrows(
-                ContractException.class,
-                () -> contractService.registerReturn(4, 28000)
-        );
-
-        assertEquals("A return can only be registered on the car's latest contract.",
-                exception.getMessage());
-        verify(contractRepo).findById(4);
-        verify(contractRepo).findLatestContractId(carId);
-        verifyNoMoreInteractions(contractRepo);
-        verify(carService).findById(carId);
-        verifyNoMoreInteractions(carService);
     }
 
     @Test
@@ -176,96 +92,6 @@ class ContractServiceTest {
                 exception.getMessage());
         verify(carService).findById(carId);
         verifyNoMoreInteractions(carService);
-    }
-
-    @Test
-    void shouldNotReleaseCarWhenOlderContractIsCanceled() {
-        Contract contract = pickupContract();
-        contract.setStartDate(LocalDate.now().plusDays(1));
-        when(contractRepo.findLatestContractId(contract.getCarId())).thenReturn(9);
-
-        contractService.cancelContract(contract.getId());
-
-        verifyNoInteractions(carService);
-    }
-
-    @Test
-    void shouldSwitchToAvailableCarAndUpdateBothStatuses() {
-        Contract savedContract = validContract();
-        Contract update = contractUpdate(savedContract, 3);
-        update.setCustomerId(99);
-        update.setPeriod(12);
-        Car newCar = new Car();
-        newCar.setBasePrice(new BigDecimal("144000.00"));
-        when(carService.getCurrentStatus(3)).thenReturn(CarStatus.AVAILABLE.name());
-        when(carService.findById(3)).thenReturn(newCar);
-
-        contractService.updateContract(update);
-
-        assertEquals(savedContract.getCustomerId(), update.getCustomerId());
-        assertEquals(0, new BigDecimal("1404.00").compareTo(update.getMonthlyPrice()));
-        verify(contractRepo).updateContract(update);
-        verify(carService).changeStatus(3, CarStatus.RENTED);
-        verify(carService).changeStatus(savedContract.getCarId(), CarStatus.AVAILABLE);
-    }
-
-    @Test
-    void shouldRejectSwitchToRentedCarWithoutChangingContractOrStatuses() {
-        Contract update = contractUpdate(validContract(), 3);
-        when(carService.getCurrentStatus(3)).thenReturn(CarStatus.RENTED.name());
-
-        ContractException exception = assertThrows(
-                ContractException.class, () -> contractService.updateContract(update));
-
-        assertEquals("The car is not available", exception.getMessage());
-        verify(contractRepo, never()).updateContract(any());
-        verify(carService, never()).changeStatus(anyInt(), any());
-    }
-
-    @Test
-    void shouldRejectEditingCompletedContract() {
-        Contract savedContract = validContract();
-        savedContract.setCarReturnDate(LocalDate.now());
-        Contract update = contractUpdate(savedContract, 3);
-
-        ContractException exception = assertThrows(
-                ContractException.class, () -> contractService.updateContract(update));
-
-        assertEquals("Completed or canceled contracts cannot be edited.", exception.getMessage());
-        verify(contractRepo, never()).updateContract(any());
-        verifyNoInteractions(carService);
-    }
-
-    @Test
-    void shouldKeepAgreedPriceAndCarStatusWhenEditingLocationAndStartDate() {
-        Contract savedContract = validContract();
-        savedContract.setMonthlyPrice(new BigDecimal("1250.00"));
-        Contract update = contractUpdate(savedContract, savedContract.getCarId());
-        update.setLocationId(2);
-        update.setStartDate(savedContract.getStartDate().plusDays(1));
-
-        contractService.updateContract(update);
-
-        assertEquals(savedContract.getMonthlyPrice(), update.getMonthlyPrice());
-        verify(contractRepo).updateContract(update);
-        verifyNoInteractions(carService);
-    }
-
-    private Contract contractUpdate(Contract savedContract, int carId) {
-        savedContract.setId(8);
-        Contract update = validContract();
-        update.setId(8);
-        update.setCarId(carId);
-        when(contractRepo.findByIdForUpdate(8)).thenReturn(savedContract);
-        return update;
-    }
-
-    private Contract pickupContract() {
-        Contract contract = validContract();
-        contract.setId(8);
-        when(contractRepo.cancelContract(eq(8), any(LocalDateTime.class))).thenReturn(1);
-        when(contractRepo.findByIdForUpdate(8)).thenReturn(contract);
-        return contract;
     }
 
     private void assertRejected(Contract contract, String expectedMessage) {

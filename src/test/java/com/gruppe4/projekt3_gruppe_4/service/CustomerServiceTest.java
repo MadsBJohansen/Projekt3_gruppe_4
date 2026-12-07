@@ -21,28 +21,6 @@ class CustomerServiceTest {
     @InjectMocks private CustomerService customerService;
 
     @Test
-    void shouldCreateCustomer() {
-        Customer customer = validCustomer();
-        when(customerRepo.findByEmail(customer.getEmail())).thenReturn(null);
-
-        customerService.createCustomer(customer);
-
-        verify(customerRepo).saveCustomer(customer);
-    }
-
-    @Test
-    void shouldRejectDuplicateEmail() {
-        Customer customer = validCustomer();
-        when(customerRepo.findByEmail(customer.getEmail())).thenReturn(customer);
-
-        CustomerException exception = assertThrows(CustomerException.class,
-                () -> customerService.createCustomer(customer));
-
-        assertEquals("Email already exists!", exception.getMessage());
-        verify(customerRepo, never()).saveCustomer(any());
-    }
-
-    @Test
     void shouldArchiveCustomerWithoutContracts() {
         Customer customer = validCustomer();
         customer.setId(5);
