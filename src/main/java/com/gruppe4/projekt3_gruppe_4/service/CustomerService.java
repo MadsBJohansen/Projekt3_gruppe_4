@@ -37,6 +37,10 @@ public class CustomerService {
         return customerRepo.findByEmail(email) != null;
     }
 
+    public Customer findByEmail(String email){
+        return customerRepo.findByEmail(email);
+    }
+
     public boolean doesZipCodeExist(String zipCode){
         return zipCodeService.findByZipCode(zipCode) == null;
     }

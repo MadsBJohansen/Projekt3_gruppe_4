@@ -14,8 +14,22 @@
     <h1>Customers</h1>
     <p class="error" th:if="${error}" th:text="${error}"></p>
     <button class="btn" type="button" popovertarget="create-customer">+ Create customer</button>
-
   </div>
+
+  <form class="filter-form" th:action="@{/customer/showCustomers}" method="get">
+    <label id="search">
+      <input type="search" name="email" list="customer-emails"
+            th:value="${param.email}" placeholder="Search email">
+    </label>
+
+    <datalist id="customer-emails">
+      <option th:each="c : ${customers}" th:value="${c.email}"></option>
+    </datalist>
+
+    <button type="submit" class="btn filter">Search</button>
+    <a class="btn btn-secondary filter" th:href="@{/customer/showCustomers}">Show all</a>
+  </form>
+
   <table class="data-table">
     <thead>
     <tr>

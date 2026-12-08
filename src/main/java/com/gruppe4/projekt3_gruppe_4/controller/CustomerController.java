@@ -44,7 +44,7 @@ public class CustomerController {
         }
         if (!user.hasRole(Role.DATA_REGISTRATION)) {
             model.addAttribute("error", "Only Data Registration can create new customers");
-            return showCustomers(model ,session);
+            return showCustomers("", model ,session);
         }
         try {
             customerService.createCustomer(customer);
@@ -88,7 +88,7 @@ public class CustomerController {
         }
         if (!user.hasRole(Role.DATA_REGISTRATION)) {
             model.addAttribute("error", "Only Data Registration can archive customers");
-            return showCustomers(model, session);
+            return showCustomers(null, model, session);
         }
 
         try {
@@ -97,20 +97,25 @@ public class CustomerController {
             return "redirect:/customer/showCustomers";
         } catch (CustomerException e) {
             model.addAttribute("error", e.getMessage());
-            return showCustomers(model, session);
+            return showCustomers(null, model, session);
         }
     }
 
     @GetMapping("/customer/showCustomers")
-    public String showCustomers(Model model, HttpSession session){
+    public String showCustomers(@RequestParam(required = false) String email, Model model, HttpSession session){
         if (session.getAttribute("user") == null){
             return "redirect:/";
         }
 
         try {
-            model.addAttribute("customers", customerService.findAllCustomers());
+            if (email == null || email.isBlank()){
+                model.addAttribute("customers", customerService.findAllCustomers());
+            }else {
+                model.addAttribute("customers", customerService.findByEmail(email));
+            }
             model.addAttribute("customer", new Customer());
             model.addAttribute("zipCodes", zipCodeService.findAllZipCodes());
+
             return "customers";
 
         } catch (CustomerException e) {
@@ -119,23 +124,4 @@ public class CustomerController {
         }
 
     }
-
-//    @GetMapping("/customer/showDeletedCustomers")
-//    public String showDeletedCustomers(Model model, HttpSession session){
-//        if (session.getAttribute("user") == null){
-//            return "redirect:/";
-//        }
-//
-//        try {
-//            model.addAttribute("customers", customerService.findAllDeletedCustomers());
-//            model.addAttribute("customer", new Customer());
-//            model.addAttribute("zipCodes", zipCodeService.findAllZipCodes());
-//            return "customers";
-//
-//        } catch (CustomerException e) {
-//            model.addAttribute("error", e.getMessage());
-//            return "customers";
-//        }
-//
-//    }
 }
