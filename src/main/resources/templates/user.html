@@ -11,25 +11,9 @@
 
 <main class="page">
     <p class="error" th:if="${error}" th:text="${error}" role="alert"></p>
-    <div class="user-layout">
-        <aside class="panel profile-card">
-            <span class="avatar" th:text="${#strings.substring(updateUser.firstName,0,1) + #strings.substring(updateUser.lastName,0,1)}"></span>
-            <h2 th:text="${updateUser.getFirstName()} + ' ' + ${updateUser.getLastName()}"></h2>
-            <span th:text="${updateUser.getFirstName().toLowerCase()}"></span>
-            <span class="badge badge-active" th:text="${updateUser.getRole().name()}"></span>
-            <button class="btn" type="submit" popovertarget="edit-user">Edit user</button>
-
-            <form th:unless="${isSelf}" th:action="@{/user/updateActiveStatus}" method="post">
-                <input type="hidden" name="userId" th:value="${updateUser.id}">
-                <button type="submit"
-                        th:class="${updateUser.active} ? 'btn btn-delete' : 'btn btn-success'"
-                        th:text="${updateUser.active} ? 'Deactivate' : 'Activate'"></button>
-            </form>
-        </aside>
-
-
         <section class="panel">
-            <h2>Details</h2>
+            <h2>User Details</h2>
+            <div class="merged-user">
             <dl class="detail-list">
                 <div>
                     <dt>User ID</dt>
@@ -52,7 +36,23 @@
                     <dd><span class="badge badge-active" th:text="${updateUser.role}"></span></dd>
                 </div>
             </dl>
+            <div class="profile-side">
+                <span class="avatar" th:text="${#strings.substring(updateUser.firstName,0,1) + #strings.substring(updateUser.lastName,0,1)}"></span>
+                <h2 th:text="${updateUser.getFirstName()} + ' ' + ${updateUser.getLastName()}"></h2>
+                <span th:text="${updateUser.getFirstName().toLowerCase()}"></span>
+                <span class="badge badge-active" th:text="${updateUser.getRole().name()}"></span>
+                <button class="btn" type="submit" popovertarget="edit-user">Edit user</button>
+
+                <form th:unless="${isSelf}" th:action="@{/user/updateActiveStatus}" method="post">
+                    <input type="hidden" name="userId" th:value="${updateUser.id}">
+                    <button type="submit"
+                            th:class="${updateUser.active} ? 'btn btn-delete' : 'btn btn-success'"
+                            th:text="${updateUser.active} ? 'Deactivate' : 'Activate'"></button>
+                </form>
+            </div>
+            </div>
         </section>
+
     </div>
 
     <div id="edit-user" popover class="modal modal-sm">

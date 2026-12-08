@@ -830,6 +830,62 @@ a.tools-card {
     background: #fef3c7;
     color: #92400e;
 }
+
+/* Customer page + User page */
+
+.merged-customer, .merged-user {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+}
+
+.merged-customer .detail-list div, .merged-user .detail-list div {
+    grid-template-columns: 110px 1fr;
+}
+.merged-customer .detail-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(4, auto);
+    grid-auto-flow: column;
+    column-gap: 32px;
+}
+
+.merged-customer .detail-list div:nth-child(4) {
+    border-bottom: none;
+}
+
+.merged-user .detail-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(3, auto);
+    grid-auto-flow: column;
+    column-gap: 32px;
+}
+
+.merged-user .detail-list div:nth-child(3) {
+    border-bottom: none;
+}
+
+.profile-side {
+    border-left: 1px solid var(--border-color);
+    padding-left: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+}
+.profile-side h2 {
+    margin: 8px 0 0;
+    font-size: 20px;
+}
+.profile-side .btn,
+.profile-side form {
+    width: 100%;
+}
+.profile-side .btn {
+    margin-top: 12px;
+}
+
 /* Car page: titel + knapper i Details-panelet */
 .panel-actions {
     display: flex;

@@ -12,24 +12,9 @@
 
 <main class="page">
     <p class="error" th:if="${error}" th:text="${error}"></p>
-    <div class="user-layout">
-        <aside class="panel profile-card">
-            <span class="avatar" th:text="${#strings.substring(customer.firstName,0,1) + #strings.substring(customer.lastName,0,1)}"></span>
-            <h2 th:text="${customer.firstName} + ' ' + ${customer.lastName}"></h2>
-            <span th:text="${customer.firstName.toLowerCase()}"></span>
-            <button type="button" class="btn" popovertarget="edit-customer">Edit customer</button>
-
-            <form class="form" th:action="@{/customer/archiveCustomer}" method="post"
-                  onsubmit="return confirm('Delete this customer?')">
-                <input type="hidden" name="customerId" th:value="${customer.id}">
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-delete">Delete</button>
-                </div>
-            </form>
-        </aside>
-
         <section class="panel">
-            <h2>Details</h2>
+            <h2>Customer Details</h2>
+            <div class="merged-customer">
             <dl class="detail-list">
                 <div>
                     <dt>Customer ID</dt>
@@ -64,6 +49,21 @@
                     <dd th:text="${zipCode.getCity()}"></dd>
                 </div>
             </dl>
+                <div class="profile-side">
+                    <span class="avatar" th:text="${#strings.substring(customer.firstName,0,1) + #strings.substring(customer.lastName,0,1)}"></span>
+                    <h2 th:text="${customer.firstName} + ' ' + ${customer.lastName}"></h2>
+                    <span th:text="${customer.firstName.toLowerCase()}"></span>
+                    <button type="button" class="btn" popovertarget="edit-customer">Edit customer</button>
+
+                    <form class="form" th:action="@{/customer/archiveCustomer}" method="post"
+                          onsubmit="return confirm('Delete this customer?')">
+                        <input type="hidden" name="customerId" th:value="${customer.id}">
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-delete">Delete</button>
+                        </div>
+                    </form>
+                </div>
+        </div>
         </section>
     </div>
 
