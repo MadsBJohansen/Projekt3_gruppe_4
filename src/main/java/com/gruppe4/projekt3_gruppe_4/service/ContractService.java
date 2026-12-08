@@ -177,12 +177,11 @@ public class ContractService {
 
         Contract contract = findById(contractId);
         Car car = carService.findById(contract.getCarId());
-        if (returnMileage < car.getMileage()) {
-            throw new ContractException("Return mileage cannot be less than current mileage");
-        }
-
         if (!canRegisterReturn(contract)) {
             throw new ContractException("The rental has not started yet. Cancel the contract instead.");
+        }
+        if (returnMileage < car.getMileage()) {
+            throw new ContractException("Return mileage cannot be less than current mileage");
         }
 
         int updated = contractRepo.registerReturn(
@@ -338,15 +337,11 @@ public class ContractService {
     }
 
     public Contract findCurrentContract(int carId) {
-        Integer latestId = contractRepo.findLatestContractId(carId);
-        if (latestId == null) {
+        Integer currentId = contractRepo.findCurrentContractId(carId);
+        if (currentId == null) {
             return null;
         }
-        Contract contract = findById(latestId);
-        if (contract.getCanceledAt() != null || contract.getCarReturnDate() != null) {
-            return null;
-        }
-        return contract;
+        return findById(currentId);
     }
 }
 

@@ -84,6 +84,23 @@ public class ContractRepo {
         return ids.getFirst();
     }
 
+    public Integer findCurrentContractId(int carId) {
+        String sql = """
+            SELECT id
+            FROM contract
+            WHERE car_id = ?
+              AND canceled_at IS NULL
+              AND car_return_date IS NULL
+            ORDER BY start_date ASC, id ASC
+            LIMIT 1
+            """;
+        List<Integer> ids = jdbcTemplate.queryForList(sql, Integer.class, carId);
+        if (ids.isEmpty()) {
+            return null;
+        }
+        return ids.getFirst();
+    }
+
     public List<Contract> findAllContracts() {
         String sql = "SELECT * FROM contract";
         return jdbcTemplate.query(sql, contractRowMapper);
