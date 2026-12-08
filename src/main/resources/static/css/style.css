@@ -770,9 +770,10 @@ a.tools-card {
     display: grid;
     grid-template-columns: 160px 1fr;
     align-items: center;
-    padding: 14px 0;
+    padding: 12px 0;
     border-bottom: 1px solid var(--border-color);
 }
+
 .detail-list div:last-child {
     border-bottom: none;
 }
@@ -828,7 +829,7 @@ a.tools-card {
     display: flex;
     flex-direction: column;
     gap: 20px;
-    min-width: 900px;   /* boksen krymper ikke med skærmen */
+    min-width: 900px;
 }
 .current-contract {
     display: flex;
@@ -846,62 +847,34 @@ a.tools-card {
     color: #92400e;
 }
 
-/* Customer page + User page */
-
-.merged-customer, .merged-user {
-    display: grid;
-    grid-template-columns: 1fr 260px;
+.profile-header {
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
 }
-
-.merged-customer .detail-list div, .merged-user .detail-list div {
-    grid-template-columns: 110px 1fr;
-}
-.merged-customer .detail-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(4, auto);
-    grid-auto-flow: column;
-    column-gap: 32px;
-}
-
-.merged-customer .detail-list div:nth-child(4) {
-    border-bottom: none;
-}
-
-.merged-user .detail-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(3, auto);
-    grid-auto-flow: column;
-    column-gap: 32px;
-}
-
-.merged-user .detail-list div:nth-child(3) {
-    border-bottom: none;
-}
-
-.profile-side {
-    border-left: 1px solid var(--border-color);
-    padding-left: 24px;
+.profile-head {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 8px;
-    text-align: center;
+    gap: 14px;
 }
-.profile-side h2 {
-    margin: 8px 0 0;
+.profile-head h2 {
+    margin: 0;
+}
+.avatar-sm {
+    width: 56px;
+    height: 56px;
     font-size: 20px;
 }
-.profile-side .btn,
-.profile-side form {
-    width: 100%;
+.detail-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+    padding: 0 8px;
 }
-.profile-side .btn {
-    margin-top: 12px;
+.detail-columns .detail-list div {
+    grid-template-columns: 130px 1fr;
+    padding: 16px 0;
 }
 
-/* Car page: titel + knapper i Details-panelet */
 .panel-actions {
     display: flex;
     align-items: center;
@@ -919,7 +892,6 @@ a.tools-card {
     margin-bottom: 0;
 }
 
-/* Tilbage-link og ID over titlen */
 .back-link {
     display: inline-block;
     font-size: 14px;
@@ -936,7 +908,6 @@ a.tools-card {
     margin: 0 0 4px;
 }
 
-/* Klikbar boks med vandmærke (Show car / Show contract) */
 .link-panel {
     position: relative;
     overflow: hidden;
@@ -946,7 +917,7 @@ a.tools-card {
     transition: background 0.15s;
 }
 .link-panel > div {
-    position: relative;   /* teksten ligger over vandmærket */
+    position: relative;
 }
 .link-panel:hover {
     background: #f5f8fd;
@@ -973,6 +944,10 @@ a.tools-card {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
+}
+
+.fleet-header a{
+    text-decoration: none;
 }
 .fleet-header h2 {
     margin: 0;
