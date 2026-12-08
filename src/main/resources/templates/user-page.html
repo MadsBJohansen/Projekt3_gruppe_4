@@ -8,23 +8,90 @@
     </head>
     <body>
         <header th:replace="~{fragments/header :: header}"></header>
-
         <main class="page">
-            <section>
-                <h1>Welcome, <span th:text="${session.user.firstName}"></span></h1>
-                <div class="workspace-grid">
-                    <a class="tools-card" th:href="@{/contract/showContracts}">
-                        <h3>+ Create Contract</h3>
-                    </a>
-                    <a class="tools-card" th:href="@{/car/showCars?create=true}">
-                        <h3>+ Create Car</h3>
-                    </a>
-                    <a class="tools-card" th:href="@{/customer/showCustomers}">
-                        <h3>+ Create Customer</h3>
-                    </a>
-                </div>
-            </section>
+            <h1 th:text="|Welcome  ${session.user.firstName}|"></h1>
+            <div class="kpi-row" th:if="${businessDev}">
+                <section class="panel kpi">
+                        <p class="kpi-label">Cars rented out</p>
+                        <strong class="kpi-number" th:text="${rentedCars}"></strong>
+                        <p class="kpi-label" th:text="|of ${totalCars} cars in the fleet|"></p>
+                </section>
+                <section class="panel kpi">
+                        <p class="kpi-label">Available cars</p>
+                        <strong class="kpi-number" th:text="${availableCars}"></strong>
+                        <p class="kpi-label" th:text="|of ${totalCars} cars in the fleet|"></p>
+                </section>
+                <section class="panel kpi">
+                        <p class="kpi-label">Total monthly price, rented cars</p>
+                        <strong class="kpi-number" th:text="|${totalMonthlyPrice} DKK|"></strong>
+                        <p class="kpi-label">Sum of active contracts</p>
+                </section>
+            </div>
 
+                <section class="panel kpi" th:if="${businessDev}">
+                    <div class="fleet-header">
+                        <h2>Fleet overview</h2>
+                        <a th:href="@{/car/showCars}">See all cars</a>
+                    </div>
+                    <div class="fleet-bar">
+                        <span class="fleet-rented" th:style="|flex: ${rentedCars}|"></span>
+                        <span class="fleet-available" th:style="|flex: ${availableCars}|"></span>
+                        <span class="fleet-other" th:style="|flex: ${otherCars}|"></span>
+                    </div>
+                    <div class="fleet-legend">
+                        <span><i class="fleet-rented"></i>Rented out <strong th:text="${rentedCars}"></strong></span>
+                        <span><i class="fleet-available"></i>Available <strong th:text="${availableCars}"></strong></span>
+                        <span><i class="fleet-other"></i>Rest of fleet <strong th:text="${otherCars}"></strong></span>
+                    </div>
+                </section>
+
+            <div class="kpi-row" th:if="${dataReg}">
+                <section class="panel kpi">
+                    <p class="kpi-label">Active contracts</p>
+                    <strong class="kpi-number" th:text="${activeContracts}"></strong>
+                    <p class="kpi-label" th:text="|out of ${totalContracts} contracts|"></p>
+                </section>
+                <section class="panel kpi">
+                    <p class="kpi-label">Upcoming contracts</p>
+                    <strong class="kpi-number" th:text="${upcomingContracts}"></strong>
+                    <p class="kpi-label" th:text="|out of ${totalContracts} contracts|"></p>
+                </section>
+            </div>
+                <section class="panel kpi" th:if="${dataReg}">
+                    <div class="fleet-header">
+                        <h2>Contract overview</h2>
+                        <a th:href="@{/contract/showContracts}">See all contracts</a>
+                    </div>
+                    <div class="fleet-bar">
+                        <span class="fleet-rented" th:style="|flex: ${activeContracts}|"></span>
+                        <span class="fleet-available" th:style="|flex: ${upcomingContracts}|"></span>
+                        <span class="fleet-other" th:style="|flex: ${otherContracts}|"></span>
+                    </div>
+                    <div class="fleet-legend">
+                        <span><i class="fleet-rented"></i>Active contracts<strong th:text="${activeContracts}"></strong></span>
+                        <span><i class="fleet-available"></i>Upcoming contracts<strong th:text="${upcomingContracts}"></strong></span>
+                        <span><i class="fleet-other"></i>Rest of contracts<strong th:text="${otherContracts}"></strong></span>
+                    </div>
+
+                </section>
+
+            <div class="kpi-row" th:if="${damageRep}">
+                <section class="panel kpi">
+                    <p class="kpi-label">Pending contracts</p>
+                    <strong class="kpi-number" th:text="${pendingContracts}"></strong>
+                    <a class="kpi-label" th:href="@{/damage-reports}">See all damage reports</a>
+                </section>
+
+                <section class="panel kpi">
+                    <p class="kpi-label">Cars under repair</p>
+                    <strong class="kpi-number" th:text="${underRepair}"></strong>
+                    <p class="kpi-label" th:text="|out of ${totalCars} cars|"></p>
+                </section>
+                <section class="panel kpi">
+                    <p class="kpi-label">Total damage cost last month</p>
+                    <strong class="kpi-number" th:text="|${damageCostLastMonth} DKK|"></strong>
+                </section>
+            </div>
         </main>
 
     </body>

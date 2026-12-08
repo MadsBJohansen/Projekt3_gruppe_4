@@ -177,16 +177,11 @@ public class ContractService {
 
         Contract contract = findById(contractId);
         Car car = carService.findById(contract.getCarId());
-        if (returnMileage < car.getMileage()) {
-            throw new ContractException("Return mileage cannot be less than current mileage");
-        }
-
         if (!canRegisterReturn(contract)) {
             throw new ContractException("The rental has not started yet. Cancel the contract instead.");
         }
-
-        if (!isLatestContract(contract)) {
-            throw new ContractException("A return can only be registered on the car's latest contract.");
+        if (returnMileage < car.getMileage()) {
+            throw new ContractException("Return mileage cannot be less than current mileage");
         }
 
         int updated = contractRepo.registerReturn(
@@ -211,7 +206,8 @@ public class ContractService {
         contractRepo.cancelContract(id, now());
 
         int carId = contract.getCarId();
-        if (isLatestContract(contract) && !contractRepo.hasOtherOpenContract(carId, id)) {
+        if (!contractRepo.hasOtherContractStartingBefore(
+                carId, id, LocalDate.now().plusMonths(RENTED_WITHIN_MONTHS))) {
             carService.changeStatus(carId, CarStatus.AVAILABLE);
         }
     }
@@ -324,6 +320,17 @@ public class ContractService {
         return canceledContracts;
     }
 
+    public List<Contract> findAllUpcomingContracts() {
+        List<Contract> upcoming = new ArrayList<>();
+        for (Contract c : findAllContracts()) {
+            if (isUpcoming(c)) {
+                upcoming.add(c);
+            }
+        }
+        upcoming.sort(Comparator.comparing(Contract::getStartDate));
+        return upcoming;
+    }
+
     public boolean canCancel(Contract c) {
         return c.getCanceledAt() == null
                 && c.getCarReturnDate() == null
@@ -336,20 +343,22 @@ public class ContractService {
                 && !c.getStartDate().isAfter(LocalDate.now());
     }
 
+    public boolean isUpcoming(Contract c) {
+        return c.getCanceledAt() == null
+                && c.getCarReturnDate() == null
+                && c.getStartDate().isAfter(LocalDate.now());
+    }
+
     public boolean isReadyForDamageReport(Contract c) {
         return c.getCarReturnDate() != null && c.getCanceledAt() == null;
     }
 
     public Contract findCurrentContract(int carId) {
-        Integer latestId = contractRepo.findLatestContractId(carId);
-        if (latestId == null) {
+        Integer currentId = contractRepo.findCurrentContractId(carId);
+        if (currentId == null) {
             return null;
         }
-        Contract contract = findById(latestId);
-        if (contract.getCanceledAt() != null || contract.getCarReturnDate() != null) {
-            return null;
-        }
-        return contract;
+        return findById(currentId);
     }
 }
 

@@ -203,6 +203,10 @@ public class CarService {
                 || CarStatus.UNDER_REPAIR.name().equals(status)
                 || CarStatus.DAMAGED.name().equals(status);
     }
+
+    public List<Car> findCarsByStatus(String status) {
+        return carRepo.findCarsByStatus(status);
+    }
 }
 
 

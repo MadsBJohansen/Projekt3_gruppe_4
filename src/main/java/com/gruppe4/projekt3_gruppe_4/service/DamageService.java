@@ -22,7 +22,7 @@ public class DamageService {
                          ContractService contractService,
                          ContractRepo contractRepo) {
         this.damageRepo = damageRepo;
-        this.contractService = contractService; 
+        this.contractService = contractService;
         this.contractRepo = contractRepo;
     }
 
@@ -80,5 +80,15 @@ public class DamageService {
     public void deleteDamage(int damageId) {
         damageRepo.deleteDamage(damageId);
     }
+    public BigDecimal getTotalDamageCostLastMonth() {
+        LocalDate fromDate = LocalDate.now().minusMonths(1);
+        BigDecimal total = BigDecimal.ZERO;
 
+        for (DamageReport report : damageRepo.findAllReports()) {
+            if (!report.getReportDate().isBefore(fromDate)) {
+                total = total.add(calculateTotalCost(report.getId()));
+            }
+        }
+        return total;
+    }
 }
