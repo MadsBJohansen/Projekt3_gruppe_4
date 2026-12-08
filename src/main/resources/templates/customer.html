@@ -12,26 +12,47 @@
 
 <main class="page">
     <p class="error" th:if="${error}" th:text="${error}"></p>
-        <section class="panel">
-            <h2>Customer Details</h2>
-            <div class="merged-customer">
+
+    <a class="back-link" th:href="@{/customer/showCustomers}">‹ Customers</a>
+
+    <section class="panel">
+        <div class="page-header profile-header">
+            <div class="profile-head">
+                <span class="avatar avatar-sm"><span th:text="${customer.firstName.charAt(0)}"></span><span th:text="${customer.lastName.charAt(0)}"></span></span>
+                <div>
+                    <p class="eyebrow" th:text="'Customer ID: ' + ${customer.id}"></p>
+                    <h2 th:text="${customer.firstName} + ' ' + ${customer.lastName}"></h2>
+                    <span class="profile-meta" th:text="${customer.firstName.toLowerCase()}"></span>
+                </div>
+            </div>
+
+            <div class="panel-actions">
+                <button type="button" class="btn" popovertarget="edit-customer">Edit customer</button>
+
+                <form th:action="@{/customer/archiveCustomer}" method="post"
+                      onsubmit="return confirm('Delete this customer?')">
+                    <input type="hidden" name="customerId" th:value="${customer.id}">
+                    <button type="submit" class="btn btn-delete">Delete</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="detail-columns">
             <dl class="detail-list">
                 <div>
-                    <dt>Customer ID</dt>
-                    <dd th:text="${customer.id}"></dd>
-                </div>
-                <div>
-                    <dt>First Name</dt>
+                    <dt>First name</dt>
                     <dd th:text="${customer.firstName}"></dd>
                 </div>
                 <div>
-                    <dt>Last Name</dt>
+                    <dt>Last name</dt>
                     <dd th:text="${customer.lastName}"></dd>
                 </div>
                 <div>
                     <dt>Email</dt>
                     <dd th:text="${customer.email}"></dd>
                 </div>
+            </dl>
+            <dl class="detail-list">
                 <div>
                     <dt>Phone number</dt>
                     <dd th:text="${customer.phoneNumber}"></dd>
@@ -49,23 +70,8 @@
                     <dd th:text="${zipCode.getCity()}"></dd>
                 </div>
             </dl>
-                <div class="profile-side">
-                    <span class="avatar" th:text="${#strings.substring(customer.firstName,0,1) + #strings.substring(customer.lastName,0,1)}"></span>
-                    <h2 th:text="${customer.firstName} + ' ' + ${customer.lastName}"></h2>
-                    <span th:text="${customer.firstName.toLowerCase()}"></span>
-                    <button type="button" class="btn" popovertarget="edit-customer">Edit customer</button>
-
-                    <form class="form" th:action="@{/customer/archiveCustomer}" method="post"
-                          onsubmit="return confirm('Delete this customer?')">
-                        <input type="hidden" name="customerId" th:value="${customer.id}">
-                        <div class="form-actions">
-                            <button type="submit" class="btn btn-delete">Delete</button>
-                        </div>
-                    </form>
-                </div>
         </div>
-        </section>
-    </div>
+    </section>
 
     <div id="edit-customer" popover class="modal modal-sm">
         <form class="form form-grid" th:object="${customer}" th:action="@{/customer/updateCustomer}" onsubmit="return confirm('Keep updates?')" method="post">
