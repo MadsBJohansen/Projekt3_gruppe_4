@@ -55,6 +55,10 @@ public class StatisticsService {
         return carRepo.countCarsByStatus(CarStatus.RENTED.name());
     }
 
+    public int getTotalCarCount() {
+        return getAllCars().size();
+    }
+
 
     public List<Contract> getAllContracts(){
         return contractRepo.findAllContracts();

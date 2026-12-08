@@ -1,5 +1,6 @@
 package com.gruppe4.projekt3_gruppe_4.controller;
 
+import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
 import com.gruppe4.projekt3_gruppe_4.enums.Role;
 import com.gruppe4.projekt3_gruppe_4.exceptions.UserException;
 import com.gruppe4.projekt3_gruppe_4.model.Car;
@@ -7,6 +8,7 @@ import com.gruppe4.projekt3_gruppe_4.model.Customer;
 import com.gruppe4.projekt3_gruppe_4.service.*;
 import com.gruppe4.projekt3_gruppe_4.model.User;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.boot.Banner;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -17,28 +19,24 @@ public class UserController {
     private final ZipCodeService zipCodeService;
     private final UserService userService;
     private final CarService carService;
+    private final StatisticsService statisticsService;
+    private final ContractService contractService;
+    private final DamageService damageService;
 
     public UserController(CarService carService,
                           CustomerService customerService,
                           LocationService locationService,
-                          ZipCodeService zipCodeService, UserService userService) {
+                          ZipCodeService zipCodeService, UserService userService, StatisticsService statisticsService, ContractService contractService, DamageService damageService) {
         this.carService = carService;
         this.customerService = customerService;
         this.zipCodeService = zipCodeService;
         this.userService = userService;
+        this.statisticsService = statisticsService;
+        this.contractService = contractService;
+        this.damageService = damageService;
     }
 
-    @GetMapping("/user/showUser-page")
-    public String showUserPage(Model model, HttpSession session) {
-        if (session.getAttribute("user") == null) {
-            return "redirect:/";
-        }
 
-        model.addAttribute("customer", new Customer());
-        model.addAttribute("zipCodes", zipCodeService.findAllZipCodes());
-
-        return "user-page";
-    }
 
     @PostMapping("/user/createUser")
     public String createUser(@ModelAttribute("newUser") User newUser, @RequestParam String password, Model model, HttpSession session) {
@@ -139,5 +137,67 @@ public class UserController {
             userService.activateUser(userId);
         }
         return "redirect:/user/" + userId + "/showUser";
+    }
+
+    @GetMapping("/user/showUser-page")
+    public String showUserPage(Model model, HttpSession session) {
+        User user = (User) session.getAttribute("user");
+        if (session.getAttribute("user") == null) {
+            return "redirect:/";
+        }
+
+
+        model.addAttribute("damageRep", user.hasRole(Role.DAMAGE_AND_REPAIR));
+        model.addAttribute("dataReg", user.hasRole(Role.DATA_REGISTRATION));
+        model.addAttribute("businessDev", user.hasRole(Role.BUSINESS_DEVELOPER));
+
+        if (user.hasRole(Role.BUSINESS_DEVELOPER)) {
+            addBusinessDeveloperData(model);
+        }
+
+        if (user.hasRole(Role.DATA_REGISTRATION)) {
+            addDataRegistrationData(model);
+        }
+
+        if (user.hasRole(Role.DAMAGE_AND_REPAIR)) {
+            addDamageRepairData(model);
+        }
+
+        return "user-page";
+    }
+
+    private void addBusinessDeveloperData(Model model) {
+        int totalCars = statisticsService.getTotalCarCount();
+        int availableCars = statisticsService.getCarCountPerStatus().get(CarStatus.AVAILABLE);
+        int rentedCars = statisticsService.getRentedCarCount();
+        int otherCars = totalCars - availableCars - rentedCars;
+
+        model.addAttribute("otherCars", otherCars);
+        model.addAttribute("totalCars", totalCars);
+        model.addAttribute("rentedCars", rentedCars);
+        model.addAttribute("availableCars", availableCars);
+        model.addAttribute("totalMonthlyPrice", statisticsService.getTotalMonthlyPriceOfRentedCars());
+    }
+
+    private void addDataRegistrationData(Model model) {
+        int totalContracts = contractService.findAllContracts().size();
+        int activeContracts = contractService.findAllActiveContracts().size();
+        int upcomingContracts = contractService.findAllUpcomingContracts().size();
+        int otherContracts = totalContracts - activeContracts - upcomingContracts;
+        model.addAttribute("totalContracts", totalContracts);
+        model.addAttribute("activeContracts", activeContracts);
+        model.addAttribute("upcomingContracts", upcomingContracts);
+        model.addAttribute("otherContracts", otherContracts);
+
+    }
+
+    private void addDamageRepairData(Model model) {
+        int pendingContracts = contractService.findPendingContracts().size();
+        int totalCars = statisticsService.getTotalCarCount();
+        int carsUnderRepair = carService.findCarsByStatus(CarStatus.UNDER_REPAIR.name()).size();
+        model.addAttribute("pendingContracts", pendingContracts);
+        model.addAttribute("totalCars", totalCars);
+        model.addAttribute("underRepair",  carsUnderRepair);
+        model.addAttribute("damageCostLastMonth", damageService.getTotalDamageCostLastMonth());
     }
 }
