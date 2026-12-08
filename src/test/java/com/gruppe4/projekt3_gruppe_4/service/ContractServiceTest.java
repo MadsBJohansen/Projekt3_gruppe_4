@@ -82,7 +82,6 @@ class ContractServiceTest {
 
         when(contractRepo.findById(4)).thenReturn(contract);
         when(carService.findById(carId)).thenReturn(car);
-        when(contractRepo.findLatestContractId(carId)).thenReturn(4);
         when(contractRepo.registerReturn(eq(4), any(LocalDate.class), eq(28000),
                 eq(carId), eq(contract.getStartDate()))).thenReturn(0);
 
