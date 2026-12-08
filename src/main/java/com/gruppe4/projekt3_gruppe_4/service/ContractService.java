@@ -324,6 +324,17 @@ public class ContractService {
         return canceledContracts;
     }
 
+    public List<Contract> findAllUpcomingContracts() {
+        List<Contract> upcoming = new ArrayList<>();
+        for (Contract c : findAllContracts()) {
+            if (isUpcoming(c)) {
+                upcoming.add(c);
+            }
+        }
+        upcoming.sort(Comparator.comparing(Contract::getStartDate));
+        return upcoming;
+    }
+
     public boolean canCancel(Contract c) {
         return c.getCanceledAt() == null
                 && c.getCarReturnDate() == null
@@ -334,6 +345,12 @@ public class ContractService {
         return c.getCanceledAt() == null
                 && c.getCarReturnDate() == null
                 && !c.getStartDate().isAfter(LocalDate.now());
+    }
+
+    public boolean isUpcoming(Contract c) {
+        return c.getCanceledAt() == null
+                && c.getCarReturnDate() == null
+                && c.getStartDate().isAfter(LocalDate.now());
     }
 
     public boolean isReadyForDamageReport(Contract c) {
