@@ -200,8 +200,7 @@ a {
     resize: vertical;
 }
 .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
-    outline: 2px solid var(--primary-color);
-    outline-offset: 2px;
+    outline: 1px solid var(--primary-color);
 }
 .form-actions {
     display: flex;
@@ -717,9 +716,23 @@ a.tools-card {
 }
 
 .filter-form select {
-    width: auto;
-    min-width: 220px;
-    margin: 0;
+    min-width: 260px;
+    min-height: 32px;
+    padding: 6px 14px;
+    border: 1px solid #c7ccd1;
+    border-radius: var(--border-radius);
+    font: inherit;
+    font-size: 14px;
+}
+
+.filter-form input {
+    min-width: 260px;
+    min-height: 32px;
+    padding: 6px 14px;
+    border: 1px solid #c7ccd1;
+    border-radius: var(--border-radius);
+    font: inherit;
+    font-size: 14px;
 }
 
 .kpi-grid .panel {
