@@ -4,10 +4,12 @@
 <div th:fragment="header">
   <header class="topbar">
     <div class="topbar-left">
-      <a th:href="@{/}" class="logo">
+      <a th:href="@{/user/showUser-page}" class="logo">
         <img th:src="@{/images/bilabonnement-logo.svg}" alt="Bilabonnement" height="32">
+        <span class="brand">Bilabonnement</span>
       </a>
-      <span class="brand">Bilabonnement</span>
+
+
     </div>
     <nav class="tabs">
       <ul>
@@ -21,7 +23,7 @@
       </ul>
     </nav>
     <form class="form-inline" th:action="@{/logout}" method="post">
-      <button type="submit" class="btn">Log out</button>
+      <button type="submit" class="btn logout">Log out</button>
     </form>
   </header>
 </div>

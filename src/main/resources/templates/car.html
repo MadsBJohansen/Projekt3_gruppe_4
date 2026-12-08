@@ -12,7 +12,7 @@
 <main class="page">
     <p class="error" th:if="${error}" th:text="${error}" role="alert"></p>
 
-    <a class="back-link" th:href="@{/cars}">‹ Cars</a>
+    <a class="back-link" th:href="@{/car/showCars}">‹ Cars</a>
 
     <div class="detail-column" th:object="${car}">
         <section class="panel">
