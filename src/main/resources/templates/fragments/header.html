@@ -4,25 +4,26 @@
 <div th:fragment="header">
   <header class="topbar">
     <div class="topbar-left">
-      <span class="logo">LOGO</span>
+      <a th:href="@{/}" class="logo">
+        <img th:src="@{/images/bilabonnement-logo.svg}" alt="Bilabonnement" height="32">
+      </a>
       <span class="brand">Bilabonnement</span>
     </div>
+    <nav class="tabs">
+      <ul>
+        <li><a th:href="@{/user/showUser-page}">Home</a></li>
+        <li><a th:href="@{/car/showCars}">Cars</a></li>
+        <li><a th:href="@{/customer/showCustomers}">Customers</a></li>
+        <li><a th:href="@{/contract/showContracts}">Contracts</a></li>
+        <li><a th:href="@{/damage-reports}">Damage reports</a></li>
+        <li th:if="${session.user.role.name() == 'ADMIN'}"><a th:href="@{/user/showUsers}">Users</a></li>
+        <li><a th:href="@{/statistics/showStatistics}">Statistics</a></li>
+      </ul>
+    </nav>
     <form class="form-inline" th:action="@{/logout}" method="post">
       <button type="submit" class="btn">Log out</button>
     </form>
   </header>
-
-  <nav class="tabs">
-    <ul>
-      <li><a th:href="@{/user/showUser-page}">Home</a></li>
-      <li><a th:href="@{/car/showCars}">Cars</a></li>
-      <li><a th:href="@{/customer/showCustomers}">Customers</a></li>
-      <li><a th:href="@{/contract/showContracts}">Contracts</a></li>
-      <li><a th:href="@{/damage-reports}">Damage reports</a></li>
-      <li th:if="${session.user.role.name() == 'ADMIN'}"><a th:href="@{/user/showUsers}">Users</a></li>
-      <li><a th:href="@{/statistics/showStatistics}">Statistics</a></li>
-    </ul>
-  </nav>
 </div>
 </body>
 </html>

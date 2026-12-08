@@ -11,74 +11,88 @@
 
 <main class="page">
     <p class="error" th:if="${error}" th:text="${error}" role="alert"></p>
-    <div class="user-layout" th:object="${car}">
-        <aside class="panel profile-card">
-            <h2 th:text="|*{brand} *{model}|"></h2>
-            <span class="badge" th:classappend="|car-status-${currentCarStatus}|"
-                  th:text="${currentCarStatus}"></span>
 
-            <button class="btn" type="button" popovertarget="edit-car">Edit car</button>
-            
-            <form th:if="${canMarkAsAvailable}" th:action="@{/car/markAsAvailable}" method="post">
-                <input type="hidden" name="carId" th:value="${car.id}">
-                <button class="btn btn-secondary" type="submit">Mark available</button>
-            </form>
+    <a class="back-link" th:href="@{/cars}">‹ Cars</a>
 
-            <form class="remove-car-form cancel-form" th:if="${canRemove}" th:action="@{/car/removeFromRental}"
-                  method="post"
-                  onsubmit="return confirm('Remove from rental?')">
-                <input type="hidden" name="carId" th:value="${car.id}">
-                <button type="submit" class="btn btn-delete">Remove car from rental</button>
-            </form>
-        </aside>
-
-        <div class="detail-column">
-            <section class="panel">
-                <h2>Details</h2>
-                <dl class="detail-list">
-                    <div>
-                        <dt>License Plate</dt>
-                        <dd th:text="*{licensePlate}"></dd>
-                    </div>
-                    <div>
-                        <dt>VIN</dt>
-                        <dd th:text="*{vin}"></dd>
-                    </div>
-                    <div>
-                        <dt>Mileage</dt>
-                        <dd th:text="|${car.mileage} km|"></dd>
-                    </div>
-                    <div>
-                        <dt>CO2 emissions</dt>
-                        <dd th:text="|${car.co2Emission} g/km|"></dd>
-                    </div>
-                    <div>
-                        <dt>Trim Level</dt>
-                        <dd th:text="|*{trimLevel} - *{year}|"></dd>
-                    </div>
-                    <div>
-                        <dt>Base price</dt>
-                        <dd th:text="${#numbers.formatDecimal(car.basePrice, 1, 'POINT', 2, 'COMMA')} + ' DKK'"></dd>
-                    </div>
-                    <div>
-                        <dt>Location</dt>
-                        <dd><span th:each="location : ${locations}"
-                                  th:if="${location.id == car.currentLocationId}"
-                                  th:text="${location.name}"></span></dd>
-                    </div>
-
-                </dl>
-            </section>
-
-            <section class="panel current-contract" th:if="${currentContract != null}">
+    <div class="detail-column" th:object="${car}">
+        <section class="panel">
+            <div class="page-header">
                 <div>
-                    <h2 th:text="'Current contract #' + ${currentContract.id}"></h2>
-                    <span class="profile-meta"
-                          th:text="|${currentCustomer.firstName} ${currentCustomer.lastName} - from ${currentContract.startDate} - ${currentContract.period} months|"></span>
+                    <div>
+                        <p class="eyebrow" th:text="'Car ID: ' + ${car.id}"></p>
+                        <div class="car-title">
+                            <h2 th:text="*{brand} + ' - ' + *{model}"></h2>
+                            <span class="badge" th:classappend="|car-status-${currentCarStatus}|"
+                                  th:text="${currentCarStatus}"></span>
+                        </div>
+                    </div>
                 </div>
-                <a th:href="@{/contract/{id}/showContract(id=${currentContract.id})}">Open contract</a>
-            </section>
-        </div>
+
+                <div class="panel-actions">
+                    <button class="btn" type="button" popovertarget="edit-car">Edit car</button>
+
+                    <form th:if="${canMarkAsAvailable}" th:action="@{/car/markAsAvailable}" method="post">
+                        <input type="hidden" name="carId" th:value="${car.id}">
+                        <button class="btn btn-secondary" type="submit">Mark available</button>
+                    </form>
+
+                    <form th:if="${canRemove}" th:action="@{/car/removeFromRental}" method="post"
+                          onsubmit="return confirm('Remove from rental?')">
+                        <input type="hidden" name="carId" th:value="${car.id}">
+                        <button type="submit" class="btn btn-delete">Remove car from rental</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-box">
+                    <span class="info-label">License plate</span>
+                    <span th:text="*{licensePlate}"></span>
+                </div>
+                <div class="info-box">
+                    <span class="info-label">VIN</span>
+                    <span th:text="*{vin}"></span>
+                </div>
+                <div class="info-box">
+                    <span class="info-label">Mileage</span>
+                    <span th:text="|${car.mileage} km|"></span>
+                </div>
+                <div class="info-box">
+                    <span class="info-label">CO2 emissions</span>
+                    <span th:text="|${car.co2Emission} g/km|"></span>
+                </div>
+                <div class="info-box">
+                    <span class="info-label">Trim level</span>
+                    <span th:text="|*{trimLevel} - *{year}|"></span>
+                </div>
+                <div class="info-box">
+                    <span class="info-label">Base price</span>
+                    <span th:text="${#numbers.formatDecimal(car.basePrice, 1, 'POINT', 2, 'COMMA')} + ' DKK'"></span>
+                </div>
+                <div class="info-box">
+                    <span class="info-label">Location</span>
+                    <span><span th:each="location : ${locations}"
+                                th:if="${location.id == car.currentLocationId}"
+                                th:text="${location.name}"></span></span>
+                </div>
+            </div>
+        </section>
+
+        <a class="panel current-contract link-panel" th:if="${currentContract != null}"
+           th:href="@{/contract/{id}/showContract(id=${currentContract.id})}">
+            <div>
+                <p class="eyebrow" th:text="'Contract ID: ' + ${currentContract.id}"></p>
+                <h2 th:text="${currentCustomer.firstName} + ' ' + ${currentCustomer.lastName}"></h2>
+                <span class="profile-meta"
+                      th:text="'Start date: ' + ${currentContract.startDate} + ' || ' + ${currentContract.period} + ' months'"></span>
+            </div>
+            <span class="link-watermark">Go To Contract</span>
+        </a>
+
+        <section class="panel" th:unless="${currentContract != null}">
+            <h2 class="contract-empty-title">No active contract</h2>
+            <span class="profile-meta">The car is ready to be rented out.</span>
+        </section>
     </div>
 
 
