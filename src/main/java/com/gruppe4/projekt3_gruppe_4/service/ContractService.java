@@ -185,9 +185,9 @@ public class ContractService {
             throw new ContractException("The rental has not started yet. Cancel the contract instead.");
         }
 
-        if (!isLatestContract(contract)) {
-            throw new ContractException("A return can only be registered on the car's latest contract.");
-        }
+//        if (!isLatestContract(contract)) {
+//            throw new ContractException("A return can only be registered on the car's latest contract.");
+//        }
 
         int updated = contractRepo.registerReturn(
                 contractId, LocalDate.now(), returnMileage, contract.getCarId(), contract.getStartDate()
@@ -211,7 +211,8 @@ public class ContractService {
         contractRepo.cancelContract(id, now());
 
         int carId = contract.getCarId();
-        if (isLatestContract(contract) && !contractRepo.hasOtherOpenContract(carId, id)) {
+        if (!contractRepo.hasOtherContractStartingBefore(
+                carId, id, LocalDate.now().plusMonths(RENTED_WITHIN_MONTHS))) {
             carService.changeStatus(carId, CarStatus.AVAILABLE);
         }
     }

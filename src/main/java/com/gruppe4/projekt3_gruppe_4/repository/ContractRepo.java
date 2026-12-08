@@ -68,6 +68,7 @@ public class ContractRepo {
         return jdbcTemplate.queryForObject(sql, contractRowMapper, id);
     }
 
+
     public Integer findLatestContractId(int carId) {
         String sql = """
                 SELECT id
@@ -114,6 +115,21 @@ public class ContractRepo {
                 )
                 """;
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject(sql, Boolean.class, carId, contractId));
+    }
+
+    public boolean hasOtherContractStartingBefore(int carId, int contractId, LocalDate limit) {
+        String sql = """
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM contract
+                    WHERE car_id = ?
+                      AND id <> ?
+                      AND canceled_at IS NULL
+                      AND car_return_date IS NULL
+                      AND start_date < ?
+                )
+                """;
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject(sql, Boolean.class, carId, contractId, limit));
     }
 
     public boolean hasOverlappingContract(int carId, int contractId,
