@@ -8,6 +8,7 @@
     </head>
     <body>
         <header th:replace="~{fragments/header :: header}"></header>
+
         <main class="page">
             <h1 th:text="|Welcome  ${session.user.firstName}|"></h1>
             <div class="kpi-row" th:if="${businessDev}">

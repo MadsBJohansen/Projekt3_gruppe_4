@@ -1,14 +1,12 @@
 package com.gruppe4.projekt3_gruppe_4.controller;
 
+import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
 import com.gruppe4.projekt3_gruppe_4.enums.Role;
 import com.gruppe4.projekt3_gruppe_4.model.Car;
 import com.gruppe4.projekt3_gruppe_4.model.Contract;
 import com.gruppe4.projekt3_gruppe_4.model.User;
 import com.gruppe4.projekt3_gruppe_4.repository.CustomerRepo;
-import com.gruppe4.projekt3_gruppe_4.service.ContractService;
-import com.gruppe4.projekt3_gruppe_4.service.CustomerService;
-import com.gruppe4.projekt3_gruppe_4.service.LocationService;
-import com.gruppe4.projekt3_gruppe_4.service.CarService;
+import com.gruppe4.projekt3_gruppe_4.service.*;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,27 +21,40 @@ public class CarController {
     private final LocationService locationService;
     private final ContractService contractService;
     private final CustomerService customerService;
+    private final StatisticsService statisticsService;
 
-    public CarController(CarService carService, LocationService locationService, ContractService contractService, CustomerRepo customerRepo, CustomerService customerService) {
+    public CarController(CarService carService,
+                         LocationService locationService,
+                         ContractService contractService,
+                         CustomerService customerService,
+                         StatisticsService statisticsService) {
         this.carService = carService;
         this.locationService = locationService;
         this.contractService = contractService;
         this.customerService = customerService;
+        this.statisticsService = statisticsService;
     }
 
+    //Hvad betyder den her metode????
     @ModelAttribute("maxCarYear")
     public int getMaxCarYear() {
         return carService.getMaxCarYear();
     }
 
     @GetMapping("/car/showCars")
-    public String showCars(Model model, HttpSession session) {
+    public String showCars(Model model, HttpSession session, @RequestParam(required = false) CarStatus status) {
         if (session.getAttribute("user") == null) {
             return "redirect:/";
         }
+        if (status != null) {
+            model.addAttribute("cars", statisticsService.getCarsByStatus(status.name()));
+        } else {
+            model.addAttribute("cars", carService.findAllCarsOrderedByStatus());
+        }
         model.addAttribute("car", new Car());
         model.addAttribute("locations", locationService.findAllLocations());
-        model.addAttribute("cars", carService.findAllCarsOrderedByStatus());
+        model.addAttribute("statuses", CarStatus.values());
+        model.addAttribute("selectedStatus", status);
         return "cars";
     }
 
@@ -145,7 +156,7 @@ public class CarController {
         }
         if (!user.hasRole(Role.DATA_REGISTRATION)) {
             model.addAttribute("error", "Only Data Registration can add new cars");
-            return showCars(model, session);
+            return showCars(model, session, null);
         }
 
         if (bindingResult.hasErrors()) {

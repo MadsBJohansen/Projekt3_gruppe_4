@@ -1,5 +1,6 @@
 package com.gruppe4.projekt3_gruppe_4.controller;
 
+import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
 import com.gruppe4.projekt3_gruppe_4.exceptions.ContractException;
 import com.gruppe4.projekt3_gruppe_4.enums.Role;
 import com.gruppe4.projekt3_gruppe_4.model.Contract;
@@ -68,7 +69,7 @@ public class ContractController {
     }
 
     @GetMapping("/contract/showContracts")
-    public String showContracts(Model model, HttpSession session){
+    public String showContracts(@RequestParam(required = false, defaultValue = "") String contractStatus, Model model, HttpSession session){
         if(session.getAttribute("user") == null){
             return "redirect:/";
         }
@@ -78,6 +79,18 @@ public class ContractController {
         model.addAttribute("customers", customerService.findAllCustomers());
         model.addAttribute("contract", new Contract());
         model.addAttribute("locations", locationService.findAllLocations());
+
+        //Contracts by status
+        if (contractStatus.equals("Active")){
+            model.addAttribute("contracts",contractService.findAllActiveContracts());
+        } else if (contractStatus.equals("Completed")) {
+            model.addAttribute("contracts",contractService.findAllCompletedContracts());
+        } else if (contractStatus.equals("Canceled")){
+            model.addAttribute("contracts",contractService.findAllCanceledContracts());
+        } else {
+            model.addAttribute("contracts",contractService.findContractsOrderedByStatus());
+        }
+        model.addAttribute("contractStatus", contractStatus);
         return "contracts";
     }
 
@@ -90,14 +103,14 @@ public class ContractController {
         }
         if (!user.hasRole(Role.DATA_REGISTRATION)) {
             model.addAttribute("error", "Only Data Registration can create new contracts");
-            return showContracts(model, session);
+            return showContracts("", model, session);
         }
         contract.setUserId(user.getId());
         try {
             contractService.createContract(contract);
         } catch (ContractException e) {
             model.addAttribute("error", e.getMessage());
-            return showContracts(model, session);
+            return showContracts("", model, session);
         }
 
         return "redirect:/contract/showContracts";

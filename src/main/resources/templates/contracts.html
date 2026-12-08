@@ -17,45 +17,88 @@
 
   <p class="error" th:if="${error}" th:text="${error}"></p>
 
-  <table class="data-table">
-    <thead>
-    <tr>
-      <th>Status</th>
-      <th>ID</th>
-      <th>Customer ID</th>
-      <th>Car ID</th>
-      <th>Location ID</th>
-      <th>Start date</th>
-      <th>Return date</th>
-      <th>Canceled at</th>
-      <th>Period</th>
-      <th>Monthly price</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr class="clickable-row" th:each="contract : ${contracts}">
+  <form class="filter-form" th:action="@{/contract/showContracts}" method="get">
+    <select name="contractStatus" aria-label="Status">
+      <option value="">All</option>
+      <option value="Active" th:selected="${contractStatus == 'Active'}">Active</option>
+      <option value="Completed" th:selected="${contractStatus == 'Completed'}">Completed</option>
+      <option value="Canceled" th:selected="${contractStatus == 'Canceled'}">Canceled</option>
+    </select>
+    <button type="submit" class="btn filter">Filter</button>
+  </form>
 
-      <td>
-        <a th:href="@{/contract/{id}/showContract(id=${contract.id})}">
-          <span class="badge" th:classappend="|badge-${#strings.toLowerCase(contract.status)}|"
-                th:text="${contract.status}"></span>
-        </a>
-      </td>
-      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.id}"></a></td>
-      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.customerId}"></a></td>
-      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.carId}"></a></td>
-      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.locationId}"></a></td>
-      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.startDate}"></a></td>
-      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.carReturnDate} ?: '-'"></a></td>
-      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.canceledAt} ?: '-'"></a></td>
-      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.period} + ' months'"></a></td>
-      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${#numbers.formatDecimal(contract.monthlyPrice, 1, 'POINT', 2, 'COMMA')} + ' DKK'"></a></td>
-    </tr>
-    <tr th:if="${#lists.isEmpty(contracts)}">
-      <td colspan="10">No contracts found</td>
-    </tr>
-    </tbody>
-  </table>
+  <section class="stats-car">
+
+    <table class="data-table">
+      <thead>
+      <tr>
+        <th>Status</th>
+        <th>Start date</th>
+        <th>Return date</th>
+        <th>Period</th>
+        <th>Monthly price</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr class="clickable-row" th:each="contract : ${contracts}">
+        <td>
+          <a th:href="@{/contract/{id}/showContract(id=${contract.id})}">
+            <span class="badge badge-canceled" th:if="${contract.canceledAt != null}">Canceled</span>
+            <span class="badge badge-returned" th:if="${contract.canceledAt == null and contract.carReturnDate != null}">Completed</span>
+            <span class="badge badge-active" th:if="${contract.canceledAt == null and contract.carReturnDate == null}">Active</span>
+          </a>
+        </td>
+        <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.startDate}"></a></td>
+        <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.carReturnDate} ?: '-'"></a></td>
+        <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.period} + ' months'"></a></td>
+        <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${#numbers.formatDecimal(contract.monthlyPrice, 1, 'POINT', 2, 'COMMA')} + ' DKK'"></a></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(contracts)}">
+        <td colspan="8">No contracts found</td>
+      </tr>
+      </tbody>
+    </table>
+  </section>
+
+<!--  <table class="data-table">-->
+<!--    <thead>-->
+<!--    <tr>-->
+<!--      <th>Status</th>-->
+<!--      <th>ID</th>-->
+<!--      <th>Customer ID</th>-->
+<!--      <th>Car ID</th>-->
+<!--      <th>Location ID</th>-->
+<!--      <th>Start date</th>-->
+<!--      <th>Return date</th>-->
+<!--      <th>Canceled at</th>-->
+<!--      <th>Period</th>-->
+<!--      <th>Monthly price</th>-->
+<!--    </tr>-->
+<!--    </thead>-->
+<!--    <tbody>-->
+<!--    <tr class="clickable-row" th:each="contract : ${contracts}">-->
+
+<!--      <td>-->
+<!--        <a th:href="@{/contract/{id}/showContract(id=${contract.id})}">-->
+<!--          <span class="badge" th:classappend="|badge-${#strings.toLowerCase(contract.status)}|"-->
+<!--                th:text="${contract.status}"></span>-->
+<!--        </a>-->
+<!--      </td>-->
+<!--      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.id}"></a></td>-->
+<!--      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.customerId}"></a></td>-->
+<!--      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.carId}"></a></td>-->
+<!--      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.locationId}"></a></td>-->
+<!--      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.startDate}"></a></td>-->
+<!--      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.carReturnDate} ?: '-'"></a></td>-->
+<!--      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.canceledAt} ?: '-'"></a></td>-->
+<!--      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${contract.period} + ' months'"></a></td>-->
+<!--      <td><a th:href="@{/contract/{id}/showContract(id=${contract.id})}" th:text="${#numbers.formatDecimal(contract.monthlyPrice, 1, 'POINT', 2, 'COMMA')} + ' DKK'"></a></td>-->
+<!--    </tr>-->
+<!--    <tr th:if="${#lists.isEmpty(contracts)}">-->
+<!--      <td colspan="10">No contracts found</td>-->
+<!--    </tr>-->
+<!--    </tbody>-->
+<!--  </table>-->
 
   <div id="create-contract" popover class="modal modal-sm">
     <form class="form form-grid" th:object="${contract}" th:action="@{/contract/createContract}" method="post">
