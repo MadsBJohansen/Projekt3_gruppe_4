@@ -11,77 +11,110 @@
 <div th:replace="~{fragments/header :: header}"></div>
 
 <main class="page">
-  <div class="page-header">
-    <h1 th:text="'Contract ID: ' + ${contract.id}"></h1>
-    <button class="btn" type="button" popovertarget="edit-contract" th:if="${canEditContract}">Edit contract</button>
-  </div>
-
   <p class="error" th:if="${error}" th:text="${error}"></p>
   <p role="status" th:if="${success}" th:text="${success}"></p>
 
-  <section class="panel">
-    <div class="car-title">
-      <h2 th:text="${car.brand} + ' || ' + ${car.model} + ' || ' + ${car.licensePlate}"></h2>
-      <span class="badge badge-canceled" th:if="${contract.canceledAt != null}">Canceled</span>
-      <span class="badge badge-returned" th:if="${contract.canceledAt == null and contract.carReturnDate != null}">Completed</span>
-      <span class="badge badge-active" th:if="${contract.canceledAt == null and contract.carReturnDate == null}">Active</span>
-    </div>
+  <a class="back-link" th:href="@{/contracts}">‹ Contracts</a>
 
-    <div class="info-grid">
-      <div class="info-box">
-        <span class="info-label">Customer</span>
-        <span class="customer-name" th:text="${customer.firstName} + ' ' + ${customer.lastName}"></span>
+  <div class="detail-column">
+    <section class="panel">
+      <div class="page-header">
+        <div>
+          <div class="car-title">
+            <h2 th:text="'Contract ID: ' + ${contract.id}"></h2>
+            <span class="badge badge-canceled" th:if="${contract.canceledAt != null}">Canceled</span>
+            <span class="badge badge-returned" th:if="${contract.canceledAt == null and contract.carReturnDate != null}">Completed</span>
+            <span class="badge badge-active" th:if="${contract.canceledAt == null and contract.carReturnDate == null}">Active</span>
+          </div>
+        </div>
+
+        <div class="panel-actions">
+          <button class="btn btn-success" type="button" popovertarget="register-return" th:if="${canRegisterReturn}">Register return</button>
+          <button class="btn" type="button" popovertarget="edit-contract" th:if="${canEditContract}">Edit contract</button>
+
+          <form th:if="${canCancel}" th:action="@{/contract/cancelContract}" method="post"
+                onsubmit="return confirm('Cancel this contract?')">
+            <input type="hidden" name="id" th:value="${contract.id}">
+            <button type="submit" class="btn btn-delete">Cancel contract</button>
+          </form>
+        </div>
       </div>
-      <div class="info-box">
-        <span class="info-label">Location</span>
-        <span th:text="${location.name}"></span>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <span class="info-label">Customer</span>
+          <span class="customer-name" th:text="${customer.firstName} + ' ' + ${customer.lastName}"></span>
+        </div>
+        <div class="info-box">
+          <span class="info-label">License plate</span>
+          <span th:text="${car.licensePlate}"></span>
+        </div>
+        <div class="info-box">
+          <span class="info-label">Location</span>
+          <span th:text="${location.name}"></span>
+        </div>
+        <div class="info-box">
+          <span class="info-label">Start date</span>
+          <span th:text="${contract.startDate}"></span>
+        </div>
+        <div class="info-box">
+          <span class="info-label">Return date</span>
+          <span th:text="${contract.carReturnDate} ?: '-'"></span>
+        </div>
+        <div class="info-box">
+          <span class="info-label">Period</span>
+          <span th:text="${contract.period} + ' months'"></span>
+        </div>
+        <div class="info-box">
+          <span class="info-label">Monthly price</span>
+          <span th:text="${#numbers.formatDecimal(contract.monthlyPrice, 1, 'POINT', 2, 'COMMA')} + ' DKK'"></span>
+        </div>
+        <div class="info-box">
+          <span class="info-label">Mileage</span>
+          <span th:text="${car.mileage} + ' km'"></span>
+        </div>
+        <div class="info-box" th:if="${contract.canceledAt != null}">
+          <span class="info-label">Canceled at</span>
+          <span th:text="${contract.canceledAt}"></span>
+        </div>
       </div>
-      <div class="info-box">
-        <span class="info-label">Start date</span>
-        <span th:text="${contract.startDate}"></span>
+    </section>
+
+    <a class="panel current-contract link-panel" th:href="@{/car/{id}/showCar(id=${car.id})}">
+      <div>
+        <p class="eyebrow" th:text="'Car ID: ' + ${car.id}"></p>
+        <h2 th:text="${car.brand} + ' ' + ${car.model}"></h2>
+        <span class="profile-meta" th:text="|${car.licensePlate} - ${car.mileage} km|"></span>
       </div>
-      <div class="info-box">
-        <span class="info-label">Return date</span>
-        <span th:text="${contract.carReturnDate} ?: '-'"></span>
+      <span class="link-watermark">Go To Car</span>
+    </a>
+
+  </div>
+
+  <div id="register-return" popover class="modal modal-sm" th:if="${canRegisterReturn}">
+    <form class="form" th:action="@{/contract/registerReturn}" method="post">
+      <input type="hidden" name="id" th:value="${contract.id}">
+      <div>
+        <h2>Register return</h2>
+        <p class="subtitle" th:text="'Contract ID: ' + ${contract.id} + ' · ' + ${car.brand} + ' ' + ${car.model} + ' · ' + ${car.licensePlate}"></p>
       </div>
+
       <div class="info-box">
-        <span class="info-label">Period</span>
-        <span th:text="${contract.period} + ' months'"></span>
-      </div>
-      <div class="info-box">
-        <span class="info-label">Monthly price</span>
-        <span th:text="${#numbers.formatDecimal(contract.monthlyPrice, 1, 'POINT', 2, 'COMMA')} + ' DKK'"></span>
-      </div>
-      <div class="info-box">
-        <span class="info-label">Mileage</span>
+        <span class="info-label">Current mileage</span>
         <span th:text="${car.mileage} + ' km'"></span>
       </div>
-      <div class="info-box" th:if="${contract.canceledAt != null}">
-        <span class="info-label">Canceled at</span>
-        <span th:text="${contract.canceledAt}"></span>
-      </div>
-    </div>
-  </section>
 
-  <form class="panel return-panel"  th:action="@{/contract/registerReturn}" method="post"
-        aria-labelledby="car-return-heading"
-        th:if="${canRegisterReturn}">
-    <input type="hidden" name="id" th:value="${contract.id}">
-
-    <h2 id="car-return-heading">Car return</h2>
-    <div class="return-fields">
       <div class="form-field">
         <label for="returnMileage">Mileage at return (km)</label>
-        <input id="returnMileage" name="returnMileage" type="number" min="0" required>
+        <input id="returnMileage" name="returnMileage" type="number" th:min="${car.mileage}" required>
       </div>
-      <button type="submit" class="btn">Register return</button>
-    </div>
-  </form>
-  <form class="cancel-form" th:action="@{/contract/cancelContract}" method="post"
-          th:if="${canCancel}" onsubmit="return confirm('Cancel this contract?')">
-    <input type="hidden" name="id" th:value="${contract.id}">
-    <button type="submit" class="btn-delete">Cancel Contract</button>
-  </form>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-success">Register return</button>
+        <button type="button" popovertarget="register-return" popovertargetaction="hide" class="btn btn-secondary">Cancel</button>
+      </div>
+    </form>
+  </div>
 
   <div id="edit-contract" popover class="modal modal-sm" th:if="${canEditContract}">
     <form class="form form-grid" th:object="${contract}" th:action="@{/contract/updateContract}"
