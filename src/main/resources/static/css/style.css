@@ -637,6 +637,7 @@ a {
 .detail-list {
     margin: 0;
 }
+
 .detail-list div {
     display: grid;
     grid-template-columns: 160px 1fr;
