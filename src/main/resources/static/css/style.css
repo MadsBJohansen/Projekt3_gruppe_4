@@ -1,3 +1,29 @@
+/*
+
+                        TABLE OF CONTENTS
+
+   Chapter                                                Line
+
+    1.  Colours and sizes .................................. 27
+    2.  Base styles ........................................ 55
+    3.  Page layout ........................................ 86
+    4.  Header and menu ................................... 128
+    5.  Login ............................................. 190
+    6.  Buttons ........................................... 214
+    7.  Forms ............................................. 272
+    8.  Pop-ups ........................................... 329
+    9.  Error messages .................................... 367
+   10.  Badges and status ................................. 399
+   11.  Lists and tables .................................. 449
+   12.  Car and contract .................................. 511
+   13.  Customer and user ................................. 601
+   14.  Damage reports .................................... 660
+   15.  Dashboard ......................................... 749
+   16.  Statistics ........................................ 813
+   17.  Helper classes .................................... 832
+
+*/
+
 /* =========================================
    1. Colours and sizes
    ========================================= */
@@ -11,7 +37,20 @@
     --muted-color: #556b82;
     --border-radius: 60px;
     --modal-radius: 6px;
+    --success-color: #15803d;
+    --success-bg: #dcfce7;
+    --info-color: #1d4ed8;
+    --info-bg: #dbeafe;
+    --warning-color: #7a3e0e;
+    --warning-bg: #fdf1e7;
+    --dark-gray: #374151;
+    --input-border-color: #c7ccd1;
+    --divider-color: #e5e7eb;
+    --hover-color: #f5f8fd;
+    --radius-small: 6px;
+    --radius-medium: 8px;
 }
+
 
 /* =========================================
    2. Base styles (all pages)
@@ -43,6 +82,7 @@ a {
     color: var(--primary-color);
 }
 
+
 /* =========================================
    3. Page layout (all pages)
    ========================================= */
@@ -59,13 +99,10 @@ a {
     align-items: center;
     padding: 0 8px;
 }
-.page-header h1 {
-    margin: 0;
-}
 .panel {
-    background-color: white;
-    border: 1px solid #d5d9dd;
-    border-radius: 8px;
+    background-color: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-medium);
     padding: 20px 24px;
 }
 .panel h2 {
@@ -85,9 +122,8 @@ a {
 }
 .eyebrow {
     margin: 0 0 2px;
-    font-size: 12px;
-    color: var(--muted-color);
 }
+
 
 /* =========================================
    4. Header and menu (fragments/header.html)
@@ -111,8 +147,6 @@ a {
 .logo {
     border-radius: 4px;
     padding: 4px 8px;
-    font-size: 11px;
-    color: #d1d5db;
     text-decoration: none;
 }
 .logo img {
@@ -140,7 +174,7 @@ a {
 .tabs a {
     display: block;
     padding: 14px 4px;
-    color: #374151;
+    color: var(--dark-gray);
     text-decoration: none;
     border-bottom: 3px solid transparent;
 }
@@ -151,6 +185,7 @@ a {
 .tabs a:hover {
     transform: scale(1.10);
 }
+
 
 /* =========================================
    5. Login (index.html)
@@ -168,18 +203,19 @@ a {
     padding: 24px;
     background: var(--surface-color);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: var(--radius-medium);
     box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
 }
 .card-sm {
     max-width: 390px;
 }
 
+
 /* =========================================
    6. Buttons (all pages)
    ========================================= */
 
-.btn {
+.btn, .btn-delete {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -196,31 +232,16 @@ a {
     text-decoration: none;
     cursor: pointer;
 }
-.logout {
+.logout, .filter {
     min-height: 26px;
     font-size: 11px;
     padding: 5px 15px;
+}
+.logout {
     background: var(--muted-color);
 }
-.filter {
-    min-height: 26px;
-    font-size: 11px;
-    padding: 5px 15px;
-}
 .btn-delete, .btn.btn-delete {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 10px 20px;
-    border: none;
-    border-radius: var(--border-radius);
     background: #b42318;
-    color: var(--surface-color);
-    font: inherit;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
 }
 .btn-delete:hover, .btn.btn-delete:hover {
     background: #912018;
@@ -241,11 +262,12 @@ a {
     background: var(--background-color);
 }
 .btn.btn-success {
-    background: #15803d;
+    background: var(--success-color);
 }
 .btn.btn-success:hover {
     background: #166534;
 }
+
 
 /* =========================================
    7. Forms (all pages with forms)
@@ -280,7 +302,7 @@ a {
     min-width: 0;
     min-height: 42px;
     padding: 10px 12px;
-    border: 1px solid #c7ccd1;
+    border: 1px solid var(--input-border-color);
     border-radius: var(--border-radius);
     background: var(--surface-color);
     color: var(--text-color);
@@ -302,9 +324,7 @@ a {
 .form-actions .btn {
     flex: 1;
 }
-.form-inline {
-    margin: 0;
-}
+
 
 /* =========================================
    8. Pop-ups (car, cars, contract, contracts, customer, customers, user, users)
@@ -343,6 +363,7 @@ a {
     backdrop-filter: blur(8px);
 }
 
+
 /* =========================================
    9. Error messages (all pages)
    ========================================= */
@@ -356,9 +377,9 @@ a {
     border-radius: var(--border-radius);
     margin: 0;
     font-size: 14px;
-    background: #fdf1e7;
+    background: var(--warning-bg);
     border-color: #f0c9a4;
-    color: #7a3e0e;
+    color: var(--warning-color);
 }
 .error::before {
     content: "!";
@@ -374,29 +395,30 @@ a {
     flex-shrink: 0;
 }
 
+
 /* =========================================
    10. Badges and status (lists, detail pages, statistics)
    ========================================= */
 
 .badge {
     padding: 4px 10px;
-    background-color: #fdf1e7;
-    color: #7a3e0e;
+    background-color: var(--warning-bg);
+    color: var(--warning-color);
     border-radius: 999px;
     font-size: 13px;
     font-weight: 600;
 }
 .badge-active {
-    background-color: #dbeafe;
-    color: #1d4ed8;
+    background-color: var(--info-bg);
+    color: var(--info-color);
 }
 .badge-canceled {
     background-color: #fee2e2;
     color: #b91c1c;
 }
 .badge-returned {
-    background-color: #dcfce7;
-    color: #15803d;
+    background-color: var(--success-bg);
+    color: var(--success-color);
 }
 .badge-finished {
     background-color: #eaf6ec;
@@ -407,21 +429,22 @@ a {
     color: #92400e;
 }
 .car-status-AVAILABLE {
-    background-color: #dcfce7;
-    color: #15803d;
+    background-color: var(--success-bg);
+    color: var(--success-color);
 }
 .car-status-RENTED {
-    background-color: #dbeafe;
-    color: #1d4ed8;
+    background-color: var(--info-bg);
+    color: var(--info-color);
 }
 .car-status-RETURNED, .car-status-DAMAGED, .car-status-UNDER_REPAIR {
-    background-color: #fdf1e7;
-    color: #7a3e0e;
+    background-color: var(--warning-bg);
+    color: var(--warning-color);
 }
 .car-status-SOLD, .car-status-DISCHARGED {
-    background-color: #374151;
-    color: #fff;
+    background-color: var(--dark-gray);
+    color: var(--surface-color);
 }
+
 
 /* =========================================
    11. Lists and tables (cars, contracts, customers, users, damage-reports, statistics)
@@ -447,7 +470,7 @@ a {
 }
 .data-table td {
     padding: 16px 24px;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--divider-color);
 }
 .data-table tbody tr:last-child td {
     border-bottom: none;
@@ -455,38 +478,35 @@ a {
 .data-table tbody tr:hover {
     background: #f9fafb;
 }
-/* Clickable rows */
 .data-table .clickable-row td {
-    padding: 0;                    /* padding moves to the link */
+    padding: 0;
 }
 .data-table .clickable-row td a {
     text-decoration: none;
-    display: block;                /* the link fills the whole cell */
-    padding: 16px 24px;            /* same as regular td */
-    color: inherit;                /* normal text colour */
+    display: block;
+    padding: 16px 24px;
+    color: inherit;
     font-weight: normal;
 }
 .data-table .clickable-row:hover {
     cursor: pointer;
 }
-.data-table .clickable-row:hover a {
-    text-decoration: none;         /* no underline when the whole row is a link */
-}
 .filter-form {
     display: flex;
     gap: 12px;
     align-items: center;
-    padding: 0px 4px 0px;
+    padding: 0 4px;
 }
 .filter-form input, .filter-form select {
     min-width: 260px;
     min-height: 32px;
     padding: 6px 14px;
-    border: 1px solid #c7ccd1;
+    border: 1px solid var(--input-border-color);
     border-radius: var(--border-radius);
     font: inherit;
     font-size: 14px;
 }
+
 
 /* =========================================
    12. Car and contract (car.html, contract.html)
@@ -504,9 +524,6 @@ a {
     gap: 12px;
     margin-bottom: 16px;
 }
-.car-title h2 {
-    margin: 0;
-}
 .page-header .car-title {
     margin-bottom: 0;
 }
@@ -514,9 +531,6 @@ a {
     display: flex;
     align-items: center;
     gap: 8px;
-}
-.panel-actions form {
-    margin: 0;
 }
 .panel-actions .btn {
     min-height: 30px;
@@ -534,14 +548,10 @@ a {
     gap: 2px;
     padding: 10px 12px;
     background-color: #f3f4f6;
-    border-radius: 6px;
-}
-.info-label {
-    color: #556b82;
-    font-size: 12px;
+    border-radius: var(--radius-small);
 }
 .customer-name {
-    text-decoration:  none;
+    text-decoration: none;
 }
 .current-contract {
     display: flex;
@@ -568,7 +578,7 @@ a {
     position: relative;
 }
 .link-panel:hover {
-    background: #f5f8fd;
+    background: var(--hover-color);
 }
 .link-watermark {
     position: absolute;
@@ -587,6 +597,7 @@ a {
     opacity: 0.4;
 }
 
+
 /* =========================================
    13. Customer and user (customer.html, user.html)
    ========================================= */
@@ -600,9 +611,6 @@ a {
     align-items: center;
     gap: 14px;
 }
-.profile-head h2 {
-    margin: 0;
-}
 .avatar {
     display: flex;
     align-items: center;
@@ -610,7 +618,7 @@ a {
     width: 88px;
     height: 88px;
     border-radius: 50%;
-    background-color: #dbeafe;
+    background-color: var(--info-bg);
     color: var(--primary-color);
     font-size: 30px;
     font-weight: 700;
@@ -619,10 +627,6 @@ a {
     width: 56px;
     height: 56px;
     font-size: 20px;
-}
-.profile-meta {
-    color: var(--muted-color);
-    font-size: 14px;
 }
 .detail-columns {
     display: grid;
@@ -643,10 +647,6 @@ a {
 .detail-list div:last-child {
     border-bottom: none;
 }
-.detail-list dt {
-    color: var(--muted-color);
-    font-size: 14px;
-}
 .detail-list dd {
     margin: 0;
     font-weight: 500;
@@ -655,6 +655,7 @@ a {
     grid-template-columns: 130px 1fr;
     padding: 16px 0;
 }
+
 
 /* =========================================
    14. Damage reports (damage-report.html, damage-reports.html)
@@ -668,7 +669,7 @@ a {
 }
 .damage-head {
     padding-top: 0;
-    color: #556b82;
+    color: var(--muted-color);
     font-size: 14px;
     font-weight: 600;
 }
@@ -678,7 +679,7 @@ a {
     gap: 12px;
     align-items: center;
     padding: 12px 0;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--divider-color);
 }
 .damage-form input {
     margin: 0;
@@ -693,10 +694,10 @@ a {
     justify-content: space-between;
     align-items: center;
     padding-top: 16px;
-    color: #556b82;
+    color: var(--muted-color);
 }
 .damage-footer strong {
-    color: #1f2937;
+    color: var(--text-color);
     font-size: 20px;
 }
 .pending-item {
@@ -704,15 +705,15 @@ a {
     height: auto;
     margin: 0 0 8px;
     padding: 12px;
-    background-color: white;
-    color: #1f2937;
-    border: 1px solid #d5d9dd;
-    border-radius: 6px;
+    background-color: var(--surface-color);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-small);
     text-align: left;
 }
 .pending-item:hover {
-    border-color: #2f6bc4;
-    background-color: #f5f8fd;
+    border-color: var(--primary-color);
+    background-color: var(--hover-color);
 }
 .finish-form {
     display: flex;
@@ -744,6 +745,7 @@ a {
     color: var(--muted-color);
 }
 
+
 /* =========================================
    15. Dashboard (user-page.html)
    ========================================= */
@@ -755,10 +757,6 @@ a {
 }
 .kpi p {
     margin: 0;
-}
-.kpi-label {
-    color: var(--muted-color);
-    font-size: 14px;
 }
 .kpi-number {
     font-size: 34px;
@@ -784,14 +782,11 @@ a {
 .fleet-header a {
     text-decoration: none;
 }
-.fleet-header h2 {
-    margin: 0;
-}
 .fleet-bar {
     display: flex;
     height: 28px;
-    margin: 16px 0px;
-    border-radius: 6px;
+    margin: 16px 0;
+    border-radius: var(--radius-small);
     overflow: hidden;
 }
 .fleet-legend {
@@ -810,9 +805,10 @@ a {
     height: 12px;
     border-radius: 3px;
 }
-.fleet-rented { background: #2f6bc4; }
+.fleet-rented { background: var(--primary-color); }
 .fleet-available { background: #16a34a; }
 .fleet-other { background: orange; }
+
 
 /* =========================================
    16. Statistics (statistics.html)
@@ -832,6 +828,7 @@ a {
     margin: 0;
 }
 
+
 /* =========================================
    17. Helper classes (several pages)
    ========================================= */
@@ -843,4 +840,15 @@ a {
     margin: 0 0 24px;
     color: var(--muted-color);
     font-size: 14px;
+}
+.kpi-label, .profile-meta, .detail-list dt {
+    color: var(--muted-color);
+    font-size: 14px;
+}
+.info-label, .eyebrow {
+    color: var(--muted-color);
+    font-size: 12px;
+}
+.car-title h2, .profile-head h2, .fleet-header h2 {
+    margin: 0;
 }
