@@ -436,7 +436,7 @@ a {
     background-color: var(--info-bg);
     color: var(--info-color);
 }
-.car-status-RETURNED, .car-status-DAMAGED, .car-status-UNDER_REPAIR {
+.car-status-RETURNED, .car-status-UNDER_REPAIR {
     background-color: var(--warning-bg);
     color: var(--warning-color);
 }
