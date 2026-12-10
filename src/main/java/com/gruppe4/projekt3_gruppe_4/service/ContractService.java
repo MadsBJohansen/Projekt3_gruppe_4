@@ -103,9 +103,7 @@ public class ContractService {
 
     public List<Contract> findContractsOrderedByStatus() {
         List<Contract> contracts = new ArrayList<>(findAllContracts());
-        contracts.sort(Comparator.comparingInt(this::contractStatusOrder)
-                .thenComparing(Contract::getStartDate, Comparator.reverseOrder())
-                .thenComparing(Contract::getId, Comparator.reverseOrder()));
+        contracts.sort(Comparator.comparingInt(this::contractStatusOrder));
 
         return contracts;
     }

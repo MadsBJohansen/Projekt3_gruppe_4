@@ -8,7 +8,6 @@ import com.gruppe4.projekt3_gruppe_4.repository.ContractRepo;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;

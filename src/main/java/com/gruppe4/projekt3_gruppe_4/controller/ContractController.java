@@ -57,17 +57,6 @@ public class ContractController {
         return "contract";
     }
 
-//    @GetMapping("/contract/showCreateContract")
-//    public String showCreateContract(Model model, HttpSession session){
-//
-//        if(session.getAttribute("user") == null){
-//            return "redirect:/";
-//        }
-//
-//        model.addAttribute("contract", new Contract());
-//        return "createContract";
-//    }
-
     @GetMapping("/contract/showContracts")
     public String showContracts(@RequestParam(required = false, defaultValue = "") String contractStatus, Model model, HttpSession session){
         if(session.getAttribute("user") == null){

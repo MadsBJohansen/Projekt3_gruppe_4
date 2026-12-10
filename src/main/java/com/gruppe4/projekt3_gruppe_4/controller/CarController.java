@@ -5,7 +5,6 @@ import com.gruppe4.projekt3_gruppe_4.enums.Role;
 import com.gruppe4.projekt3_gruppe_4.model.Car;
 import com.gruppe4.projekt3_gruppe_4.model.Contract;
 import com.gruppe4.projekt3_gruppe_4.model.User;
-import com.gruppe4.projekt3_gruppe_4.repository.CustomerRepo;
 import com.gruppe4.projekt3_gruppe_4.service.*;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
