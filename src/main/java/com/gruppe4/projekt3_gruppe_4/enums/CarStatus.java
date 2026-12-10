@@ -5,7 +5,6 @@ public enum CarStatus {
     RENTED,
     RETURNED,
     UNDER_REPAIR,
-    DAMAGED,
     SOLD,
     DISCHARGED,
 }
