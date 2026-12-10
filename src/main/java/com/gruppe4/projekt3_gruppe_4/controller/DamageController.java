@@ -2,10 +2,7 @@ package com.gruppe4.projekt3_gruppe_4.controller;
 
 import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
 import com.gruppe4.projekt3_gruppe_4.enums.Role;
-import com.gruppe4.projekt3_gruppe_4.model.Contract;
-import com.gruppe4.projekt3_gruppe_4.model.Damage;
-import com.gruppe4.projekt3_gruppe_4.model.DamageReport;
-import com.gruppe4.projekt3_gruppe_4.model.User;
+import com.gruppe4.projekt3_gruppe_4.model.*;
 import com.gruppe4.projekt3_gruppe_4.service.CarService;
 import com.gruppe4.projekt3_gruppe_4.service.ContractService;
 import com.gruppe4.projekt3_gruppe_4.service.CustomerService;
@@ -62,12 +59,12 @@ public class DamageController {
         Damage damage = new Damage();
         damage.setDamageReportId(reportId);
 
+        model.addAttribute("hasDamages", damageService.hasDamages(reportId));
         model.addAttribute("report", report);
         model.addAttribute("contract", contract);
         model.addAttribute("car", carService.findById(contract.getCarId()));
         String currentCarStatus = carService.getCurrentStatus(contract.getCarId());
         model.addAttribute("currentCarStatus", currentCarStatus);
-        model.addAttribute("canSendToRepair", sendToRepairError(user, contract, currentCarStatus) == null);
         model.addAttribute("customer", customerService.findById(contract.getCustomerId()));
         model.addAttribute("damages", damageService.findDamagesByReportId(reportId));
         model.addAttribute("totalCost", damageService.calculateTotalCost(reportId));
@@ -115,41 +112,6 @@ public class DamageController {
         }
     }
 
-    @PostMapping("/damage-reports/{reportId}/send-to-repair")
-    public String sendToRepair(@PathVariable int reportId, HttpSession session, Model model) {
-        User user = (User) session.getAttribute("user");
-        if (user == null) {
-            return "redirect:/";
-        }
-
-        DamageReport report = damageService.findReportByReportId(reportId);
-        if (report == null) {
-            return "redirect:/damage-reports";
-        }
-
-        Contract contract = contractService.findById(report.getContractId());
-        int carId = contract.getCarId();
-
-        String error = sendToRepairError(user, contract, carService.getCurrentStatus(carId));
-        if (error != null) {
-            model.addAttribute("error", error);
-            return showDamageReport(reportId, model, session);
-        }
-
-        carService.changeStatus(carId, CarStatus.UNDER_REPAIR);
-        return "redirect:/damage-reports/" + reportId;
-    }
-
-    private String sendToRepairError(User user, Contract contract, String currentCarStatus) {
-        if (!user.hasRole(Role.DAMAGE_AND_REPAIR)) {
-            return "Only Damage and Repair can send cars to repair.";
-        }
-        if (!CarStatus.RETURNED.name().equals(currentCarStatus)) {
-            return "Only returned cars can be sent to repair.";
-        }
-        return null;
-    }
-
     @PostMapping("/damage-reports/{reportId}/finish")
     public String finishReport(@PathVariable int reportId, HttpSession session, Model model) {
         User user = (User) session.getAttribute("user");
@@ -160,6 +122,17 @@ public class DamageController {
             model.addAttribute("error", "Only Damage and Repair can finish reports");
             return showDamageReport(reportId ,model, session);
         }
+
+        DamageReport report = damageService.findReportByReportId(reportId);
+        if (report == null) {
+            return "redirect:/damage-reports";
+        }
+
+        if (damageService.hasDamages(reportId)) {
+            Contract contract = contractService.findById(report.getContractId());
+            carService.changeStatus(contract.getCarId(), CarStatus.UNDER_REPAIR);
+        }
+
         damageService.finishReport(reportId);
         return "redirect:/damage-reports";
     }

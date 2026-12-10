@@ -91,4 +91,8 @@ public class DamageService {
         }
         return total;
     }
+
+    public boolean hasDamages(int reportId) {
+        return !damageRepo.findDamagesByReportId(reportId).isEmpty();
+    }
 }
