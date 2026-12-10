@@ -89,13 +89,10 @@
                 </footer>
             </section>
             <div class="finish-form form-actions">
-                <form th:if="${canSendToRepair}"
-                      th:action="@{/damage-reports/{reportId}/send-to-repair(reportId=${report.id})}"
-                      method="post" class="form-inline">
-                    <button type="submit" class="btn">Send to repair</button>
-                </form>
-                <form th:action="@{/damage-reports/{id}/finish(id=${report.id})}" method="post" class="form-inline">
-                    <button th:if="${!report.isFinished()}" type="submit" class="btn">Finish Report</button>
+
+                <form th:action="@{/damage-reports/{id}/finish(id=${report.id})}" method="post" onsubmit="return confirm('Do you want  to finish report?')" class="form-inline">
+                    <button th:if="${!report.isFinished()}" type="submit" class="btn"
+                    th:text="${hasDamages} ? 'Finish Report and Send to Repair' : 'Finish Report'"></button>
                 </form>
             </div>
         </div>
