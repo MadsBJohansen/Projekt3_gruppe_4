@@ -147,9 +147,6 @@ public class DamageController {
         if (!CarStatus.RETURNED.name().equals(currentCarStatus)) {
             return "Only returned cars can be sent to repair.";
         }
-//        if (!contractService.isLatestContract(contract)) {
-//            return "Only the latest contract's damage report can send this car to repair.";
-//        }
         return null;
     }
 

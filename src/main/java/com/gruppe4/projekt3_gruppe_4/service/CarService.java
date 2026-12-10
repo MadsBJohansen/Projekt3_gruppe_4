@@ -15,7 +15,6 @@ import java.util.List;
 
 @Service
 public class CarService {
-    private static final String DUPLICATE_LICENSE_PLATE_MESSAGE = "A car with this license plate is already registered.";
 
     private final CarRepo carRepo;
 
@@ -32,7 +31,7 @@ public class CarService {
         try {
             carRepo.update(car);
         } catch (DuplicateKeyException exception) {
-            throw new IllegalArgumentException(DUPLICATE_LICENSE_PLATE_MESSAGE, exception);
+            throw new IllegalArgumentException("A car with this license plate is already registered.", exception);
         }
     }
 
@@ -158,7 +157,7 @@ public class CarService {
         }
 
         if (carRepo.existsByLicensePlate(car.getLicensePlate())) {
-            throw new IllegalArgumentException(DUPLICATE_LICENSE_PLATE_MESSAGE);
+            throw new IllegalArgumentException("A car with this license plate is already registered.");
         }
     }
 

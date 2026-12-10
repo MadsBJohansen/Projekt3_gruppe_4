@@ -123,11 +123,7 @@ public class CarRepo {
                 Integer.class,
                 car.getVin()
         );
-        if (id == null) {
-            throw new IllegalStateException(
-                    "Could not retrieve the car ID after saving."
-            );
-        }
+
 
         car.setId(id);
     }

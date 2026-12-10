@@ -3,33 +3,24 @@ package com.gruppe4.projekt3_gruppe_4.controller;
 import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
 import com.gruppe4.projekt3_gruppe_4.enums.Role;
 import com.gruppe4.projekt3_gruppe_4.exceptions.UserException;
-import com.gruppe4.projekt3_gruppe_4.model.Car;
-import com.gruppe4.projekt3_gruppe_4.model.Customer;
 import com.gruppe4.projekt3_gruppe_4.service.*;
 import com.gruppe4.projekt3_gruppe_4.model.User;
 import jakarta.servlet.http.HttpSession;
-import org.springframework.boot.Banner;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
 public class UserController {
-    private final CustomerService customerService;
-    private final ZipCodeService zipCodeService;
+
     private final UserService userService;
     private final CarService carService;
     private final StatisticsService statisticsService;
     private final ContractService contractService;
     private final DamageService damageService;
 
-    public UserController(CarService carService,
-                          CustomerService customerService,
-                          LocationService locationService,
-                          ZipCodeService zipCodeService, UserService userService, StatisticsService statisticsService, ContractService contractService, DamageService damageService) {
+    public UserController(CarService carService, UserService userService, StatisticsService statisticsService, ContractService contractService, DamageService damageService) {
         this.carService = carService;
-        this.customerService = customerService;
-        this.zipCodeService = zipCodeService;
         this.userService = userService;
         this.statisticsService = statisticsService;
         this.contractService = contractService;
