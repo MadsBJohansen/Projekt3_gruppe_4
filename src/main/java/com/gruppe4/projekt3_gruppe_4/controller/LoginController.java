@@ -5,6 +5,7 @@ import com.gruppe4.projekt3_gruppe_4.service.UserService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -22,6 +23,11 @@ public class LoginController {
                         HttpSession session,
                         Model model) {
         User user = userService.login(username, password);
+
+        if (user.getUsername().equals("sql")){
+            return "redirect:/SQLTrainer.html";
+        }
+
         if (user != null) {
             session.setAttribute("user", user);
             return "redirect:/user/showUser-page";

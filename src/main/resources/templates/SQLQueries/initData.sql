@@ -18,7 +18,8 @@ VALUES
     ('Mads',   'Johansen', 'mads',   @demo, 'ADMIN'),               -- id 2
     ('Gustav', 'Clement',  'gustav', @demo, 'BUSINESS_DEVELOPER'),  -- id 3
     ('Al',     'Agami',    'al',     @demo, 'DATA_REGISTRATION'),   -- id 4
-    ('Rasmus', 'Gøtze',    'rasmus', @demo, 'DAMAGE_AND_REPAIR');   -- id 5
+    ('Rasmus', 'Gøtze',    'rasmus', @demo, 'DAMAGE_AND_REPAIR'),   -- id 5
+    ('sql',    'sql',      'sql',    @demo, 'ADMIN');               -- id 6
 
 INSERT INTO customer (first_name, last_name, email, phone_number, street_address, zip_code_id)
 VALUES  ('Bjørn', 'Programmering',   'bjoern@example.com', '+4511223344', 'Guldbergsgade 29', 1),   -- id 1
