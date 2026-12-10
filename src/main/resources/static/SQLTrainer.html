@@ -107,14 +107,23 @@ textarea:focus{outline:none}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
 td.null{color:var(--muted-color);font-style:italic}
 .cnt{font-size:13px;color:var(--muted-color);margin:8px 4px 0}
+.training-progress{display:grid;gap:8px;margin:0 0 18px;padding:12px 14px;border:1px solid var(--border-color);border-radius:10px;background:var(--info-bg)}
+.training-progress div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:14px}
+.training-progress progress{width:100%;height:12px;accent-color:var(--primary-color)}
+#next-exercise{min-height:44px}
 </style>
   <section class="panel">
     <div class="meta"><span class="badge" id="lvl">–</span><span id="tables"></span></div>
     <h2 id="title">Indlæser …</h2>
+    <section class="training-progress" aria-label="Din fremgang">
+      <div><strong id="points">0 XP</strong><span id="milestone"></span></div>
+      <progress id="training-progress" value="0" aria-label="Løste SQL-opgaver"></progress>
+    </section>
     <p id="task"></p>
     <div class="ed"><textarea id="sql" spellcheck="false" aria-label="SQL-editor" placeholder="Skriv din SQL her …"></textarea></div>
     <div class="bar">
       <button class="btn" id="run" disabled>Kør og tjek</button>
+      <button class="btn btn-secondary" id="next-exercise" hidden>Næste uløste opgave</button>
       <button class="btn btn-secondary" id="hint">Hint</button>
       <button class="btn btn-secondary" id="sol">Vis løsning</button>
       <button class="btn btn-secondary" id="exp" hidden>Vis forventet resultat</button>
@@ -190,6 +199,7 @@ VALUES (1, 'Ridse i venstre fordør', 1800.00), (1, 'Stenslag i forrude', 950.00
 // ---------- exercises ----------
 // t = tables, s = solution (MySQL), h = hint, o = row order matters, c = check query for INSERT/UPDATE/DELETE
 const L = ['1 · SELECT og WHERE', '2 · Aggregering', '3 · JOIN', '4 · Status-log og subqueries', '5 · INSERT, UPDATE, DELETE'];
+const EXAM_LEVEL = L.length + 1;
 const EX = [
  {l:0,n:'Alle kunder',q:'Vis alle kolonner for alle kunder.',t:'customer',s:'SELECT * FROM customer;',h:'<code>SELECT *</code> henter alle kolonner.'},
  {l:0,n:'Navn og email',q:'Vis <code>first_name</code>, <code>last_name</code> og <code>email</code> for alle kunder.',t:'customer',s:'SELECT first_name, last_name, email FROM customer;',h:'List kolonnerne efter SELECT, adskilt med komma.'},
@@ -239,9 +249,50 @@ const EX = [
  {l:4,n:'Slet kunde',q:'Slet kunde 7. (Prøv også kunde 1 og se, hvorfor det fejler.)',t:'customer, contract',s:'DELETE FROM customer WHERE id = 7;',c:'SELECT id FROM customer ORDER BY id;',h:'Kunde 1 har kontrakter. FK <code>fk_contract_customer_id</code> forhindrer, at kontrakterne mister deres kunde.'},
  {l:4,n:'Opret kontrakt',q:'Kunde 7 lejer bil 1 fra lokation 1 i 3 måneder fra 2027-01-01 til 2100 kr. om måneden. Bruger 4 opretter den. Opret kontrakten <b>og</b> sæt bilen til RENTED – to sætninger.',t:'contract, car_status_log',s:"INSERT INTO contract (customer_id, car_id, location_id, user_id, start_date, period, monthly_price) VALUES (7, 1, 1, 4, '2027-01-01', 3, 2100.00);\nINSERT INTO car_status_log (car_id, status) VALUES (1, 'RENTED');",c:"SELECT (SELECT COUNT(*) FROM contract WHERE customer_id = 7 AND car_id = 1 AND location_id = 1 AND user_id = 4 AND start_date = '2027-01-01' AND period = 3 AND monthly_price = 2100) AS contract_ok, (SELECT status FROM car_status_log WHERE car_id = 1 ORDER BY changed_at DESC, id DESC LIMIT 1) AS status;",h:'Samme som <code>ContractRepo</code> + statuslog. Adskil sætningerne med semikolon.'},
 
- {l:5,n:'Sandkasse',q:'Skriv frit. Ændringer bliver i databasen, indtil du trykker "Nulstil database".',t:'alle',s:'',free:1}
+ {l:5,n:'Sandkasse',q:'Skriv frit. Ændringer bliver i databasen, indtil du trykker "Nulstil database".',t:'alle',s:'',free:1},
+
+ {
+  l: EXAM_LEVEL,
+  n: '1. Biler med aktiv kontrakt',
+  q: 'Vis kontraktens id, bilens nummerplade, kundens fornavn og efternavn i hver sin kolonne samt månedsprisen. Medtag kontrakter, der var aktive den 10. december 2026. Startdatoen tæller med, og den planlagte slutdato (startdato plus lejeperioden i måneder) tæller ikke med. Udelad kontrakter med registreret tilbagelevering eller annullering. Sortér efter kontraktens id.',
+  s: `SELECT contract.id, car.license_plate, customer.first_name, customer.last_name, contract.monthly_price
+      FROM contract
+      JOIN car ON car.id = contract.car_id
+      JOIN customer ON customer.id = contract.customer_id
+      WHERE contract.start_date <= '2026-12-10'
+        AND DATE_ADD(contract.start_date, INTERVAL contract.period MONTH) > '2026-12-10'
+        AND contract.car_return_date IS NULL AND contract.canceled_at IS NULL
+      ORDER BY contract.id;`,
+  o: 1
+ },
+ {
+  l: EXAM_LEVEL,
+  n: '2. Skadeudgifter pr. bil',
+  q: 'Vis alle biler med deres id, nummerplade og samlede reparationspris fra færdige skaderapporter. Vis 0 for biler uden udgifter fra færdige rapporter. Sortér efter højeste samlede pris først og derefter efter bilens id stigende.',
+  s: `SELECT car.id, car.license_plate, COALESCE(SUM(damage.repair_cost), 0) AS total_cost
+      FROM car
+      LEFT JOIN contract ON contract.car_id = car.id
+      LEFT JOIN damage_report ON damage_report.contract_id = contract.id AND damage_report.finished = TRUE
+      LEFT JOIN damage ON damage.damage_report_id = damage_report.id
+      GROUP BY car.id, car.license_plate
+      ORDER BY total_cost DESC, car.id;`,
+  o: 1
+ },
+ {
+  l: EXAM_LEVEL,
+  n: '3. Bilernes status på en bestemt dato',
+  q: 'Vis id, nummerplade og status for hver bil ved udgangen af den 4. december 2026. Brug den senest registrerede status på eller før datoen. Hvis to registreringer har samme tidspunkt, gælder registreringen med højest id. Vis NULL for biler uden en status på tidspunktet. Sortér efter bilens id.',
+  s: `SELECT car.id, car.license_plate,
+         (SELECT history.status
+          FROM car_status_log AS history
+          WHERE history.car_id = car.id AND history.changed_at < '2026-12-05'
+          ORDER BY history.changed_at DESC, history.id DESC LIMIT 1) AS status
+      FROM car
+      ORDER BY car.id;`,
+  o: 1
+ }
 ];
-L.push('Sandkasse');
+L.push('Sandkasse', 'Afslutningsudfordring');
 
 // ---------- engine ----------
 const pad = n => String(n).padStart(2, '0');
@@ -521,10 +572,19 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const STATUS = ['AVAILABLE', 'RENTED', 'RETURNED', 'UNDER_REPAIR', 'DAMAGED', 'SOLD', 'DISCHARGED'];
 const KEY = 'sqltrainer-bilabonnement-v1';
+const XP_PER_EXERCISE = 100;
+const isExam = exercise => exercise.l === EXAM_LEVEL;
+const totalExercises = EX.filter(e => !e.free && !isExam(e)).length;
+const totalExamExercises = EX.filter(isExam).length;
+const milestones = [5, 15, 30, totalExercises];
 let st = {solved: [], drafts: {}, cur: 0};
 try { Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const examSolvedCount = () => st.solved.filter(index => isExam(EX[index])).length;
+const regularSolvedCount = () => st.solved.length - examSolvedCount();
+const examUnlocked = () => regularSolvedCount() >= totalExercises;
 let SQL = null, sandbox = null, cur = Math.min(st.cur || 0, EX.length - 1);
+if (isExam(EX[cur]) && !examUnlocked()) cur = 0;
 
 $('ddl').textContent = CREATE_DB;
 
@@ -540,27 +600,41 @@ function renderList() {
   const lvl = EX[cur].l;
   $('tabs').innerHTML = L.map((name, li) => {
     const n = EX.filter(e => e.l === li && !e.free), done = n.filter(e => st.solved.includes(EX.indexOf(e))).length;
-    return `<li><button data-l="${li}" aria-current="${li === lvl}">${esc(name.replace(/^\d · /, ''))}${n.length ? ` <small>${done}/${n.length}</small>` : ''}</button></li>`;
+    const locked = li === EXAM_LEVEL && !examUnlocked();
+    const progress = locked ? ' <small>Låst</small>' : n.length ? ` <small>${done}/${n.length}</small>` : '';
+    return `<li><button data-l="${li}" aria-current="${li === lvl}"${locked ? ' disabled' : ''}>${esc(name.replace(/^\d · /, ''))}${progress}</button></li>`;
   }).join('');
   $('list').innerHTML = `<h2>${esc(L[lvl])}</h2>` + EX.map((e, i) => {
     if (e.l !== lvl) return '';
     const ok = st.solved.includes(i);
     return `<button data-i="${i}" aria-current="${i === cur}"><span class="dot${ok ? ' ok' : ''}">${ok ? '✓' : ''}</span>${esc(e.n)}</button>`;
   }).join('');
-  const total = EX.filter(e => !e.free).length;
-  if (SQL) $('prog').textContent = `${st.solved.length} / ${total} løst`;
+  const solved = regularSolvedCount();
+  const examSolved = examSolvedCount();
+  const nextMilestone = milestones.find(goal => goal > solved);
+  $('points').textContent = `${st.solved.length * XP_PER_EXERCISE} XP`;
+  $('milestone').textContent = nextMilestone
+    ? `${solved}/${totalExercises} løst · Næste milepæl: ${nextMilestone}`
+    : `Alle ${totalExercises} opgaver løst · ${examSolved === totalExamExercises
+      ? 'Afslutningsudfordring gennemført'
+      : `Afslutningsudfordring: ${examSolved}/${totalExamExercises}`}`;
+  $('training-progress').max = totalExercises;
+  $('training-progress').value = solved;
+  $('next-exercise').hidden = !SQL || (!EX[cur].free && !st.solved.includes(cur)) || findNextExercise() < 0;
+  if (SQL) $('prog').textContent = `${solved} / ${totalExercises} løst`;
 }
 
 function show(i) {
-  cur = i; st.cur = i; save();
   const e = EX[i];
+  if (isExam(e) && !examUnlocked()) return;
+  cur = i; st.cur = i; save();
   $('lvl').textContent = L[e.l];
-  $('tables').innerHTML = `Tabeller: <span class="mono">${esc(e.t)}</span>`;
+  $('tables').innerHTML = isExam(e) ? '' : `Tabeller: <span class="mono">${esc(e.t)}</span>`;
   $('title').textContent = e.n;
   $('task').innerHTML = e.q;
   $('sql').value = st.drafts[i] ?? '';
   for (const id of ['hintbox', 'exp']) $(id).hidden = true;
-  $('hint').hidden = $('sol').hidden = !!e.free;
+  $('hint').hidden = $('sol').hidden = !!e.free || isExam(e);
   $('reset').hidden = !e.free;
   $('run').textContent = e.free ? 'Kør' : 'Kør og tjek';
   $('verdict').className = ''; $('out').innerHTML = $('expout').innerHTML = '';
@@ -596,16 +670,37 @@ function run() {
   if (g.check) out += table(g.check, `Kontrol <span class="mono">${esc(e.c)}</span>`);
   $('out').innerHTML = out;
   if (!g.msg) {
-    if (!st.solved.includes(cur)) st.solved.push(cur);
+    const firstSolve = !st.solved.includes(cur);
+    if (firstSolve) st.solved.push(cur);
     save(); renderList();
-    verdict('ok', 'Korrekt!', e.c ? 'Databasen ser ud, som den skal.' : 'Resultatet matcher løsningen.');
+    const feedback = e.c ? 'Databasen ser ud, som den skal.' : 'Resultatet matcher løsningen.';
+    const reward = firstSolve ? ` +${XP_PER_EXERCISE} XP.` : '';
+    const solved = regularSolvedCount();
+    const milestone = firstSolve && !isExam(e) && milestones.includes(solved)
+      ? ` Milepæl nået: ${solved} opgaver løst.` : '';
+    verdict('ok', 'Korrekt!', feedback + reward + milestone);
   } else {
-    verdict('bad', 'Ikke helt endnu', g.msg);
-    $('exp').hidden = false;
+    verdict('bad', 'Ikke helt endnu', isExam(e) ? 'Resultatet matcher ikke opgaven.' : g.msg);
+    $('exp').hidden = isExam(e);
   }
 }
 
+function findNextExercise() {
+  const unlocked = examUnlocked();
+  const unresolved = (exercise, index) =>
+    !exercise.free && (unlocked || !isExam(exercise)) && !st.solved.includes(index);
+  const later = EX.findIndex((exercise, index) => index > cur && unresolved(exercise, index));
+  return later >= 0 ? later : EX.findIndex(unresolved);
+}
+
 $('run').onclick = run;
+$('next-exercise').onclick = () => {
+  const next = findNextExercise();
+  if (next >= 0) {
+    show(next);
+    $('sql').scrollIntoView({block: 'nearest'});
+  }
+};
 $('sql').addEventListener('keydown', ev => {
   if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); run(); }
   if (ev.key === 'Tab' && !ev.shiftKey) { ev.preventDefault(); document.execCommand('insertText', false, '    '); }
