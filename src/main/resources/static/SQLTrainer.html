@@ -1212,7 +1212,7 @@ else if (typeof exports === 'object'){
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const fmt = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');   // `kode` i quiztekster
-const STATUS = ['AVAILABLE', 'RENTED', 'RETURNED', 'UNDER_REPAIR', 'DAMAGED', 'SOLD', 'DISCHARGED'];
+const STATUS = ['AVAILABLE', 'RENTED', 'RETURNED', 'UNDER_REPAIR', 'SOLD', 'DISCHARGED'];
 const ERD_ORDER = ['contract', 'customer', 'car', 'car_status_log', 'damage_report', 'damage', 'user', 'location', 'zip_code'];
 const MODES = [{id: 'sql', name: 'SQL-træner'}, ...QUIZ_CATS];
 const KEY = 'sqltrainer-bilabonnement-v1';
