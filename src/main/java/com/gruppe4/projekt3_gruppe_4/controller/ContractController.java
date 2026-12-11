@@ -10,12 +10,6 @@ import com.gruppe4.projekt3_gruppe_4.service.ContractService;
 import com.gruppe4.projekt3_gruppe_4.service.CustomerService;
 import com.gruppe4.projekt3_gruppe_4.service.LocationService;
 import jakarta.servlet.http.HttpSession;
-import com.gruppe4.projekt3_gruppe_4.exceptions.CarException;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.MissingServletRequestParameterException;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import org.springframework.dao.EmptyResultDataAccessException;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -102,7 +96,7 @@ public class ContractController {
         contract.setUserId(user.getId());
         try {
             contractService.createContract(contract);
-        } catch (ContractException | CarException e) {
+        } catch (ContractException e) {
             model.addAttribute("error", e.getMessage());
             return showContracts("", model, session);
         }
@@ -126,7 +120,7 @@ public class ContractController {
 
         try {
             contractService.registerReturn(id, returnMileage);
-        } catch (ContractException | CarException e) {
+        } catch (ContractException e) {
             model.addAttribute("error", e.getMessage());
             return showContract(id, model, session);
         }
@@ -144,12 +138,7 @@ public class ContractController {
             model.addAttribute("error", "Only Data Registration can cancel contracts");
             return showContract(id, model, session);
         }
-        try {
-            contractService.cancelContract(id);
-        } catch (ContractException | CarException e) {
-            model.addAttribute("error", e.getMessage());
-            return showContract(id, model, session);
-        }
+        contractService.cancelContract(id);
         return "redirect:/contract/showContracts";
 
     }
@@ -162,8 +151,7 @@ public class ContractController {
             return "redirect:/";
         }
         if (contract.getId() <= 0) {
-            model.addAttribute("error", "Choose a valid contract.");
-            return showContracts("", model, session);
+            return "redirect:/contract/showContracts";
         }
         if (!user.hasRole(Role.DATA_REGISTRATION)) {
             model.addAttribute("error", "Only Data Registration can edit contracts.");
@@ -173,7 +161,7 @@ public class ContractController {
         try {
             contractService.updateContract(contract);
             model.addAttribute("success", "Contract updated.");
-        } catch (ContractException | CarException e) {
+        } catch (ContractException e) {
             model.addAttribute("error", e.getMessage());
         }
 
@@ -182,26 +170,4 @@ public class ContractController {
 
 
 
-
-    @ExceptionHandler({
-            MethodArgumentNotValidException.class,
-            MethodArgumentTypeMismatchException.class,
-            MissingServletRequestParameterException.class
-    })
-    public String handleConversionError(Model model, HttpSession session) {
-        model.addAttribute("error", "Check the entered values.");
-        return showContracts("", model, session);
-    }
-
-    @ExceptionHandler({EmptyResultDataAccessException.class, DataIntegrityViolationException.class})
-    public String handleDataError(Model model, HttpSession session) {
-        model.addAttribute("error", "The selected contract or related record could not be found or saved.");
-        return showContracts("", model, session);
-    }
-
-    @ExceptionHandler(CarException.class)
-    public String handleCarError(CarException e, Model model, HttpSession session) {
-        model.addAttribute("error", e.getMessage());
-        return showContracts("", model, session);
-    }
 }

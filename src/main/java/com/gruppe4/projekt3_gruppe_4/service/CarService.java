@@ -1,11 +1,9 @@
 package com.gruppe4.projekt3_gruppe_4.service;
 
 import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
-import com.gruppe4.projekt3_gruppe_4.exceptions.CarException;
 import com.gruppe4.projekt3_gruppe_4.model.Car;
 import com.gruppe4.projekt3_gruppe_4.model.CarStatusChange;
 import com.gruppe4.projekt3_gruppe_4.repository.CarRepo;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,9 +32,7 @@ public class CarService {
         try {
             carRepo.update(car);
         } catch (DuplicateKeyException exception) {
-            throw new CarException("A car with this license plate is already registered.", exception);
-        } catch (DataIntegrityViolationException exception) {
-            throw new CarException("Check the car details and location.", exception);
+            throw new IllegalArgumentException("A car with this license plate is already registered.", exception);
         }
     }
 
@@ -54,7 +50,7 @@ public class CarService {
 
     public Car findById(int id) {
         Car car = carRepo.findById(id);
-        if (car == null) throw new CarException("Car not found");
+        if (car == null) throw new IllegalArgumentException("Car not found");
         return car;
     }
 
@@ -69,7 +65,7 @@ public class CarService {
 
     public void removeCar(int carId) {
         if (CarStatus.RENTED.name().equals(getCurrentStatus(carId))) {
-            throw new CarException("This car is currently rented.");
+            throw new IllegalArgumentException("This car is currently rented.");
         }
 
         changeStatus(carId, CarStatus.DISCHARGED);
@@ -82,74 +78,68 @@ public class CarService {
         validateMaxCarYear(car);
         checkDuplicates(car);
 
-        try {
-            carRepo.saveCar(car);
-            carRepo.saveInitialStatus(car.getId());
-        } catch (DuplicateKeyException e) {
-            throw new CarException("A car with this VIN or license plate is already registered.", e);
-        } catch (DataIntegrityViolationException e) {
-            throw new CarException("Check the car details and location.", e);
-        }
+        carRepo.saveCar(car);
+        carRepo.saveInitialStatus(car.getId());
     }
 
     private void validateRequiredFields(Car car) {
         if (car == null) {
-            throw new CarException("Car information is required.");
+            throw new IllegalArgumentException("Car information is required.");
         }
 
         if (isMissing(car.getVin())) {
-            throw new CarException("VIN is required.");
+            throw new IllegalArgumentException("VIN is required.");
         }
 
         if (isMissing(car.getLicensePlate())) {
-            throw new CarException("License plate is required.");
+            throw new IllegalArgumentException("License plate is required.");
         }
 
         if (isMissing(car.getBrand())) {
-            throw new CarException("Brand is required.");
+            throw new IllegalArgumentException("Brand is required.");
         }
 
         if (isMissing(car.getModel())) {
-            throw new CarException("Model is required.");
+            throw new IllegalArgumentException("Model is required.");
         }
 
         if (isMissing(car.getTrimLevel())) {
-            throw new CarException("Trim level is required.");
+            throw new IllegalArgumentException("Trim level is required.");
         }
 
         if (car.getCurrentLocationId() <= 0) {
-            throw new CarException("A location must be selected.");
+            throw new IllegalArgumentException("A location must be selected.");
         }
     }
 
     private void validateCarDetails(Car car) {
         if (car.getVin().length() != 17) {
-            throw new CarException(
+            throw new IllegalArgumentException(
                     "VIN must contain exactly 17 characters."
             );
         }
 
         if (!car.getLicensePlate().matches("[A-Z]{2}[0-9]{5}")) {
-            throw new CarException("License plate must contain 2 letters and 5 digits."
+            throw new IllegalArgumentException("License plate must contain 2 letters and 5 digits."
             );
         }
 
         if (car.getYear() < Year.now().getValue() - 5) {
-            throw new CarException("The car must not be more than 5 years old.");
+            throw new IllegalArgumentException("The car must not be more than 5 years old.");
         }
 
         if (car.getMileage() < 0) {
-            throw new CarException("Mileage must not be negative.");
+            throw new IllegalArgumentException("Mileage must not be negative.");
         }
 
         if (car.getBasePrice() == null
                 || car.getBasePrice().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new CarException("Base price must be greater than zero.");
+            throw new IllegalArgumentException("Base price must be greater than zero.");
         }
 
         if (car.getCo2Emission() == null
                 || car.getCo2Emission().compareTo(BigDecimal.ZERO) < 0) {
-            throw new CarException("CO2 emission must not be negative.");
+            throw new IllegalArgumentException("CO2 emission must not be negative.");
         }
     }
 
@@ -160,19 +150,19 @@ public class CarService {
     private void validateMaxCarYear(Car car) {
         int maxCarYear = getMaxCarYear();
         if (car.getYear() > maxCarYear) {
-            throw new CarException("Car year cannot be later than " + maxCarYear + ".");
+            throw new IllegalArgumentException("Car year cannot be later than " + maxCarYear + ".");
         }
     }
 
     private void checkDuplicates(Car car) {
         if (carRepo.existsByVin(car.getVin())) {
-            throw new CarException(
+            throw new IllegalArgumentException(
                     "A car with this VIN is already registered."
             );
         }
 
         if (carRepo.existsByLicensePlate(car.getLicensePlate())) {
-            throw new CarException("A car with this license plate is already registered.");
+            throw new IllegalArgumentException("A car with this license plate is already registered.");
         }
     }
 
@@ -206,7 +196,7 @@ public class CarService {
     public void markAsAvailable(int carId) {
         lockCar(carId);
         if (!canMarkAsAvailable(carId)) {
-            throw new CarException("This car cannot be marked as available.");
+            throw new IllegalArgumentException("This car cannot be marked as available.");
         }
         changeStatus(carId, CarStatus.AVAILABLE);
     }

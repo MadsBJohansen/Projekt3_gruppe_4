@@ -8,13 +8,6 @@ import com.gruppe4.projekt3_gruppe_4.service.ContractService;
 import com.gruppe4.projekt3_gruppe_4.service.CustomerService;
 import com.gruppe4.projekt3_gruppe_4.service.DamageService;
 import jakarta.servlet.http.HttpSession;
-import com.gruppe4.projekt3_gruppe_4.exceptions.DamageException;
-import com.gruppe4.projekt3_gruppe_4.exceptions.CarException;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.MissingServletRequestParameterException;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import org.springframework.dao.EmptyResultDataAccessException;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -52,8 +45,7 @@ public class DamageController {
         }
         DamageReport report = damageService.findReportByReportId(reportId);
         if (report == null) {
-            model.addAttribute("error", "Damage report not found.");
-            return showDamageReports(model, session);
+            return "redirect:/damage-reports";
         }
 
         addReportPageData(model, report, user);
@@ -94,9 +86,8 @@ public class DamageController {
         try {
             int reportId = damageService.createDamageReport(contractId, user.getId());
             return "redirect:/damage-reports/" + reportId;
-        } catch (DamageException e) {
-            model.addAttribute("error", e.getMessage());
-            return showDamageReports(model, session);
+        } catch (IllegalStateException e) {
+            return "redirect:/damage-reports";
         }
 
     }
@@ -115,9 +106,9 @@ public class DamageController {
         try {
             damageService.addDamage(damage);
             return "redirect:/damage-reports/" + damage.getDamageReportId();
-        } catch (DamageException e) {
+        } catch (IllegalArgumentException e ) {
             model.addAttribute("error", e.getMessage());
-            return showDamageReport(damage.getDamageReportId(), model, session);
+            return "redirect:/damage-reports/" + damage.getDamageReportId();
         }
     }
 
@@ -134,8 +125,7 @@ public class DamageController {
 
         DamageReport report = damageService.findReportByReportId(reportId);
         if (report == null) {
-            model.addAttribute("error", "Damage report not found.");
-            return showDamageReports(model, session);
+            return "redirect:/damage-reports";
         }
 
         if (damageService.hasDamages(reportId)) {
@@ -159,27 +149,5 @@ public class DamageController {
         }
         damageService.deleteDamage(damageId);
         return "redirect:/damage-reports/" + reportId;
-    }
-
-    @ExceptionHandler({
-            MethodArgumentNotValidException.class,
-            MethodArgumentTypeMismatchException.class,
-            MissingServletRequestParameterException.class
-    })
-    public String handleConversionError(Model model, HttpSession session) {
-        model.addAttribute("error", "Check the entered values.");
-        return showDamageReports(model, session);
-    }
-
-    @ExceptionHandler({EmptyResultDataAccessException.class, DataIntegrityViolationException.class})
-    public String handleDataError(Model model, HttpSession session) {
-        model.addAttribute("error", "The selected damage report or contract could not be found or saved.");
-        return showDamageReports(model, session);
-    }
-
-    @ExceptionHandler(CarException.class)
-    public String handleCarError(CarException e, Model model, HttpSession session) {
-        model.addAttribute("error", e.getMessage());
-        return showDamageReports(model, session);
     }
 }

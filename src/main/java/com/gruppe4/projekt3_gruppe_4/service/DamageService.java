@@ -1,11 +1,9 @@
 package com.gruppe4.projekt3_gruppe_4.service;
-import com.gruppe4.projekt3_gruppe_4.exceptions.DamageException;
 import com.gruppe4.projekt3_gruppe_4.model.Contract;
 import com.gruppe4.projekt3_gruppe_4.model.Damage;
 import com.gruppe4.projekt3_gruppe_4.model.DamageReport;
 import com.gruppe4.projekt3_gruppe_4.repository.ContractRepo;
 import com.gruppe4.projekt3_gruppe_4.repository.DamageRepo;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,7 +30,7 @@ public class DamageService {
     public int createDamageReport(int contractId, int userId) {
         Contract contract = contractRepo.findById(contractId);
         if (contract == null ||!contractService.isReadyForDamageReport(contract)) {
-            throw new DamageException("Contract has not ended");
+            throw new IllegalStateException("Contract has not ended");
         }
 
         DamageReport existing = damageRepo.findReportByContractId(contractId);
@@ -40,23 +38,15 @@ public class DamageService {
             return existing.getId();
         }
         DamageReport damageReport = new DamageReport(contractId, userId, LocalDate.now());
-        try {
-            return damageRepo.saveReport(damageReport);
-        } catch (DataIntegrityViolationException e) {
-            throw new DamageException("The damage report could not be created. Check the contract.", e);
-        }
+        return damageRepo.saveReport(damageReport);
     }
 
     public void addDamage(Damage damage) {
 
         if (damage.getRepairCost() == null || damage.getRepairCost().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new DamageException("Repair cost must be greater than 0");
+            throw new IllegalArgumentException("Repair cost must be greater that 0");
         }
-        try {
-            damageRepo.saveDamage(damage);
-        } catch (DataIntegrityViolationException e) {
-            throw new DamageException("Check the damage description and repair cost.", e);
-        }
+        damageRepo.saveDamage(damage);
     }
 
     public DamageReport findReportByContractId(int contractId) {

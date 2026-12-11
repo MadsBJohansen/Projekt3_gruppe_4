@@ -1,6 +1,5 @@
 package com.gruppe4.projekt3_gruppe_4.service;
 
-import com.gruppe4.projekt3_gruppe_4.exceptions.DamageException;
 import com.gruppe4.projekt3_gruppe_4.model.Damage;
 import com.gruppe4.projekt3_gruppe_4.repository.ContractRepo;
 import com.gruppe4.projekt3_gruppe_4.repository.DamageRepo;
@@ -36,7 +35,7 @@ class DamageServiceTest {
     private void assertInvalidCost(BigDecimal cost) {
         Damage damage = validDamage();
         damage.setRepairCost(cost);
-        assertThrows(DamageException.class, () -> damageService.addDamage(damage));
+        assertThrows(IllegalArgumentException.class, () -> damageService.addDamage(damage));
         verify(damageRepo, never()).saveDamage(any());
     }
 

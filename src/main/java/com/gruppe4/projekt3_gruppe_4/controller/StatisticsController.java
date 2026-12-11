@@ -3,8 +3,6 @@ package com.gruppe4.projekt3_gruppe_4.controller;
 import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
 import com.gruppe4.projekt3_gruppe_4.service.StatisticsService;
 import jakarta.servlet.http.HttpSession;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,10 +30,4 @@ public class StatisticsController {
 
         return "statistics";
      }
-
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public String handleConversionError(Model model, HttpSession session) {
-        model.addAttribute("error", "Check the selected status.");
-        return showStatistics(null, "", session, model);
-    }
 }

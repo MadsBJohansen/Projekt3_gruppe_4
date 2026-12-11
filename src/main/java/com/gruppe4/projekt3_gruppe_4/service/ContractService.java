@@ -7,7 +7,6 @@ import com.gruppe4.projekt3_gruppe_4.model.Contract;
 import com.gruppe4.projekt3_gruppe_4.model.DamageReport;
 import com.gruppe4.projekt3_gruppe_4.repository.ContractRepo;
 import com.gruppe4.projekt3_gruppe_4.repository.DamageRepo;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,11 +42,7 @@ public class ContractService {
         //Calculates monthly price with discount. (3 months = 0%, 6 months = 5%, 12 months = 10%)
         contract.setMonthlyPrice(calculateMonthlyPrice(contract.getCarId()).multiply(rateDiscount(contract)));
 
-        try {
-            contractRepo.saveContract(contract);
-        } catch (DataIntegrityViolationException e) {
-            throw new ContractException("Check the customer, car, location and contract details.", e);
-        }
+        contractRepo.saveContract(contract);
         if (contract.getStartDate().isBefore(LocalDate.now().plusMonths(RENTED_WITHIN_MONTHS))) {
             carService.changeStatus(contract.getCarId(), CarStatus.RENTED);
         }
@@ -275,11 +270,7 @@ public class ContractService {
         } else {
             contract.setMonthlyPrice(savedContract.getMonthlyPrice());
         }
-        try {
-            contractRepo.updateContract(contract);
-        } catch (DataIntegrityViolationException e) {
-            throw new ContractException("Check the customer, car, location and contract details.", e);
-        }
+        contractRepo.updateContract(contract);
 
         boolean withinWindow = startsWithinRentedWindow(contract);
         if (carChanged) {

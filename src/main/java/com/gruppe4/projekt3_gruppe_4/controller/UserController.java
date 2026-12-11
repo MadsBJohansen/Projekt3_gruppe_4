@@ -6,11 +6,6 @@ import com.gruppe4.projekt3_gruppe_4.exceptions.UserException;
 import com.gruppe4.projekt3_gruppe_4.service.*;
 import com.gruppe4.projekt3_gruppe_4.model.User;
 import jakarta.servlet.http.HttpSession;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.MissingServletRequestParameterException;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import org.springframework.dao.EmptyResultDataAccessException;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -42,7 +37,7 @@ public class UserController {
         }
         if (!user.hasRole(Role.ADMIN)) {
             model.addAttribute("error", "Only the administrator of this site have, authorization to create new users");
-            return showUserPage(model, session);
+            return "user-page";
         }
 
         try {
@@ -66,10 +61,6 @@ public class UserController {
         }
 
         User selectedUser = userService.findUserById(userId);
-        if (selectedUser == null) {
-            model.addAttribute("error", "User not found.");
-            return showUsers(session, model);
-        }
         model.addAttribute("isSelf", user.getId() == userId);
         model.addAttribute("updateUser", selectedUser);
         model.addAttribute("roles", Role.values());
@@ -100,7 +91,7 @@ public class UserController {
             return "redirect:/";
         }
         if (!user.hasRole(Role.ADMIN)) {
-            model.addAttribute("error", "Only the administrator can edit user details");
+            model.addAttribute("Only the administrator of the site have authorization to edit a user details");
             return showUserPage(model, session);
         }
 
@@ -108,7 +99,6 @@ public class UserController {
             userService.updateUser(updateUser);
             return "redirect:/user/" + updateUser.getId() + "/showUser";
         } catch (UserException e) {
-            model.addAttribute("error", e.getMessage());
             return showUser(updateUser.getId(), model, session);
         }
     }
@@ -130,8 +120,7 @@ public class UserController {
         }
         User targetUser = userService.findUserById(userId);
         if (targetUser == null) {
-            model.addAttribute("error", "User not found.");
-            return showUsers(session, model);
+            return "redirect:/user/showUsers";
         }
         if (targetUser.isActive()) {
             userService.deactivateUser(userId);
@@ -201,21 +190,5 @@ public class UserController {
         model.addAttribute("totalCars", totalCars);
         model.addAttribute("underRepair",  carsUnderRepair);
         model.addAttribute("damageCostLastMonth", damageService.getTotalDamageCostLastMonth());
-    }
-
-    @ExceptionHandler({
-            MethodArgumentNotValidException.class,
-            MethodArgumentTypeMismatchException.class,
-            MissingServletRequestParameterException.class
-    })
-    public String handleConversionError(Model model, HttpSession session) {
-        model.addAttribute("error", "Check the entered values.");
-        return showUsers(session, model);
-    }
-
-    @ExceptionHandler({EmptyResultDataAccessException.class, DataIntegrityViolationException.class})
-    public String handleDataError(Model model, HttpSession session) {
-        model.addAttribute("error", "The selected user could not be found or saved.");
-        return showUsers(session, model);
     }
 }
