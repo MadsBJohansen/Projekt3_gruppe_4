@@ -31,13 +31,14 @@
                 <div class="panel-actions">
                     <button class="btn" type="button" popovertarget="edit-car">Edit car</button>
 
-                    <form th:if="${canMarkAsAvailable}" th:action="@{/car/markAsAvailable}" method="post">
+                    <form th:if="${canMarkAsAvailable}" th:action="@{/car/markAsAvailable}" method="post"
+                          onsubmit="return confirm('Do you want to proceed?')">
                         <input type="hidden" name="carId" th:value="${car.id}">
-                        <button class="btn btn-secondary" type="submit">Mark available</button>
+                        <button class="btn btn-secondary" type="submit" >Mark available</button>
                     </form>
 
                     <form th:if="${canRemove}" th:action="@{/car/removeFromRental}" method="post"
-                          onsubmit="return confirm('Remove from rental?')">
+                          onsubmit="return confirm('Do you want to proceed?')">
                         <input type="hidden" name="carId" th:value="${car.id}">
                         <button type="submit" class="btn btn-delete">Remove car from rental</button>
                     </form>

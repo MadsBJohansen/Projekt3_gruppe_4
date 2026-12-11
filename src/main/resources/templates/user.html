@@ -31,11 +31,13 @@
             <div class="panel-actions">
                 <button class="btn" type="button" popovertarget="edit-user">Edit user</button>
 
-                <form th:unless="${isSelf}" th:action="@{/user/updateActiveStatus}" method="post">
+                <form th:unless="${isSelf}" th:action="@{/user/updateActiveStatus}" method="post"
+                      onsubmit="return confirm('Do you want to proceed?')">
                     <input type="hidden" name="userId" th:value="${updateUser.id}">
                     <button type="submit"
                             th:class="${updateUser.active} ? 'btn btn-delete' : 'btn btn-success'"
-                            th:text="${updateUser.active} ? 'Deactivate' : 'Activate'"></button>
+                            th:text="${updateUser.active} ? 'Deactivate' : 'Activate'"
+                            ></button>
                 </form>
             </div>
         </div>
@@ -65,7 +67,7 @@
     </section>
 
     <div id="edit-user" popover class="modal modal-sm">
-        <form class="form form-grid" th:object="${updateUser}" th:action="@{/user/updateUser}" onsubmit="return confirm('Keep updates?')" method="post">
+        <form class="form form-grid" th:object="${updateUser}" th:action="@{/user/updateUser}" onsubmit="return confirm('Do you want to proceed?')" method="post">
             <h2 class="span-all" th:text="${'Edit User ID: ' + updateUser.id}">Edit User</h2>
 
             <input type="hidden" th:field="*{id}">
