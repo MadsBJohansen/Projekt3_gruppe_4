@@ -34,12 +34,6 @@ public class CarController {
         this.statisticsService = statisticsService;
     }
 
-    //Hvad betyder den her metode????
-    @ModelAttribute("maxCarYear")
-    public int getMaxCarYear() {
-        return carService.getMaxCarYear();
-    }
-
     @GetMapping("/car/showCars")
     public String showCars(Model model, HttpSession session, @RequestParam(required = false) CarStatus status) {
         if (session.getAttribute("user") == null) {
@@ -54,6 +48,7 @@ public class CarController {
         model.addAttribute("locations", locationService.findAllLocations());
         model.addAttribute("statuses", CarStatus.values());
         model.addAttribute("selectedStatus", status);
+        model.addAttribute("maxCarYear", carService.getMaxCarYear());
         return "cars";
     }
 
@@ -76,6 +71,7 @@ public class CarController {
             model.addAttribute("car", car);
             model.addAttribute("currentCarStatus", carService.getCurrentStatus(carId));
             model.addAttribute("locations", locationService.findAllLocations());
+            model.addAttribute("maxCarYear", carService.getMaxCarYear());
             return "car";
         } catch (IllegalArgumentException e) {
             return "redirect:/car/showCars";
@@ -177,6 +173,7 @@ public class CarController {
         model.addAttribute("openCreateCar", true);
         model.addAttribute("locations", locationService.findAllLocations());
         model.addAttribute("cars", carService.findAllCars());
+        model.addAttribute("maxCarYear", carService.getMaxCarYear());
         return "cars";
     }
 }
