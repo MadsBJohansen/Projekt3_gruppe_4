@@ -39,7 +39,7 @@ button,select{font:inherit}
 .badge{padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--info-bg);color:var(--info-color)}
 .car-status-AVAILABLE{background:var(--success-bg);color:var(--success-color)}
 .car-status-RENTED{background:var(--info-bg);color:var(--info-color)}
-.car-status-RETURNED,.car-status-DAMAGED,.car-status-UNDER_REPAIR{background:var(--warning-bg);color:var(--warning-color)}
+.car-status-RETURNED,.car-status-UNDER_REPAIR{background:var(--warning-bg);color:var(--warning-color)}
 .car-status-SOLD,.car-status-DISCHARGED{background:var(--dark-gray);color:#fff}
 </style>
 <header class="topbar">
@@ -225,7 +225,7 @@ VALUES (4, 1, 1, 4, '2026-01-15', '2026-07-15', 58200, NULL, 6, 1890.00),
        (2, 3, 1, 4, '2027-01-10', NULL, NULL, '2026-12-05 14:30:00', 3, 3770.00);
 INSERT INTO car_status_log (car_id, changed_at, status)
 VALUES (1, '2026-01-02 09:00:00', 'AVAILABLE'), (1, '2026-01-14 10:00:00', 'RENTED'), (1, '2026-07-15 12:00:00', 'RETURNED'), (1, '2026-07-16 09:00:00', 'UNDER_REPAIR'),
-       (3, '2026-01-02 09:00:00', 'AVAILABLE'), (3, '2026-01-31 10:00:00', 'RENTED'), (3, '2026-05-01 12:00:00', 'RETURNED'), (3, '2026-05-02 09:00:00', 'DAMAGED'),
+       (3, '2026-01-02 09:00:00', 'AVAILABLE'), (3, '2026-01-31 10:00:00', 'RENTED'), (3, '2026-05-01 12:00:00', 'RETURNED'), 
        (3, '2026-12-03 10:00:00', 'RENTED'), (3, '2026-12-05 14:30:00', 'AVAILABLE'),
        (10, '2025-06-01 09:00:00', 'AVAILABLE'), (10, '2025-06-30 10:00:00', 'RENTED'), (10, '2026-07-01 12:00:00', 'RETURNED'),
        (11, '2026-03-01 09:00:00', 'AVAILABLE'), (11, '2026-10-01 09:00:00', 'SOLD');
@@ -382,11 +382,11 @@ prog: [
   'Fordi redirect ikke virker med `@PostMapping`',
   'Fordi `showCar()` gemmer bilen i databasen',
   'Model-attributter lever kun i én request. Kalder man `showCar()` direkte, fyldes samme model op med bilens data, og `error` er der stadig.'],
- ['Controller', 'Hvad gør `@ModelAttribute("maxCarYear")` på metoden `getMaxCarYear()` i `CarController`?',
-  'Metoden kaldes før hver request i `CarController`, og resultatet lægges i modellen som `maxCarYear`',
-  'Den gemmer `maxCarYear` i databasen',
-  'Den binder et formularfelt ved navn `maxCarYear` til en `Car`',
-  'En metode med `@ModelAttribute` kører før alle handler-metoder i samme controller. Derfor kan `cars.html` og `car.html` bruge `${maxCarYear}` som max på årstal-feltet.'],
+ ['Controller', 'Hvorfor kalder `CarController` `model.addAttribute("maxCarYear", carService.getMaxCarYear())`, når den viser en bilformular?',
+  'For at sende det højeste tilladte bilår til Thymeleaf, også hvis en formular vises igen efter en fejl',
+  'For at gemme `maxCarYear` i databasen',
+  'For at binde et formularfelt ved navn `maxCarYear` til en `Car`',
+  '`CarService` beregner højeste tilladte år og validerer det ved oprettelse og redigering. `CarController` sender værdien til `cars.html` og `car.html`, som bruger `${maxCarYear}` til årsfeltets max-attribut.'],
  ['Controller', 'I `showCars(... @RequestParam(required = false) CarStatus status)`: hvad er `status`, når man åbner `/car/showCars` uden parameter?',
   '`null`, og så vises alle biler',
   'Den første værdi i enum, `AVAILABLE`',
@@ -1212,7 +1212,7 @@ else if (typeof exports === 'object'){
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const fmt = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');   // `kode` i quiztekster
-const STATUS = ['AVAILABLE', 'RENTED', 'RETURNED', 'UNDER_REPAIR', 'DAMAGED', 'SOLD', 'DISCHARGED'];
+const STATUS = ['AVAILABLE', 'RENTED', 'RETURNED', 'UNDER_REPAIR', 'SOLD', 'DISCHARGED'];
 const ERD_ORDER = ['contract', 'customer', 'car', 'car_status_log', 'damage_report', 'damage', 'user', 'location', 'zip_code'];
 const MODES = [{id: 'sql', name: 'SQL-træner'}, ...QUIZ_CATS];
 const KEY = 'sqltrainer-bilabonnement-v1';

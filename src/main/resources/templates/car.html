@@ -115,6 +115,26 @@
         <section class="panel" th:unless="${allCarContracts != null}">
             <h2 class="contract-empty-title">No contracts found</h2>
             <span class="profile-meta">The car is ready to be rented out.</span>
+        <section class="panel">
+            <h2>Status history</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Date and time</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="change : ${statusHistory}">
+                        <td th:text="${#temporals.format(change.changedAt, 'dd-MM-yyyy HH:mm:ss')}"></td>
+                        <td><span class="badge" th:classappend="|car-status-${change.status}|"
+                                  th:text="${change.status}"></span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(statusHistory)}">
+                        <td colspan="2">No status history yet.</td>
+                    </tr>
+                </tbody>
+            </table>
         </section>
     </div>
 
