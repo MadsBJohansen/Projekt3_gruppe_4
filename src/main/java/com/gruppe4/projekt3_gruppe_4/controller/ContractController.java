@@ -12,7 +12,6 @@ import com.gruppe4.projekt3_gruppe_4.service.LocationService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
@@ -146,20 +145,16 @@ public class ContractController {
 
     @PostMapping("/contract/updateContract")
     public String updateContract(@ModelAttribute("contractUpdate") Contract contract,
-                                 BindingResult bindingResult, Model model, HttpSession session) {
+                                 Model model, HttpSession session) {
         User user = (User) session.getAttribute("user");
         if (user == null) {
             return "redirect:/";
         }
-        if (bindingResult.hasFieldErrors("id") || contract.getId() <= 0) {
+        if (contract.getId() <= 0) {
             return "redirect:/contract/showContracts";
         }
         if (!user.hasRole(Role.DATA_REGISTRATION)) {
             model.addAttribute("error", "Only Data Registration can edit contracts.");
-            return showContract(contract.getId(), model, session);
-        }
-        if (bindingResult.hasErrors()) {
-            model.addAttribute("error", "Check the car, location, start date, and period.");
             return showContract(contract.getId(), model, session);
         }
 
