@@ -29,11 +29,11 @@
         </div>
 
         <div class="panel-actions">
-          <button class="btn btn-success" type="button" popovertarget="register-return" th:if="${canRegisterReturn}">Register return</button>
+          <button class="btn btn-success" type="button" popovertarget="register-return"  th:if="${canRegisterReturn}">Register return</button>
           <button class="btn" type="button" popovertarget="edit-contract" th:if="${canEditContract}">Edit contract</button>
 
           <form th:if="${canCancel}" th:action="@{/contract/cancelContract}" method="post"
-                onsubmit="return confirm('Cancel this contract?')">
+                onsubmit="return confirm('Do you want to proceed?')">
             <input type="hidden" name="id" th:value="${contract.id}">
             <button type="submit" class="btn btn-delete">Cancel contract</button>
           </form>
@@ -92,7 +92,8 @@
   </div>
 
   <div id="register-return" popover class="modal modal-sm" th:if="${canRegisterReturn}">
-    <form class="form" th:action="@{/contract/registerReturn}" method="post">
+    <form class="form" th:action="@{/contract/registerReturn}" method="post"
+          onsubmit="return confirm('Do you want to proceed?')">
       <input type="hidden" name="id" th:value="${contract.id}">
       <div>
         <h2>Register return</h2>
@@ -118,7 +119,7 @@
 
   <div id="edit-contract" popover class="modal modal-sm" th:if="${canEditContract}">
     <form class="form form-grid" th:object="${contract}" th:action="@{/contract/updateContract}"
-          method="post" onsubmit="return confirm('Keep updates?')">
+          method="post" onsubmit="return confirm('Do you want to proceed?')">
       <h2 class="span-all" th:text="'Edit contract: ' + ${contract.id}">Edit contract</h2>
 
       <input type="hidden" th:field="*{id}">
@@ -166,7 +167,7 @@
     </form>
 
     <form class="form" th:action="@{/contract/cancelContract}" method="post"
-          th:if="${canCancel}" onsubmit="return confirm('Cancel this contract?')">
+          th:if="${canCancel}" onsubmit="return confirm('Do you want to proceed?')">
       <input type="hidden" name="id" th:value="${contract.id}">
       <div class="form-actions">
         <button type="submit" class="btn btn-delete">Cancel contract</button>

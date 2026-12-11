@@ -28,12 +28,8 @@ public class StatisticsService {
         return carRepo.findCarsByStatus(status);
     }
 
-    public Map<CarStatus, Integer> getCarCountPerStatus() {
-        Map<CarStatus, Integer> result = new EnumMap<>(CarStatus.class);
-        for (CarStatus status : CarStatus.values()) {
-            result.put(status, carRepo.countCarsByStatus(status.name()));
-        }
-        return result;
+    public int getCarCountPerStatus(CarStatus status) {
+        return carRepo.countCarsByStatus(status.name());
     }
 
     public List<Car> getAllCars() {

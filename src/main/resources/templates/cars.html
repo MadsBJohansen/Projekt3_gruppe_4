@@ -63,7 +63,8 @@
             </section>
             <div id="create-car" th:attr="popover=${openCreateCar == true ? null : 'auto'}"
                 th:class="${openCreateCar == true ? 'modal-panel modal-lg modal-inline' : 'modal modal-lg'}">
-                <form class="form form-grid" th:action="@{/car/cars/create}" th:object="${car}" method="post">
+                <form class="form form-grid" th:action="@{/car/cars/create}" th:object="${car}" method="post"
+                      onsubmit="return confirm('Do you want to proceed?')">
                     <h2 class="span-all">New car</h2>
 
                     <p class="error span-all" th:if="${error != null and openCreateCar == true}" th:text="${error}"></p>

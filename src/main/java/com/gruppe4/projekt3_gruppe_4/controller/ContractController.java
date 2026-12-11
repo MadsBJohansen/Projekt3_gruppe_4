@@ -65,7 +65,7 @@ public class ContractController {
 
         model.addAttribute("contracts", contractService.findContractsOrderedByStatus());
         model.addAttribute("cars", carService.findAllCars());
-        model.addAttribute("customers", customerService.findAllCustomers());
+        model.addAttribute("customers", customerService.findAllActiveCustomers());
         model.addAttribute("contract", new Contract());
         model.addAttribute("locations", locationService.findAllLocations());
 
