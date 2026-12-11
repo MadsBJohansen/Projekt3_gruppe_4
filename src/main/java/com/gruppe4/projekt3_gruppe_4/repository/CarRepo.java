@@ -159,24 +159,7 @@ public class CarRepo {
                 ORDER BY car.id DESC
                 """;
 
-        return jdbcTemplate.query(sql, (resultSet, rowNum) -> {
-            Car car = new Car(
-                    resultSet.getInt("id"),
-                    resultSet.getString("vin"),
-                    resultSet.getString("trim_level"),
-                    resultSet.getInt("mileage"),
-                    resultSet.getBigDecimal("base_price"),
-                    resultSet.getBigDecimal("co2_emission"),
-                    resultSet.getString("license_plate"),
-                    resultSet.getInt("current_location_id"),
-                    resultSet.getString("brand"),
-                    resultSet.getString("model"),
-                    resultSet.getInt("year")
-            );
-
-            car.setStatus(resultSet.getString("status"));
-            return car;
-        });
+        return jdbcTemplate.query(sql, carRowMapper);
     }
 
         public List<Car> findCarsByStatus(String status) {
@@ -227,11 +210,14 @@ public class CarRepo {
                       WHERE status_history.car_id = car.id
                       ORDER BY status_history.changed_at DESC, status_history.id DESC
                       LIMIT 1
-                  )
                 """;
 
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, status);
-        return count != null ? count : 0;
+        if (count != null) {
+            return count;
+        } else {
+            return 0;
+        }
     }
 
     public List<Car> findAllCarContracts(int carId){
