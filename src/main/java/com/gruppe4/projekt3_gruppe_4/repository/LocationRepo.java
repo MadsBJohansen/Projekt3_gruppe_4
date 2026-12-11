@@ -30,4 +30,18 @@ public class LocationRepo {
         String sql = "SELECT * FROM location WHERE id = ?";
         return jdbcTemplate.queryForObject(sql, locationRowMapper ,id);
     }
+
+    public void createLocation(Location location){
+        String sql = """
+                INSERT INTO location (
+                    name, street_address, zip_code_id)
+                    VALUES (?, ?, ?)
+                """;
+        jdbcTemplate.update(
+                sql,
+                location.getName(),
+                location.getStreetAddress(),
+                location.getZipCodeId()
+        );
+    }
 }
