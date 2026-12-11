@@ -599,7 +599,10 @@ a {
 
 .car-history{
     padding-left: 10px;
-    cursor: pointer;
+}
+.car-history ol{
+    list-style: none;
+    padding-left: 0;
 }
 
 

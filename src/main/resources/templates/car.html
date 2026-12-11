@@ -78,6 +78,7 @@
                 </div>
             </div>
         </section>
+    </div>
 
         <a class="panel current-contract link-panel" th:if="${currentContract != null}"
            th:href="@{/contract/{id}/showContract(id=${currentContract.id})}">
@@ -95,49 +96,94 @@
             <span class="profile-meta">The car is ready to be rented out.</span>
         </section>
 
-        <br>
-        <div class="car-history" th:if="${allCarContracts != null}">
-            <details>
-                <summary>Contract history</summary>
-                <ol>
-                    <li th:each="contract : ${allCarContracts}">
-                        <a class="panel current-contract link-panel" th:if="${contract.carReturnDate != null}" th:href="@{/contract/{id}/showContract(id=${contract.id})}">
-                            <p class="eyebrow" th:text="'Contract ID: ' + ${contract.id}"></p>
-                            <h2 th:text="${contract.status} + ' ' + ${contract.carReturnDate}"></h2>
-                            <span class="profile-meta"
-                                  th:text="'Start date: ' + ${contract.startDate} + ' || ' + ${contract.period} + ' months'"></span>
-                        </a>
-                    </li>
-                </ol>
-            </details>
-            <h1></h1>
-        </div>
+<!--        <div class="car-history" th:if="${allCarContracts != null}">-->
+<!--            <details>-->
+<!--                <summary>Contract history</summary>-->
+<!--                <ol>-->
+<!--                    <li th:each="contract : ${allCarContracts}">-->
+<!--                        <a class="panel current-contract link-panel" th:if="${contract.carReturnDate != null}" th:href="@{/contract/{id}/showContract(id=${contract.id})}">-->
+<!--                            <p class="eyebrow" th:text="'Contract ID: ' + ${contract.id}"></p>-->
+<!--                            <h2 th:text="${contract.status} + ' ' + ${contract.carReturnDate}"></h2>-->
+<!--                            <span class="profile-meta"-->
+<!--                                  th:text="'Start date: ' + ${contract.startDate} + ' || ' + ${contract.period} + ' months'"></span>-->
+<!--                        </a>-->
+<!--                    </li>-->
+<!--                    <li class="panel" th:unless="${allCarContracts == null}">-->
+<!--                        <h2 class="contract-empty-title">No contracts found</h2>-->
+<!--                        <span class="profile-meta">The car is ready to be rented out.</span>-->
+<!--                    </li>-->
+<!--                </ol>-->
 
-        <section class="panel" th:unless="${allCarContracts != null}">
-            <h2 class="contract-empty-title">No contracts found</h2>
-            <span class="profile-meta">The car is ready to be rented out.</span>
-        <section class="panel">
-            <h2>Status history</h2>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Date and time</th>
-                        <th scope="col">Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="change : ${statusHistory}">
-                        <td th:text="${#temporals.format(change.changedAt, 'dd-MM-yyyy HH:mm:ss')}"></td>
-                        <td><span class="badge" th:classappend="|car-status-${change.status}|"
-                                  th:text="${change.status}"></span></td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(statusHistory)}">
-                        <td colspan="2">No status history yet.</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
+<!--            </details>-->
+<!--        </div>-->
+
+    <div class="car-history" th:if="${allCarContracts != null}">
+        <details>
+            <summary>Contract history</summary>
+            <ol>
+                <li>
+                    <div class="car-history">
+                        <table class="data-table">
+                            <thead>
+                            <tr>
+                                <th scope="col">Contract ID</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Start date</th>
+                                <th scope="col">Period</th>
+                                <th scope="col">Return date</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="contract : ${allCarContracts}" th:if="${contract.carReturnDate != null}">
+                                <td th:text="${contract.id}" ></td>
+                                <td th:text="${contract.status}"></td>
+                                <td th:text="${contract.startDate}"></td>
+                                <td th:text="${contract.period} + ' months'"></td>
+                                <td th:text="${contract.carReturnDate}"></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(allCarContracts)}">
+                                <td colspan="5">No contracts found. The car is ready to be rented out.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </li>
+            </ol>
+        </details>
     </div>
+
+    <div class="car-history" th:if="${statusHistory != null}">
+        <details>
+            <summary>Status history</summary>
+            <ol>
+                <li>
+                    <div class="car-history">
+                        <table class="data-table">
+                            <thead>
+                            <tr>
+                                <th scope="col">Date and time</th>
+                                <th scope="col">Status</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="change : ${statusHistory}">
+                                <td th:text="${#temporals.format(change.changedAt, 'dd-MM-yyyy HH:mm:ss')}"></td>
+                                <td><span class="badge" th:classappend="|car-status-${change.status}|"
+                                          th:text="${change.status}"></span></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(statusHistory)}">
+                                <td colspan="2">No status history yet.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </li>
+            </ol>
+
+        </details>
+    </div>
+
+
 
 
     <div id="edit-car" popover class="modal modal-lg" th:object="${car}">

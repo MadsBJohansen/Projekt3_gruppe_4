@@ -1,6 +1,7 @@
 package com.gruppe4.projekt3_gruppe_4.model;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class CarStatusChange {
     private final LocalDateTime changedAt;
@@ -13,6 +14,10 @@ public class CarStatusChange {
 
     public LocalDateTime getChangedAt() {
         return changedAt;
+    }
+
+    public String getFormattedChangedAt() {
+        return changedAt.format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss"));
     }
 
     public String getStatus() {
