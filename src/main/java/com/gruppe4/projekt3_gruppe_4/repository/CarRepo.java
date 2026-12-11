@@ -228,10 +228,11 @@ public class CarRepo {
                       FROM car_status_log AS status_history
                       WHERE status_history.car_id = car.id
                       ORDER BY status_history.changed_at DESC, status_history.id DESC
-                      LIMIT 1
+                      LIMIT 1)
                 """;
 
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, status);
+
         if (count != null) {
             return count;
         } else {
