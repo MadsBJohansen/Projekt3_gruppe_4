@@ -2,6 +2,7 @@ package com.gruppe4.projekt3_gruppe_4.service;
 
 import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
 import com.gruppe4.projekt3_gruppe_4.model.Car;
+import com.gruppe4.projekt3_gruppe_4.model.CarStatusChange;
 import com.gruppe4.projekt3_gruppe_4.repository.CarRepo;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -51,6 +52,10 @@ public class CarService {
         Car car = carRepo.findById(id);
         if (car == null) throw new IllegalArgumentException("Car not found");
         return car;
+    }
+
+    public List<CarStatusChange> findStatusHistory(int carId) {
+        return carRepo.findStatusHistory(carId);
     }
 
     public String getCurrentStatus(int carId) {

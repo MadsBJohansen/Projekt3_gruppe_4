@@ -1,12 +1,14 @@
 package com.gruppe4.projekt3_gruppe_4.repository;
 
 import com.gruppe4.projekt3_gruppe_4.model.Car;
+import com.gruppe4.projekt3_gruppe_4.model.CarStatusChange;
 import com.gruppe4.projekt3_gruppe_4.model.Location;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -25,6 +27,12 @@ public class CarRepo {
                     rs.getString("brand"),
                     rs.getString("model"),
                     rs.getInt("year")));
+
+    private final RowMapper<CarStatusChange> statusChangeRowMapper = (rs, rowNum) ->
+            new CarStatusChange(
+                    rs.getObject("changed_at", LocalDateTime.class),
+                    rs.getString("status")
+            );
 
     public CarRepo(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -182,6 +190,17 @@ public class CarRepo {
                 car.setStatus(status);
             }
             return cars;
+    }
+
+    public List<CarStatusChange> findStatusHistory(int carId) {
+        String sql = """
+                SELECT changed_at, status
+                FROM car_status_log
+                WHERE car_id = ?
+                ORDER BY changed_at, id
+                """;
+
+        return jdbcTemplate.query(sql, statusChangeRowMapper, carId);
     }
 
     public String findCurrentStatus(int carId) {

@@ -70,6 +70,7 @@ public class CarController {
             model.addAttribute("canRemove", carService.canRemove(carId));
             model.addAttribute("car", car);
             model.addAttribute("currentCarStatus", carService.getCurrentStatus(carId));
+            model.addAttribute("statusHistory", carService.findStatusHistory(carId));
             model.addAttribute("locations", locationService.findAllLocations());
             model.addAttribute("maxCarYear", carService.getMaxCarYear());
             return "car";
