@@ -71,6 +71,7 @@ public class CarController {
             model.addAttribute("currentCarStatus", carService.getCurrentStatus(carId));
             model.addAttribute("statusHistory", carService.findStatusHistory(carId));
             model.addAttribute("locations", locationService.findAllLocations());
+            model.addAttribute("allCarContracts", contractService.findAllCarContracts(carId));
             model.addAttribute("maxCarYear", carService.getMaxCarYear());
             return "car";
         } catch (IllegalArgumentException e) {
@@ -164,10 +165,11 @@ public class CarController {
 
     private String showCreateCarError(Model model, String message) {
         model.addAttribute("error", message);
-        model.addAttribute("openCreateCar", true);
+        model.addAttribute( "openCreateCar", true);
         model.addAttribute("locations", locationService.findAllLocations());
         model.addAttribute("cars", carService.findAllCars());
         model.addAttribute("maxCarYear", carService.getMaxCarYear());
         return "cars";
     }
+
 }
