@@ -597,6 +597,11 @@ a {
     opacity: 0.4;
 }
 
+.car-history{
+    padding-left: 10px;
+    cursor: pointer;
+}
+
 
 /* =========================================
    13. Customer and user (customer.html, user.html)

@@ -1,6 +1,7 @@
 package com.gruppe4.projekt3_gruppe_4.repository;
 
 
+import com.gruppe4.projekt3_gruppe_4.model.Car;
 import com.gruppe4.projekt3_gruppe_4.model.Contract;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -185,5 +186,10 @@ public class ContractRepo {
                 contract.getPeriod(),
                 contract.getMonthlyPrice(),
                 contract.getId());
+    }
+
+    public List<Contract> findAllCarContracts(int carId){
+        String sql = "SELECT * FROM contract WHERE car_id = ?";
+        return jdbcTemplate.query(sql, contractRowMapper, carId);
     }
 }

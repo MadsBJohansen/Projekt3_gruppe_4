@@ -94,6 +94,28 @@
             <h2 class="contract-empty-title">No active contract</h2>
             <span class="profile-meta">The car is ready to be rented out.</span>
         </section>
+
+        <br>
+        <div class="car-history" th:if="${allCarContracts != null}">
+            <details>
+                <summary>Contract history</summary>
+                <ol>
+                    <li th:each="contract : ${allCarContracts}">
+                        <a class="panel current-contract link-panel" th:if="${contract.carReturnDate != null}" th:href="@{/contract/{id}/showContract(id=${contract.id})}">
+                            <p class="eyebrow" th:text="'Contract ID: ' + ${contract.id}"></p>
+                            <h2 th:text="${contract.status} + ' ' + ${contract.carReturnDate}"></h2>
+                            <span class="profile-meta"
+                                  th:text="'Start date: ' + ${contract.startDate} + ' || ' + ${contract.period} + ' months'"></span>
+                        </a>
+                    </li>
+                </ol>
+            </details>
+        </div>
+
+        <section class="panel" th:unless="${allCarContracts != null}">
+            <h2 class="contract-empty-title">No contracts found</h2>
+            <span class="profile-meta">The car is ready to be rented out.</span>
+        </section>
     </div>
 
 

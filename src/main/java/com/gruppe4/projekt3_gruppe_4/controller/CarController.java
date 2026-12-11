@@ -76,6 +76,7 @@ public class CarController {
             model.addAttribute("car", car);
             model.addAttribute("currentCarStatus", carService.getCurrentStatus(carId));
             model.addAttribute("locations", locationService.findAllLocations());
+            model.addAttribute("allCarContracts", contractService.findAllCarContracts(carId));
             return "car";
         } catch (IllegalArgumentException e) {
             return "redirect:/car/showCars";
@@ -174,9 +175,10 @@ public class CarController {
 
     private String showCreateCarError(Model model, String message) {
         model.addAttribute("error", message);
-        model.addAttribute("openCreateCar", true);
+        model.addAttribute( "openCreateCar", true);
         model.addAttribute("locations", locationService.findAllLocations());
         model.addAttribute("cars", carService.findAllCars());
         return "cars";
     }
+
 }

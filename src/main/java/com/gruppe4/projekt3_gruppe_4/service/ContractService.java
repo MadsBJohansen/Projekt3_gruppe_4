@@ -357,5 +357,9 @@ public class ContractService {
         }
         return findById(currentId);
     }
+
+    public List<Contract> findAllCarContracts(int carId){
+        return contractRepo.findAllCarContracts(carId);
+    }
 }
 

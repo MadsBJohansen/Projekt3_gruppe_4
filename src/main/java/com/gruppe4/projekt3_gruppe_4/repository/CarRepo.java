@@ -234,12 +234,4 @@ public class CarRepo {
         return count != null ? count : 0;
     }
 
-    public List<Car> findAllCarContracts(int carId){
-        String sql = """
-                SELECT *
-                FROM contract
-                WHERE car_id = ?
-                """;
-        return jdbcTemplate.query(sql, carRowMapper, carId);
-    }
 }
