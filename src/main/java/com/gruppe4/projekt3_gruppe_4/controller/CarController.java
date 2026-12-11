@@ -9,7 +9,6 @@ import com.gruppe4.projekt3_gruppe_4.service.*;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -143,7 +142,6 @@ public class CarController {
     @PostMapping("/car/cars/create")
     public String createCar(
             @ModelAttribute("car") Car car,
-            BindingResult bindingResult,
             Model model,
             HttpSession session) {
         User user = (User) session.getAttribute("user");
@@ -153,11 +151,6 @@ public class CarController {
         if (!user.hasRole(Role.DATA_REGISTRATION)) {
             model.addAttribute("error", "Only Data Registration can add new cars");
             return showCars(model, session, null);
-        }
-
-        if (bindingResult.hasErrors()) {
-            return showCreateCarError(model,
-                    "Enter valid numbers for mileage, price, CO2 emission, and year.");
         }
 
         try {
