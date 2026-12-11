@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SQL-træner – Bilabonnement</title>
-<meta name="claude:search" content="Interaktiv SQL-træner til Bilabonnement-projektets database med tabellerne customer, car, contract, car_status_log, damage_report, damage, user, location og zip_code. Man løser opgaver fra simple SELECT-forespørgsler over JOIN, GROUP BY og subqueries til INSERT, UPDATE og DELETE, og svaret tjekkes automatisk mod en løsning. Ser ud som Bilabonnement-systemets egen side med hvid topbar, faner, hvide paneler og runde blå knapper.">
+<meta name="claude:search" content="Eksamenstræner til Bilabonnement-projektet: SQL-opgaver på projektets egen database med automatisk tjek, plus quizzer med tre svarmuligheder om projektets kode, systemudvikling og IT og forretningsudvikling. Ser ud som Bilabonnement-systemets egen side med hvid topbar, faner, hvide paneler, runde blå knapper og et ERD-skema under opgaverne.">
 <style>
 /* VOICE: samme rolige forretningssystem som jeres Spring Boot-side (style.css)
-   IDEA: træneren er en ekstra fane i Bilabonnement-systemet
-   PICTURE: editoren og resultatet i data-table-stil er selve billedet
+   IDEA: træneren er en ekstra afdeling i Bilabonnement-systemet, med faner som jeres menu
+   PICTURE: editoren/quizkortet er selve billedet; ERD'et ligger som et gitter af tabelkort under
    COLOUR and TYPE: --primary-color #2f6bc4, grå #f0f1f3 baggrund, hvide paneler; system-ui, monospace til SQL
-   LAYOUT: topbar + faner pr. niveau | opgaveliste · editor · skema i paneler; stables under 1100px/760px */
+   LAYOUT: topbar med faner | venstre liste · hovedpanel, ERD under hovedpanelet; stables under 900px */
 :root{color-scheme:light;--primary-color:#2f6bc4;--background-color:#f0f1f3;--surface-color:#fff;--text-color:#1f2937;--border-color:#d5d9dd;--muted-color:#556b82;--border-radius:60px;--success-color:#15803d;--success-bg:#dcfce7;--info-color:#1d4ed8;--info-bg:#dbeafe;--warning-color:#7a3e0e;--warning-bg:#fdf1e7;--dark-gray:#374151;--input-border-color:#c7ccd1;--divider-color:#e5e7eb;--hover-color:#f5f8fd}
 :root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -26,47 +26,53 @@ button,select{font:inherit}
 <body>
 
 <style>
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap;min-height:48px;padding:10px 24px 0;background:var(--surface-color);border-bottom:1px solid var(--border-color)}
-.logo{display:flex;align-items:center;gap:4px;padding:4px 8px 10px}
+.topbar{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;min-height:48px;padding:10px 24px 0;background:var(--surface-color);border-bottom:1px solid var(--border-color)}
+.logo{display:flex;align-items:center;gap:4px;padding:4px 8px 10px;text-decoration:none}
 .brand{font-size:13px;font-weight:500;color:#1d1d1f;padding-left:4px}
 .tabs{overflow-x:auto;flex:1 1 auto}
-.tabs ul{display:flex;gap:32px;list-style:none;margin:0;padding:0 4px}.tabs li{flex:none}
+.tabs ul{display:flex;gap:32px;list-style:none;margin:0;padding:0 4px}
+.tabs li{flex:none}
 .tabs button{display:block;padding:14px 4px;border:0;background:none;color:var(--dark-gray);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;font-size:16px}
+.tabs button small{color:var(--muted-color);font-size:12px}
 .tabs button[aria-current=true]{color:var(--primary-color);border-bottom-color:var(--primary-color)}
 .tabs button:hover{color:var(--primary-color)}
 .badge{padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--info-bg);color:var(--info-color)}
 .car-status-AVAILABLE{background:var(--success-bg);color:var(--success-color)}
 .car-status-RENTED{background:var(--info-bg);color:var(--info-color)}
-.car-status-RETURNED,.car-status-UNDER_REPAIR{background:var(--warning-bg);color:var(--warning-color)}
+.car-status-RETURNED,.car-status-DAMAGED,.car-status-UNDER_REPAIR{background:var(--warning-bg);color:var(--warning-color)}
 .car-status-SOLD,.car-status-DISCHARGED{background:var(--dark-gray);color:#fff}
 </style>
 <header class="topbar">
-    <a class="logo" href="/" style="text-decoration:none">
+  <a class="logo" href="/" id="logo">
     <svg viewBox="10 24 186 60" height="32" width="99" fill="#1d1d1f" aria-hidden="true"><path fill-rule="evenodd" d="M21 50 C42 38 62 31 94 31 C132 31 162 43 187 57 C192 60 192 68 186 70 L161 70 A15 15 0 0 0 131 70 L69 70 A15 15 0 0 0 39 70 L24 70 C20 70 18 68 18 65 L18 54 C18 52 19 51 21 50 Z M56 46 C72 38 86 35.5 102 35.5 C122 35.5 142 41 160 50 C126 46 90 45 56 46 Z"/><circle cx="54" cy="70" r="11"/><circle cx="146" cy="70" r="11"/></svg>
     <span class="brand">Bilabonnement</span>
   </a>
-  <nav class="tabs" aria-label="Niveauer"><ul id="tabs"></ul></nav>
+  <nav class="tabs" aria-label="Træning"><ul id="tabs"></ul></nav>
 </header>
 
 <style>
 .page{padding:30px clamp(16px,4vw,70px);display:flex;flex-direction:column;gap:24px}
 .page-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:0 8px}
-.page-header p{margin:4px 0 0;color:var(--muted-color);font-size:14px}
-.grid{display:grid;grid-template-columns:240px minmax(0,1fr) 300px;gap:24px;align-items:start}
+.page-header p{margin:4px 0 0;color:var(--muted-color);font-size:14px;max-width:80ch}
+.grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;align-items:start}
 .panel{background:var(--surface-color);border:1px solid var(--border-color);border-radius:8px;padding:20px 24px}
-.list{padding:12px 0}
-.list h2{padding:6px 20px 4px;font-size:14px;color:var(--muted-color);margin:0}
-.list button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:9px 20px;font-size:15px;color:var(--text-color);cursor:pointer;min-height:42px}
+.list{padding:12px 0;overflow:auto;height:0;min-height:100%}
+#sqlView{min-height:540px}
+.schema{grid-column:1/-1}
+.list h2{padding:12px 20px 4px;font-size:13px;color:var(--muted-color);margin:0;font-weight:600}
+.list button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 20px;font-size:15px;color:var(--text-color);cursor:pointer;min-height:40px}
 .list button:hover{background:var(--hover-color)}
 .list button[aria-current=true]{background:var(--info-bg);color:var(--info-color);font-weight:600;box-shadow:inset 3px 0 var(--primary-color)}
+.list button .n{margin-left:auto;font-size:13px;color:var(--muted-color);font-weight:400;white-space:nowrap}
+.list .reset{margin:12px 20px 4px;width:auto;min-height:36px;border:1px solid var(--border-color);border-radius:999px;justify-content:center;font-size:14px}
 .dot{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--input-border-color);display:grid;place-items:center;font-size:12px;color:#fff}
 .dot.ok{background:var(--success-color);border-color:var(--success-color)}
-@media(max-width:1100px){.grid{grid-template-columns:220px minmax(0,1fr)}.schema{grid-column:1/-1}}
-@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.list{display:flex;overflow-x:auto;padding:8px}.list h2{display:none}.list button{flex:none;width:auto;border-radius:999px;padding:8px 14px}.list button[aria-current=true]{box-shadow:none}}
+.dot.bad{background:#b42318;border-color:#b42318}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}#sqlView{min-height:0}.list{height:auto;min-height:0;display:flex;overflow-x:auto;padding:8px;grid-row:auto}.list h2,.list .reset{display:none}.list button{flex:none;width:auto;border-radius:999px;padding:8px 14px}.list button[aria-current=true]{box-shadow:none}.list button .n{margin-left:6px}}
 </style>
 <main class="page">
   <div class="page-header">
-    <div><h1>SQL-træner</h1><p>Opgaver på jeres 9 tabeller fra <span class="mono">createDB.sql</span> – data fra <span class="mono">initData.sql</span> plus lidt ekstra øvedata.</p></div>
+    <div><h1 id="pageTitle">SQL-træner</h1><p id="pageIntro"></p></div>
     <span class="badge" id="prog" aria-live="polite">Indlæser SQLite …</span>
   </div>
   <div class="grid">
@@ -74,21 +80,21 @@ button,select{font:inherit}
 
 <style>
 .meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--muted-color);margin-bottom:12px}
-#title{font-size:26px;margin:0 0 8px}
+#title,#qText{font-size:24px;margin:0 0 8px;line-height:1.3}
 #task{max-width:72ch;margin:0 0 18px;line-height:1.55}
-#task code,.box code{background:var(--background-color);padding:1px 6px;border-radius:4px;font-size:.88em}
+#task code,.box code,#qText code,.opt code{background:var(--background-color);padding:1px 6px;border-radius:4px;font-size:.88em}
 .ed{border:1px solid var(--input-border-color);border-radius:8px;overflow:hidden;background:#fbfbfc}
 .ed:focus-within{outline:1px solid var(--primary-color);border-color:var(--primary-color)}
-textarea{display:block;width:100%;min-height:180px;resize:vertical;border:0;background:transparent;color:var(--text-color);font-size:15px;line-height:1.6;padding:14px 16px;tab-size:4}
+textarea{display:block;width:100%;min-height:170px;resize:vertical;border:0;background:transparent;color:var(--text-color);font-size:15px;line-height:1.6;padding:14px 16px;tab-size:4}
 textarea:focus{outline:none}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border:none;border-radius:var(--border-radius);background:var(--primary-color);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
 .btn:hover{background:#24549c}
-.btn:disabled{opacity:.5;cursor:default}
+.btn:disabled{opacity:.45;cursor:default}
 .btn-secondary{background:var(--surface-color);color:var(--text-color);border:1px solid var(--border-color)}
 .btn-secondary:hover{background:var(--background-color)}
 .kbd{margin-left:auto;font-size:13px;color:var(--muted-color)}
-.box{margin-top:16px;padding:14px 18px;border-radius:8px;border:1px solid var(--border-color);background:var(--hover-color);font-size:15px}
+.box{margin-top:16px;padding:14px 18px;border-radius:8px;border:1px solid var(--border-color);background:var(--hover-color);font-size:15px;line-height:1.55}
 .box pre{margin:8px 0 0;white-space:pre-wrap;font-size:14px}
 #verdict{margin-top:16px;padding:10px 16px;border:1px solid;border-radius:var(--border-radius);font-size:15px;font-weight:600;display:none;align-items:center;gap:12px}
 #verdict::before{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;border:1.5px solid currentColor;border-radius:50%;font-size:12px;font-weight:700}
@@ -107,23 +113,14 @@ textarea:focus{outline:none}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
 td.null{color:var(--muted-color);font-style:italic}
 .cnt{font-size:13px;color:var(--muted-color);margin:8px 4px 0}
-.training-progress{display:grid;gap:8px;margin:0 0 18px;padding:12px 14px;border:1px solid var(--border-color);border-radius:10px;background:var(--info-bg)}
-.training-progress div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:14px}
-.training-progress progress{width:100%;height:12px;accent-color:var(--primary-color)}
-#next-exercise{min-height:44px}
 </style>
-  <section class="panel">
+  <section class="panel" id="sqlView">
     <div class="meta"><span class="badge" id="lvl">–</span><span id="tables"></span></div>
     <h2 id="title">Indlæser …</h2>
-    <section class="training-progress" aria-label="Din fremgang">
-      <div><strong id="points">0 XP</strong><span id="milestone"></span></div>
-      <progress id="training-progress" value="0" aria-label="Løste SQL-opgaver"></progress>
-    </section>
     <p id="task"></p>
     <div class="ed"><textarea id="sql" spellcheck="false" aria-label="SQL-editor" placeholder="Skriv din SQL her …"></textarea></div>
     <div class="bar">
       <button class="btn" id="run" disabled>Kør og tjek</button>
-      <button class="btn btn-secondary" id="next-exercise" hidden>Næste uløste opgave</button>
       <button class="btn btn-secondary" id="hint">Hint</button>
       <button class="btn btn-secondary" id="sol">Vis løsning</button>
       <button class="btn btn-secondary" id="exp" hidden>Vis forventet resultat</button>
@@ -137,40 +134,82 @@ td.null{color:var(--muted-color);font-style:italic}
   </section>
 
 <style>
-.schema .sub{font-size:13px;color:var(--muted-color);margin:-8px 0 14px}
-.t{border:1px solid var(--border-color);border-radius:8px;margin-bottom:10px;overflow:hidden;font-size:13px}
-.t .tn{display:block;width:100%;text-align:left;background:#f7f8f9;color:var(--text-color);border:0;border-bottom:1px solid var(--border-color);padding:8px 12px;font-weight:600;cursor:pointer;min-height:36px}
+.opts{display:grid;gap:10px;margin:18px 0 0}
+.opt{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;padding:14px 18px;border:1px solid var(--border-color);border-radius:10px;background:var(--surface-color);color:var(--text-color);font-size:16px;line-height:1.45;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--primary-color);background:var(--hover-color)}
+.opt:disabled{cursor:default}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--background-color);font-weight:700;font-size:14px}
+.opt.right{border-color:var(--success-color);background:var(--success-bg)}
+.opt.right .k{background:var(--success-color);color:#fff}
+.opt.wrong{border-color:#b42318;background:#fee2e2}
+.opt.wrong .k{background:#b42318;color:#fff}
+.qbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.done{text-align:center;padding:24px 8px}
+.done b{display:block;font-size:44px;color:var(--primary-color);line-height:1.1}
+</style>
+  <section class="panel" id="quizView" hidden>
+    <div class="meta"><span class="badge" id="qTopic">–</span><span id="qCount"></span></div>
+    <h2 id="qText"></h2>
+    <div class="opts" id="qOpts" role="group" aria-label="Svarmuligheder"></div>
+    <div id="qExplain" class="box" hidden aria-live="polite"></div>
+    <div class="qbar">
+      <button class="btn btn-secondary" id="qPrev">Forrige</button>
+      <button class="btn" id="qNext">Næste</button>
+      <span class="kbd">Tast 1–3 for at svare · Enter for næste</span>
+    </div>
+  </section>
+
+<style>
+.schema h2{margin-bottom:4px}
+.schema .sub{font-size:13px;color:var(--muted-color);margin:0 0 16px}
+.erdwrap{overflow-x:auto;padding-bottom:6px}
+.erd{position:relative;display:grid;grid-template-columns:repeat(4,minmax(225px,1fr));column-gap:clamp(56px,6vw,110px);row-gap:56px;align-items:start;min-width:1080px;padding:6px}
+.erd>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.erd .rel{stroke:var(--muted-color);stroke-width:1.5;fill:none}
+.erd .hit{stroke:transparent;stroke-width:12;fill:none;pointer-events:stroke}
+.erd .hit:hover+.rel,.erd g:hover .rel{stroke:var(--primary-color);stroke-width:2.5}
+.erd .dotc{fill:#fff}
+.t{position:relative;z-index:1;background:var(--surface-color);border:1px solid var(--border-color);border-radius:8px;overflow:hidden;font-size:13px;box-shadow:0 1px 2px rgb(0 0 0 / 5%)}
+.t .tn{display:flex;justify-content:space-between;width:100%;text-align:left;background:#f7f8f9;color:var(--text-color);border:0;border-bottom:1px solid var(--border-color);padding:8px 12px;font-weight:700;cursor:pointer;min-height:36px;font-family:inherit}
+.t .tn span{font-weight:400;color:var(--muted-color)}
 .t .tn:hover{color:var(--primary-color)}
 .t .c{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;padding:4px 12px;border-top:1px solid var(--divider-color);cursor:pointer}
 .t .c:first-of-type{border-top:0}
 .t .c:hover{background:var(--hover-color)}
-.t .c span:last-child{color:var(--muted-color);text-align:right;margin-left:auto}
+.t .c span:last-child{color:var(--muted-color);margin-left:auto}
+.legend{position:relative;z-index:1;font-family:system-ui,sans-serif;font-size:13px;color:var(--muted-color);align-self:center}
+.legend b{display:block;color:var(--text-color);margin-bottom:6px}
+.legend div{display:flex;align-items:center;gap:10px;min-height:28px}
+.legend svg{flex:none;overflow:visible}
 .pk{color:var(--primary-color);font-weight:700}.fk{color:var(--warning-color);font-weight:700}
-.notes{font-size:13px;color:var(--muted-color);margin-top:12px;border-top:1px solid var(--divider-color);padding-top:10px}
-.notes summary{cursor:pointer;color:var(--text-color);font-weight:600;min-height:32px;display:flex;align-items:center}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 24px;margin-top:16px;border-top:1px solid var(--divider-color);padding-top:6px}
+.notes details{font-size:13px;color:var(--muted-color)}
+.notes summary{cursor:pointer;color:var(--text-color);font-weight:600;min-height:36px;display:flex;align-items:center}
 .notes pre{background:#fbfbfc;border:1px solid var(--border-color);border-radius:6px;padding:10px;overflow:auto;max-height:360px;font-size:12px;color:var(--text-color)}
-.notes ul{padding-left:18px;margin:8px 0}
+.notes ul{padding-left:18px;margin:6px 0}
 </style>
-  <aside class="panel schema" aria-label="Databaseskema">
-    <h2>Skema</h2>
-    <p class="sub">Klik på en tabel eller kolonne for at indsætte navnet. <span class="pk">PK</span> primærnøgle, <span class="fk">FK</span> fremmednøgle.</p>
-    <div id="schema" class="mono"></div>
-    <details class="notes"><summary>Forskelle fra MySQL</summary>
-      <p>Træneren kører SQLite i browseren. Det meste MySQL virker, og disse bliver oversat for dig: <code>CONCAT</code>, <code>DATE_ADD(x, INTERVAL n MONTH)</code>, <code>DATE_SUB</code>, <code>CURDATE()</code>, <code>NOW()</code>, <code>YEAR()</code>, <code>MONTH()</code>, <code>DATEDIFF()</code>, <code>LAST_INSERT_ID()</code>, <code>USE …;</code> og <code>FOR UPDATE</code>.</p>
-      <ul><li>Tekst sammenlignes med store/små bogstaver ('fiat' ≠ 'Fiat'). I MySQL er de ens.</li><li><code>5/2</code> giver 2 her, 2.5 i MySQL.</li><li>Fejlbeskeder er SQLite's.</li></ul>
-    </details>
-    <details class="notes"><summary>Ekstra øvedata (ikke i initData.sql)</summary>
-      <ul><li>location 2 (Aarhus), kunde 7 uden kontrakter, bil 11 (solgt), bruger 6 (inaktiv)</li><li>kontrakt 8–10 returneret, kontrakt 11 annulleret</li><li>skaderapport 1–2 med 5 skader, ekstra rækker i car_status_log</li></ul>
-    </details>
-    <details class="notes"><summary>createDB.sql (original)</summary><pre id="ddl"></pre></details>
-  </aside>
+  <section class="panel schema" id="schemaPanel" aria-label="Databaseskema">
+    <h2>ERD – jeres database</h2>
+    <p class="sub">Hver linje er en fremmednøgle med crow's foot-notation. Hold musen over en linje for at se nøglen. Klik på en tabel eller kolonne for at indsætte navnet i editoren.</p>
+    <div class="erdwrap"><div id="schema" class="erd mono"></div></div>
+    <div class="notes">
+      <details><summary>Forskelle fra MySQL</summary>
+        <p>Træneren kører SQLite i browseren. Disse bliver oversat for dig: <code>CONCAT</code>, <code>DATE_ADD(x, INTERVAL n MONTH)</code>, <code>DATE_SUB</code>, <code>CURDATE()</code>, <code>NOW()</code>, <code>YEAR()</code>, <code>MONTH()</code>, <code>DATEDIFF()</code>, <code>LAST_INSERT_ID()</code>, <code>USE …;</code> og <code>FOR UPDATE</code>.</p>
+        <ul><li>Tekst sammenlignes med store/små bogstaver ('fiat' ≠ 'Fiat'). I MySQL er de ens.</li><li><code>5/2</code> giver 2 her, 2.5 i MySQL.</li><li>Fejlbeskeder er SQLite's.</li></ul>
+      </details>
+      <details><summary>Ekstra øvedata (ikke i initData.sql)</summary>
+        <ul><li>location 2 (Aarhus), kunde 7 uden kontrakter, bil 11 (solgt), brugeren ida (inaktiv)</li><li>kontrakt 8–10 returneret, kontrakt 11 annulleret</li><li>skaderapport 1–2 med 5 skader, ekstra rækker i car_status_log</li></ul>
+      </details>
+      <details><summary>createDB.sql (original)</summary><pre id="ddl"></pre></details>
+    </div>
+  </section>
   </div>
 </main>
 
 <script>
 // ---------- data: schema + seed (injected from the repo) ----------
 const CREATE_DB = "DROP DATABASE IF EXISTS projekt3_gruppe_4_db;\nCREATE DATABASE projekt3_gruppe_4_db;\nUSE projekt3_gruppe_4_db;\n\nCREATE TABLE user\n(\n    id       \t\tINT \t\t\tAUTO_INCREMENT PRIMARY KEY,\n    first_name    \tVARCHAR(50) \tNOT NULL,\n    last_name     \tVARCHAR(50) \tNOT NULL,\n    username      \tVARCHAR(50)\tNOT NULL UNIQUE,\n    password_hash \tVARCHAR(255) \tNOT NULL,\n    role\t\t\tVARCHAR(30) \tNOT NULL,\n    active          BOOLEAN         NOT NULL DEFAULT TRUE\n);\n\nCREATE TABLE zip_code\n(\n    id \t\t\tINT \t\t\tAUTO_INCREMENT PRIMARY KEY,\n    zip_code    \t\tCHAR(4)     \t\tNOT NULL UNIQUE,\n    city        \t\tVARCHAR(50) \tNOT NULL\n);\n\nCREATE TABLE location\n(\n    id   \t\t\tINT \t\t\tAUTO_INCREMENT PRIMARY KEY,\n    name           \t\tVARCHAR(100) \tNOT NULL,\n    street_address \tVARCHAR(100) \tNOT NULL,\n    zip_code_id\t\tINT          \t\tNOT NULL,\n\n    CONSTRAINT fk_location_zip_code\n        FOREIGN KEY (zip_code_id) REFERENCES zip_code (id)\n);\n\nCREATE TABLE customer\n(\n    id    \t\t\tINT \t\t\tAUTO_INCREMENT PRIMARY KEY,\n    first_name    \tVARCHAR(50)  \tNOT NULL,\n    last_name   \t\tVARCHAR(50)  \tNOT NULL,\n    email          \t\tVARCHAR(255) \tNOT NULL UNIQUE,\n    phone_number   \tVARCHAR(20)  \tNOT NULL,\n    street_address \tVARCHAR(255) \tNOT NULL,\n    zip_code_id    \tINT          \t\tNOT NULL,\n\n    CONSTRAINT fk_customer_zip_code\n        FOREIGN KEY (zip_code_id) REFERENCES zip_code (id)\n);\n\nCREATE TABLE car\n(\n    id              \t\tINT \t\t\tAUTO_INCREMENT PRIMARY KEY,\n    vin \t\t\t        VARCHAR(17) \tNOT NULL UNIQUE,\n    trim_level          \tVARCHAR(50)    \tNOT NULL,\n    mileage \t\t        INT        \t    NOT NULL,\n    base_price          \tDECIMAL(10, 2) \tNOT NULL,\n    co2_emission     \t    DECIMAL(5, 1)\tNOT NULL,\n    license_plate      \t    VARCHAR(7)  \tNOT NULL UNIQUE,\n    current_location_id\t    INT          \tNOT NULL,\n    brand           \t\tVARCHAR(50)    \tNOT NULL,\n    model           \t    VARCHAR(50)    \tNOT NULL,\n    year            \t\tYEAR          \tNOT NULL,\n\n\n    CONSTRAINT fk_car_current_location_id\n        FOREIGN KEY (current_location_id) REFERENCES location (id),\n    CONSTRAINT chk_car_base_price\n        CHECK (base_price > 0),\n    CONSTRAINT chk_car_mileage\n        CHECK (mileage >= 0),\n    CONSTRAINT chk_car_co2_emission\n        CHECK (co2_emission >= 0),\n    CONSTRAINT chk_car_vin\n        CHECK (CHAR_LENGTH(vin) = 17)\n\n);\n\nCREATE TABLE car_status_log\n(\n    id \t\t\tINT \t\t\tAUTO_INCREMENT PRIMARY KEY,\n    car_id            \tINT         \t\tNOT NULL,\n    changed_at        \tDATETIME    \t\tNOT NULL DEFAULT CURRENT_TIMESTAMP,\n    status        \t\tVARCHAR(30) \tNOT NULL,\n\n    CONSTRAINT fk_car_status_log_car FOREIGN KEY (car_id) REFERENCES car (id)\n\n);\n\nCREATE TABLE contract\n(\n    id    \t\t\t        INT \t\t\tAUTO_INCREMENT PRIMARY KEY,\n    customer_id   \t        INT  \t\t\tNOT NULL,\n    car_id         \t\t    INT  \t\t\tNOT NULL,\n    location_id     \t    INT  \t\t\tNOT NULL,\n    user_id         \t    INT  \t\t\tNOT NULL,\n    start_date      \t    DATE \t\t\tNOT NULL,\n    car_return_date \t    DATE,\n    return_mileage \t        INT,\n    canceled_at     \t    DATETIME,\n    period\t \t            INT  \t\t\tNOT NULL,\n    monthly_price\t        DECIMAL(10,2)\tNOT NULL,\n\n    CONSTRAINT fk_contract_customer_id\n        FOREIGN KEY(customer_id) REFERENCES customer(id),\n    CONSTRAINT fk_contract_car_id\n        FOREIGN KEY(car_id) REFERENCES car(id),\n    CONSTRAINT fk_contract_location_id\n        FOREIGN KEY(location_id) REFERENCES location(id),\n    CONSTRAINT fk_contract_user_id\n        FOREIGN KEY(user_id) REFERENCES user(id),\n    CONSTRAINT chk_contract_period\n        CHECK(period = 3 OR period = 6 OR period = 12),\n    CONSTRAINT chk_contract_monthly_price\n        CHECK(monthly_price >= 0)\n\n);\n\nCREATE TABLE damage_report\n(\n    id \t\t\tINT \t\t\tAUTO_INCREMENT PRIMARY KEY,\n    contract_id    \tINT  \t\t\tNOT NULL UNIQUE,\n    user_id          \tINT  \t\t\tNOT NULL,\n    date     \t \tDATE \t\t\tNOT NULL,\n    finished BOOLEAN                NOT NULL DEFAULT FALSE,\n\n    FOREIGN KEY (contract_id) REFERENCES contract (id),\n    FOREIGN KEY (user_id) REFERENCES user (id)\n);\n\nCREATE TABLE damage\n(\n    id        \t\tINT \t\t\tAUTO_INCREMENT PRIMARY KEY,\n    damage_report_id \tINT      \t\tNOT NULL,\n    description      \tVARCHAR(255)   \tNOT NULL,\n    repair_cost      \tDECIMAL(10, 2) \tNOT NULL,\n\n    CONSTRAINT chk_repair_cost\n        CHECK (repair_cost > 0),\n    CONSTRAINT fk_damage_damage_report_id\n        FOREIGN KEY (damage_report_id) REFERENCES damage_report (id)\n);\n";
-const INIT_DATA = "USE projekt3_gruppe_4_db;\n\nINSERT INTO zip_code(zip_code, city)\nVALUES  ('2200', 'København N'),\n        ('2600', 'Glostrup'),\n        ('2605', 'Brøndby'),\n        ('2300', 'København S'),\n        ('5000', 'Odense C'),\n        ('8000', 'Aarhus C'),\n        ('9000', 'Aalborg');\n\n-- Password = 'demo' (BCrypt, virker med Spring Securitys BCryptPasswordEncoder)\nSET @demo = '$2a$10$Y/lmprXp2F9azH1kYbZ5sOB/nXUS2b6vTAgZX8QIjD1UXkPlcrCRK';\n\nINSERT INTO user (first_name, last_name, username, password_hash, role)\nVALUES\n    ('Demo',   'Demosen',  'demo',   @demo, 'ADMIN'),               -- id 1\n    ('Mads',   'Johansen', 'mads',   @demo, 'ADMIN'),               -- id 2\n    ('Gustav', 'Clement',  'gustav', @demo, 'BUSINESS_DEVELOPER'),  -- id 3\n    ('Al',     'Agami',    'al',     @demo, 'DATA_REGISTRATION'),   -- id 4\n    ('Rasmus', 'Gøtze',    'rasmus', @demo, 'DAMAGE_AND_REPAIR');   -- id 5\n\nINSERT INTO customer (first_name, last_name, email, phone_number, street_address, zip_code_id)\nVALUES  ('Bjørn', 'Programmering',   'bjoern@example.com', '+4511223344', 'Guldbergsgade 29', 1),   -- id 1\n        ('Oskar', 'It&Forret',       'oskar@example.com',  '+4522334455', 'Guldbergsgade 29', 1),   -- id 2\n        ('Jaron', 'Systemudvikling', 'jaron@example.com',  '+4533445566', 'Guldbergsgade 29', 1),   -- id 3\n        ('Sofie', 'Hansen',          'sofie@example.com',  '+4544556677', 'Vesterbrogade 12', 4),   -- id 4\n        ('Emil',  'Nielsen',         'emil@example.com',   '+4555667788', 'Kongensgade 8',    5),   -- id 5\n        ('Laura', 'Pedersen',        'laura@example.com',  '+4566778899', 'Strøget 40',       6);   -- id 6\n\nINSERT INTO location (name, street_address, zip_code_id)\nVALUES  ('Bilabonnement A/S', 'Vibeholmsvej', 3);\n\n-- 10 biler: 4 i en igangværende lejeperiode, 3 med en kontrakt, der ikke er startet, og 3 ledige.\nINSERT INTO car (vin, trim_level, mileage, base_price, co2_emission,\n                 license_plate, current_location_id, brand, model, year)\nVALUES\n    ('HBUSRJGF9CBFPR9BN', 'allure',     61860, 140000.00, 105.0, 'AB12345', 1, 'Fiat',       '500 Vita comfort 70 HK',             2023),  -- id 1  AVAILABLE\n    ('2T1BURHE7JC019482', 'rivoli',     27160, 330000.00,   0.0, 'CD67890', 1, 'Polestar',   '2 Plus Standard Range Single Motor', 2022),  -- id 2  RENTED (startet)\n    ('WVWZZZE1ZMP012345', 'Life',       48500, 290000.00,   0.0, 'EF23456', 1, 'Volkswagen', 'ID.3 Pro 58 kWh',                    2021),  -- id 3  AVAILABLE\n    ('VF3UPHNSKPL123456', 'Allure',     22400, 210000.00,  98.0, 'GH34567', 1, 'Peugeot',    '208 1.2 PureTech 100 HK',            2023),  -- id 4  RENTED (startet)\n    ('JTDKB3FU803456789', 'Active',     35900, 195000.00,  92.0, 'IJ45678', 1, 'Toyota',     'Yaris 1.5 Hybrid 116 HK',            2022),  -- id 5  RENTED (startet)\n    ('KNAB3512AP1234567', 'Prestige',   15200, 155000.00, 108.0, 'KL56789', 1, 'Kia',        'Picanto 1.0 MPI 67 HK',              2023),  -- id 6  RENTED (startet)\n    ('TMBJC7NY8P1234567', 'Sportline',  41000, 420000.00,   0.0, 'MN67890', 1, 'Skoda',      'Enyaq 80 Sportline',                 2023),  -- id 7  RENTED (ikke startet)\n    ('5YJ3E7EB4PF123456', 'Long Range',  9800, 450000.00,   0.0, 'OP78901', 1, 'Tesla',      'Model 3 Long Range AWD',             2024),  -- id 8  RENTED (ikke startet)\n    ('VF1AG000X64123456', 'Techno',     12300, 260000.00,   0.0, 'QR89012', 1, 'Renault',    'Zoe R135 52 kWh',                    2023),  -- id 9  RENTED (ikke startet)\n    ('VF7SXHMZ6KT123456', 'Feel',       98700, 150000.00, 112.0, 'ST90123', 1, 'Citroën',    'C3 1.2 PureTech 83 HK',              2019);  -- id 10 AVAILABLE\n\n-- Ingen afsluttede kontrakter: ingen er returneret eller annulleret.\n-- Startet = kan kun returneres. Ikke startet = kan kun annulleres.\n-- Månedspris = ContractService.calculateMonthlyPrice x rabat (3 mdr. 0 %, 6 mdr. 5 %, 12 mdr. 10 %).\nINSERT INTO contract (customer_id, car_id, location_id, user_id, start_date, car_return_date, return_mileage, canceled_at, period, monthly_price)\nVALUES\n    -- Startet\n    (1, 2, 1, 4, '2026-11-24', NULL, NULL, NULL, 6,  3396.25),  -- id 1, bil 2, slut 2027-05-24\n    (2, 4, 1, 4, '2026-10-01', NULL, NULL, NULL, 3,  2275.00),  -- id 2, bil 4, slut 2027-01-01\n    (3, 5, 1, 4, '2026-09-15', NULL, NULL, NULL, 12, 1901.25),  -- id 3, bil 5, slut 2027-09-15\n    (4, 6, 1, 2, '2026-11-01', NULL, NULL, NULL, 6,  1595.21),  -- id 4, bil 6, slut 2027-05-01\n    -- Ikke startet\n    (5, 7, 1, 4, '2027-03-01', NULL, NULL, NULL, 6,  4322.50),  -- id 5, bil 7\n    (6, 8, 1, 4, '2027-04-01', NULL, NULL, NULL, 3,  4875.00),  -- id 6, bil 8\n    (1, 9, 1, 4, '2027-05-01', NULL, NULL, NULL, 12, 2535.00);  -- id 7, bil 9\n\n-- Seneste række pr. bil (changed_at) er bilens nuværende status.\n-- Bilen oprettes som AVAILABLE, og createContract sætter den til RENTED.\nINSERT INTO car_status_log (car_id, changed_at, status)\nVALUES  (1,  '2026-08-01 09:00:00', 'AVAILABLE'),\n        (2,  '2026-08-01 09:00:00', 'AVAILABLE'),\n        (2,  '2026-11-20 10:00:00', 'RENTED'),\n        (3,  '2026-08-01 09:00:00', 'AVAILABLE'),\n        (4,  '2026-08-01 09:00:00', 'AVAILABLE'),\n        (4,  '2026-09-25 10:00:00', 'RENTED'),\n        (5,  '2026-08-01 09:00:00', 'AVAILABLE'),\n        (5,  '2026-09-10 10:00:00', 'RENTED'),\n        (6,  '2026-08-01 09:00:00', 'AVAILABLE'),\n        (6,  '2026-10-28 10:00:00', 'RENTED'),\n        (7,  '2026-08-01 09:00:00', 'AVAILABLE'),\n        (7,  '2026-11-30 10:00:00', 'RENTED'),\n        (8,  '2026-08-01 09:00:00', 'AVAILABLE'),\n        (8,  '2026-12-01 10:00:00', 'RENTED'),\n        (9,  '2026-08-01 09:00:00', 'AVAILABLE'),\n        (9,  '2026-12-02 10:00:00', 'RENTED'),\n        (10, '2026-08-01 09:00:00', 'AVAILABLE');\n\n-- Ingen skaderapporter: de opstår, når I selv registrerer en returnering.\n";
+const INIT_DATA = "USE projekt3_gruppe_4_db;\n\nINSERT INTO zip_code(zip_code, city)\nVALUES  ('2200', 'København N'),\n        ('2600', 'Glostrup'),\n        ('2605', 'Brøndby'),\n        ('2300', 'København S'),\n        ('5000', 'Odense C'),\n        ('8000', 'Aarhus C'),\n        ('9000', 'Aalborg');\n\n-- Password = 'demo' (BCrypt, virker med Spring Securitys BCryptPasswordEncoder)\nSET @demo = '$2a$10$Y/lmprXp2F9azH1kYbZ5sOB/nXUS2b6vTAgZX8QIjD1UXkPlcrCRK';\n\nINSERT INTO user (first_name, last_name, username, password_hash, role)\nVALUES\n    ('Demo',   'Demosen',  'demo',   @demo, 'ADMIN'),               -- id 1\n    ('Mads',   'Johansen', 'mads',   @demo, 'ADMIN'),               -- id 2\n    ('Gustav', 'Clement',  'gustav', @demo, 'BUSINESS_DEVELOPER'),  -- id 3\n    ('Al',     'Agami',    'al',     @demo, 'DATA_REGISTRATION'),   -- id 4\n    ('Rasmus', 'Gøtze',    'rasmus', @demo, 'DAMAGE_AND_REPAIR'),   -- id 5\n    ('sql',    'sql',      'sql',    @demo, 'ADMIN');               -- id 6\n\nINSERT INTO customer (first_name, last_name, email, phone_number, street_address, zip_code_id)\nVALUES  ('Bjørn', 'Programmering',   'bjoern@example.com', '+4511223344', 'Guldbergsgade 29', 1),   -- id 1\n        ('Oskar', 'It&Forret',       'oskar@example.com',  '+4522334455', 'Guldbergsgade 29', 1),   -- id 2\n        ('Jaron', 'Systemudvikling', 'jaron@example.com',  '+4533445566', 'Guldbergsgade 29', 1),   -- id 3\n        ('Sofie', 'Hansen',          'sofie@example.com',  '+4544556677', 'Vesterbrogade 12', 4),   -- id 4\n        ('Emil',  'Nielsen',         'emil@example.com',   '+4555667788', 'Kongensgade 8',    5),   -- id 5\n        ('Laura', 'Pedersen',        'laura@example.com',  '+4566778899', 'Strøget 40',       6);   -- id 6\n\nINSERT INTO location (name, street_address, zip_code_id)\nVALUES  ('Bilabonnement A/S', 'Vibeholmsvej', 3);\n\n-- 10 biler: 4 i en igangværende lejeperiode, 3 med en kontrakt, der ikke er startet, og 3 ledige.\nINSERT INTO car (vin, trim_level, mileage, base_price, co2_emission,\n                 license_plate, current_location_id, brand, model, year)\nVALUES\n    ('HBUSRJGF9CBFPR9BN', 'allure',     61860, 140000.00, 105.0, 'AB12345', 1, 'Fiat',       '500 Vita comfort 70 HK',             2023),  -- id 1  AVAILABLE\n    ('2T1BURHE7JC019482', 'rivoli',     27160, 330000.00,   0.0, 'CD67890', 1, 'Polestar',   '2 Plus Standard Range Single Motor', 2022),  -- id 2  RENTED (startet)\n    ('WVWZZZE1ZMP012345', 'Life',       48500, 290000.00,   0.0, 'EF23456', 1, 'Volkswagen', 'ID.3 Pro 58 kWh',                    2021),  -- id 3  AVAILABLE\n    ('VF3UPHNSKPL123456', 'Allure',     22400, 210000.00,  98.0, 'GH34567', 1, 'Peugeot',    '208 1.2 PureTech 100 HK',            2023),  -- id 4  RENTED (startet)\n    ('JTDKB3FU803456789', 'Active',     35900, 195000.00,  92.0, 'IJ45678', 1, 'Toyota',     'Yaris 1.5 Hybrid 116 HK',            2022),  -- id 5  RENTED (startet)\n    ('KNAB3512AP1234567', 'Prestige',   15200, 155000.00, 108.0, 'KL56789', 1, 'Kia',        'Picanto 1.0 MPI 67 HK',              2023),  -- id 6  RENTED (startet)\n    ('TMBJC7NY8P1234567', 'Sportline',  41000, 420000.00,   0.0, 'MN67890', 1, 'Skoda',      'Enyaq 80 Sportline',                 2023),  -- id 7  RENTED (ikke startet)\n    ('5YJ3E7EB4PF123456', 'Long Range',  9800, 450000.00,   0.0, 'OP78901', 1, 'Tesla',      'Model 3 Long Range AWD',             2024),  -- id 8  RENTED (ikke startet)\n    ('VF1AG000X64123456', 'Techno',     12300, 260000.00,   0.0, 'QR89012', 1, 'Renault',    'Zoe R135 52 kWh',                    2023),  -- id 9  RENTED (ikke startet)\n    ('VF7SXHMZ6KT123456', 'Feel',       98700, 150000.00, 112.0, 'ST90123', 1, 'Citroën',    'C3 1.2 PureTech 83 HK',              2019);  -- id 10 AVAILABLE\n\n-- Ingen afsluttede kontrakter: ingen er returneret eller annulleret.\n-- Startet = kan kun returneres. Ikke startet = kan kun annulleres.\n-- Månedspris = ContractService.calculateMonthlyPrice x rabat (3 mdr. 0 %, 6 mdr. 5 %, 12 mdr. 10 %).\nINSERT INTO contract (customer_id, car_id, location_id, user_id, start_date, car_return_date, return_mileage, canceled_at, period, monthly_price)\nVALUES\n    -- Startet\n    (1, 2, 1, 4, '2026-11-24', NULL, NULL, NULL, 6,  3396.25),  -- id 1, bil 2, slut 2027-05-24\n    (2, 4, 1, 4, '2026-10-01', NULL, NULL, NULL, 3,  2275.00),  -- id 2, bil 4, slut 2027-01-01\n    (3, 5, 1, 4, '2026-09-15', NULL, NULL, NULL, 12, 1901.25),  -- id 3, bil 5, slut 2027-09-15\n    (4, 6, 1, 2, '2026-11-01', NULL, NULL, NULL, 6,  1595.21),  -- id 4, bil 6, slut 2027-05-01\n    -- Ikke startet\n    (5, 7, 1, 4, '2027-03-01', NULL, NULL, NULL, 6,  4322.50),  -- id 5, bil 7\n    (6, 8, 1, 4, '2027-04-01', NULL, NULL, NULL, 3,  4875.00),  -- id 6, bil 8\n    (1, 9, 1, 4, '2027-05-01', NULL, NULL, NULL, 12, 2535.00);  -- id 7, bil 9\n\n-- Seneste række pr. bil (changed_at) er bilens nuværende status.\n-- Bilen oprettes som AVAILABLE, og createContract sætter den til RENTED.\nINSERT INTO car_status_log (car_id, changed_at, status)\nVALUES  (1,  '2026-08-01 09:00:00', 'AVAILABLE'),\n        (2,  '2026-08-01 09:00:00', 'AVAILABLE'),\n        (2,  '2026-11-20 10:00:00', 'RENTED'),\n        (3,  '2026-08-01 09:00:00', 'AVAILABLE'),\n        (4,  '2026-08-01 09:00:00', 'AVAILABLE'),\n        (4,  '2026-09-25 10:00:00', 'RENTED'),\n        (5,  '2026-08-01 09:00:00', 'AVAILABLE'),\n        (5,  '2026-09-10 10:00:00', 'RENTED'),\n        (6,  '2026-08-01 09:00:00', 'AVAILABLE'),\n        (6,  '2026-10-28 10:00:00', 'RENTED'),\n        (7,  '2026-08-01 09:00:00', 'AVAILABLE'),\n        (7,  '2026-11-30 10:00:00', 'RENTED'),\n        (8,  '2026-08-01 09:00:00', 'AVAILABLE'),\n        (8,  '2026-12-01 10:00:00', 'RENTED'),\n        (9,  '2026-08-01 09:00:00', 'AVAILABLE'),\n        (9,  '2026-12-02 10:00:00', 'RENTED'),\n        (10, '2026-08-01 09:00:00', 'AVAILABLE');\n\n-- Ingen skaderapporter: de opstår, når I selv registrerer en returnering.\n";
 const EXTRA = `
 INSERT INTO location (name, street_address, zip_code_id) VALUES ('Bilabonnement Aarhus', 'Søndergade 10', 6);
 INSERT INTO customer (first_name, last_name, email, phone_number, street_address, zip_code_id)
@@ -186,7 +225,7 @@ VALUES (4, 1, 1, 4, '2026-01-15', '2026-07-15', 58200, NULL, 6, 1890.00),
        (2, 3, 1, 4, '2027-01-10', NULL, NULL, '2026-12-05 14:30:00', 3, 3770.00);
 INSERT INTO car_status_log (car_id, changed_at, status)
 VALUES (1, '2026-01-02 09:00:00', 'AVAILABLE'), (1, '2026-01-14 10:00:00', 'RENTED'), (1, '2026-07-15 12:00:00', 'RETURNED'), (1, '2026-07-16 09:00:00', 'UNDER_REPAIR'),
-       (3, '2026-01-02 09:00:00', 'AVAILABLE'), (3, '2026-01-31 10:00:00', 'RENTED'), (3, '2026-05-01 12:00:00', 'RETURNED'), (3, '2026-05-02 09:00:00', 'UNDER_REPAIR'),
+       (3, '2026-01-02 09:00:00', 'AVAILABLE'), (3, '2026-01-31 10:00:00', 'RENTED'), (3, '2026-05-01 12:00:00', 'RETURNED'), (3, '2026-05-02 09:00:00', 'DAMAGED'),
        (3, '2026-12-03 10:00:00', 'RENTED'), (3, '2026-12-05 14:30:00', 'AVAILABLE'),
        (10, '2025-06-01 09:00:00', 'AVAILABLE'), (10, '2025-06-30 10:00:00', 'RENTED'), (10, '2026-07-01 12:00:00', 'RETURNED'),
        (11, '2026-03-01 09:00:00', 'AVAILABLE'), (11, '2026-10-01 09:00:00', 'SOLD');
@@ -199,7 +238,6 @@ VALUES (1, 'Ridse i venstre fordør', 1800.00), (1, 'Stenslag i forrude', 950.00
 // ---------- exercises ----------
 // t = tables, s = solution (MySQL), h = hint, o = row order matters, c = check query for INSERT/UPDATE/DELETE
 const L = ['1 · SELECT og WHERE', '2 · Aggregering', '3 · JOIN', '4 · Status-log og subqueries', '5 · INSERT, UPDATE, DELETE'];
-const EXAM_LEVEL = L.length + 1;
 const EX = [
  {l:0,n:'Alle kunder',q:'Vis alle kolonner for alle kunder.',t:'customer',s:'SELECT * FROM customer;',h:'<code>SELECT *</code> henter alle kolonner.'},
  {l:0,n:'Navn og email',q:'Vis <code>first_name</code>, <code>last_name</code> og <code>email</code> for alle kunder.',t:'customer',s:'SELECT first_name, last_name, email FROM customer;',h:'List kolonnerne efter SELECT, adskilt med komma.'},
@@ -249,50 +287,9 @@ const EX = [
  {l:4,n:'Slet kunde',q:'Slet kunde 7. (Prøv også kunde 1 og se, hvorfor det fejler.)',t:'customer, contract',s:'DELETE FROM customer WHERE id = 7;',c:'SELECT id FROM customer ORDER BY id;',h:'Kunde 1 har kontrakter. FK <code>fk_contract_customer_id</code> forhindrer, at kontrakterne mister deres kunde.'},
  {l:4,n:'Opret kontrakt',q:'Kunde 7 lejer bil 1 fra lokation 1 i 3 måneder fra 2027-01-01 til 2100 kr. om måneden. Bruger 4 opretter den. Opret kontrakten <b>og</b> sæt bilen til RENTED – to sætninger.',t:'contract, car_status_log',s:"INSERT INTO contract (customer_id, car_id, location_id, user_id, start_date, period, monthly_price) VALUES (7, 1, 1, 4, '2027-01-01', 3, 2100.00);\nINSERT INTO car_status_log (car_id, status) VALUES (1, 'RENTED');",c:"SELECT (SELECT COUNT(*) FROM contract WHERE customer_id = 7 AND car_id = 1 AND location_id = 1 AND user_id = 4 AND start_date = '2027-01-01' AND period = 3 AND monthly_price = 2100) AS contract_ok, (SELECT status FROM car_status_log WHERE car_id = 1 ORDER BY changed_at DESC, id DESC LIMIT 1) AS status;",h:'Samme som <code>ContractRepo</code> + statuslog. Adskil sætningerne med semikolon.'},
 
- {l:5,n:'Sandkasse',q:'Skriv frit. Ændringer bliver i databasen, indtil du trykker "Nulstil database".',t:'alle',s:'',free:1},
-
- {
-  l: EXAM_LEVEL,
-  n: '1. Biler med aktiv kontrakt',
-  q: 'Vis kontraktens id, bilens nummerplade, kundens fornavn og efternavn i hver sin kolonne samt månedsprisen. Medtag kontrakter, der var aktive den 10. december 2026. Startdatoen tæller med, og den planlagte slutdato (startdato plus lejeperioden i måneder) tæller ikke med. Udelad kontrakter med registreret tilbagelevering eller annullering. Sortér efter kontraktens id.',
-  s: `SELECT contract.id, car.license_plate, customer.first_name, customer.last_name, contract.monthly_price
-      FROM contract
-      JOIN car ON car.id = contract.car_id
-      JOIN customer ON customer.id = contract.customer_id
-      WHERE contract.start_date <= '2026-12-10'
-        AND DATE_ADD(contract.start_date, INTERVAL contract.period MONTH) > '2026-12-10'
-        AND contract.car_return_date IS NULL AND contract.canceled_at IS NULL
-      ORDER BY contract.id;`,
-  o: 1
- },
- {
-  l: EXAM_LEVEL,
-  n: '2. Skadeudgifter pr. bil',
-  q: 'Vis alle biler med deres id, nummerplade og samlede reparationspris fra færdige skaderapporter. Vis 0 for biler uden udgifter fra færdige rapporter. Sortér efter højeste samlede pris først og derefter efter bilens id stigende.',
-  s: `SELECT car.id, car.license_plate, COALESCE(SUM(damage.repair_cost), 0) AS total_cost
-      FROM car
-      LEFT JOIN contract ON contract.car_id = car.id
-      LEFT JOIN damage_report ON damage_report.contract_id = contract.id AND damage_report.finished = TRUE
-      LEFT JOIN damage ON damage.damage_report_id = damage_report.id
-      GROUP BY car.id, car.license_plate
-      ORDER BY total_cost DESC, car.id;`,
-  o: 1
- },
- {
-  l: EXAM_LEVEL,
-  n: '3. Bilernes status på en bestemt dato',
-  q: 'Vis id, nummerplade og status for hver bil ved udgangen af den 4. december 2026. Brug den senest registrerede status på eller før datoen. Hvis to registreringer har samme tidspunkt, gælder registreringen med højest id. Vis NULL for biler uden en status på tidspunktet. Sortér efter bilens id.',
-  s: `SELECT car.id, car.license_plate,
-         (SELECT history.status
-          FROM car_status_log AS history
-          WHERE history.car_id = car.id AND history.changed_at < '2026-12-05'
-          ORDER BY history.changed_at DESC, history.id DESC LIMIT 1) AS status
-      FROM car
-      ORDER BY car.id;`,
-  o: 1
- }
+ {l:5,n:'Sandkasse',q:'Skriv frit. Ændringer bliver i databasen, indtil du trykker "Nulstil database".',t:'alle',s:'',free:1}
 ];
-L.push('Sandkasse', 'Afslutningsudfordring');
+L.push('Sandkasse');
 
 // ---------- engine ----------
 const pad = n => String(n).padStart(2, '0');
@@ -352,6 +349,650 @@ function grade(SQL, ex, userSql) {
   du.close(); ds.close();
   return {mine: last(ur), check, want, changed, msg: compare(mine, want, !!ex.o)};
 }
+</script>
+
+<script>
+// ---------- quiz ----------
+// Hvert spørgsmål: [emne, spørgsmål, RIGTIGT svar, forkert svar, forkert svar, forklaring]
+// Svarene blandes, når spørgsmålet vises. `tekst` vises som kode.
+const QUIZ_CATS = [
+ {id: 'prog', name: 'Programmering', intro: 'Spørgsmål til jeres egen kode: controllere, services, repositories, Thymeleaf og databasen.'},
+ {id: 'su', name: 'Systemudvikling', intro: 'MVC, GRASP, Gestalt, Golden Rules, normalisering, UML, Scrum, krav og test.'},
+ {id: 'ito', name: 'IT og forretning', intro: 'Feasibility study, interessentanalyse, risikoanalyse, SWOT, implementering og virksomhedssystemer.'}
+];
+const QUIZ = {
+prog: [
+ ['Controller', 'Hvad sker der i `LoginController.login()`, hvis brugeren skriver et forkert password?',
+  'Der opstår en `NullPointerException`, fordi `user.getUsername()` kaldes, før der tjekkes for `null`',
+  'Siden `index` vises med fejlbeskeden "invalid username or password"',
+  'Brugeren sendes til `/SQLTrainer.html`, fordi login fejlede',
+  '`userService.login()` returnerer `null` ved forkert login. Linjen `if (user.getUsername().equals("sql"))` kører før `if (user != null)`, så der kastes en NullPointerException. Null-tjekket skal flyttes op først.'],
+ ['Controller', 'Hvorfor starter næsten alle controller-metoder med `if (session.getAttribute("user") == null) return "redirect:/";`?',
+  'Login gemmes i `HttpSession`, og projektet har ikke Spring Security, så hver metode skal selv tjekke, om man er logget ind',
+  'Fordi Thymeleaf ellers ikke kan finde skabelonen',
+  'Fordi `HttpSession` slettes efter hver request',
+  'Efter login lægger `LoginController` brugeren i sessionen med `session.setAttribute("user", user)`. Uden Spring Security er det controllerens opgave at afvise brugere uden en session.'],
+ ['Controller', 'Hvad er forskellen på `return "contracts";` og `return "redirect:/contract/showContracts";`?',
+  '`"contracts"` viser skabelonen direkte med den nuværende model; `redirect:` får browseren til at lave en ny GET-request',
+  'Der er ingen forskel, begge viser `contracts.html`',
+  '`redirect:` virker kun i `@GetMapping`-metoder',
+  'Efter en POST bruges redirect (Post/Redirect/Get), så et refresh ikke sender formularen igen. Ved fejl returneres skabelonen direkte, så fejlbeskeden i modellen bliver vist.'],
+ ['Controller', 'Hvorfor returnerer `CarController.editCar()` `showCar(model, car.getId(), session)` i stedet for et redirect, når der opstår en fejl?',
+  'Så fejlbeskeden, der er lagt i `model`, bliver vist; et redirect ville starte en ny request med en tom model',
+  'Fordi redirect ikke virker med `@PostMapping`',
+  'Fordi `showCar()` gemmer bilen i databasen',
+  'Model-attributter lever kun i én request. Kalder man `showCar()` direkte, fyldes samme model op med bilens data, og `error` er der stadig.'],
+ ['Controller', 'Hvad gør `@ModelAttribute("maxCarYear")` på metoden `getMaxCarYear()` i `CarController`?',
+  'Metoden kaldes før hver request i `CarController`, og resultatet lægges i modellen som `maxCarYear`',
+  'Den gemmer `maxCarYear` i databasen',
+  'Den binder et formularfelt ved navn `maxCarYear` til en `Car`',
+  'En metode med `@ModelAttribute` kører før alle handler-metoder i samme controller. Derfor kan `cars.html` og `car.html` bruge `${maxCarYear}` som max på årstal-feltet.'],
+ ['Controller', 'I `showCars(... @RequestParam(required = false) CarStatus status)`: hvad er `status`, når man åbner `/car/showCars` uden parameter?',
+  '`null`, og så vises alle biler',
+  'Den første værdi i enum, `AVAILABLE`',
+  'Spring kaster en fejl, fordi parameteren mangler',
+  '`required = false` gør parameteren valgfri. Spring konverterer `?status=RENTED` til enum-værdien, men uden parameter er den `null`, og koden kalder `findAllCarsOrderedByStatus()`.'],
+ ['Controller', 'I `createCar(@ModelAttribute("car") Car car, BindingResult bindingResult, ...)`: hvornår er `bindingResult.hasErrors()` sand?',
+  'Når en formularværdi ikke kan konverteres, fx tekst i et talfelt som kilometertal',
+  'Når nummerpladen allerede findes i databasen',
+  'Når brugeren ikke har rollen DATA_REGISTRATION',
+  'BindingResult opsamler fejl fra Springs databinding. Dubletter og forretningsregler opdages først i `CarService`. BindingResult skal stå lige efter det `@ModelAttribute`, den hører til.'],
+ ['Controller', 'Hvordan får `ContractController` adgang til `ContractService`?',
+  'Via constructor injection: Spring giver servicen med, når controlleren oprettes',
+  'Controlleren opretter den med `new ContractService()`',
+  'Gennem en statisk metode `ContractService.getInstance()`',
+  'Felterne er `private final`, og konstruktøren tager services som parametre. Med kun én konstruktør behøver man ikke `@Autowired`. Det giver lav kobling og gør det let at teste med mocks.'],
+ ['Controller', 'Hvorfor sætter `createContract()` i controlleren `contract.setUserId(user.getId())` i stedet for at tage brugeren fra formularen?',
+  'Så man ikke kan oprette en kontrakt i en anden brugers navn ved at ændre et skjult felt',
+  'Fordi `Contract` ikke har et `userId`-felt i formularen af tekniske grunde',
+  'Fordi databasen selv udfylder `user_id`',
+  'Data fra browseren kan manipuleres. Den indloggede bruger findes sikkert i sessionen, så den bruges.'],
+ ['Controller', 'Hvem har adgang, når en metode kalder `user.hasRole(Role.DAMAGE_AND_REPAIR)`?',
+  'Brugere med rollen DAMAGE_AND_REPAIR og alle ADMIN-brugere',
+  'Kun brugere med rollen DAMAGE_AND_REPAIR',
+  'Alle indloggede brugere',
+  '`hasRole(Role... roles)` returnerer altid `true` for ADMIN og ellers kun, hvis brugerens rolle er en af dem, der sendes med. `Role...` er varargs, så man kan sende flere roller.'],
+ ['Controller', 'Hvilken forretningsregel ligger i `DamageController.finishReport()`, selvom den hører hjemme i servicelaget?',
+  'At bilen sættes til UNDER_REPAIR, hvis rapporten har skader',
+  'At reparationsprisen skal være større end 0',
+  'At en kontrakt skal være returneret, før der kan laves en rapport',
+  'Vejlederen pegede på, at forretningsregler bør håndhæves i servicelaget. `carService.changeStatus(..., UNDER_REPAIR)` i controlleren kunne flyttes til `DamageService.finishReport()`.'],
+ ['Service', 'Hvad betyder `@Transactional` på `ContractService.createContract()`?',
+  'At gemning af kontrakten og statusændringen af bilen lykkes eller rulles tilbage samlet',
+  'At metoden kører i en ny tråd',
+  'At metoden kun kan kaldes af én bruger i hele systemet ad gangen',
+  'Hvis `changeStatus()` fejler efter `saveContract()`, rulles hele transaktionen tilbage, så der ikke findes en kontrakt uden statuslog. Det er netop FURPS+-kravet R5.'],
+ ['Service', '`ContractException extends RuntimeException`. Hvorfor betyder det noget for `@Transactional`?',
+  'Spring ruller som standard tilbage ved unchecked exceptions (RuntimeException), men ikke ved checked exceptions',
+  'Checked exceptions kan ikke kastes inde i en transaktion',
+  'RuntimeException stopper transaktionen, men data gemmes alligevel',
+  'Standardreglen er rollback for RuntimeException og Error. En checked exception ville committe, medmindre man skriver `@Transactional(rollbackFor = ...)`.'],
+ ['Service', 'Hvad er formålet med `carService.lockCar()` i `validateCarAvailability()`?',
+  'At låse bilens række med `SELECT ... FOR UPDATE`, så to medarbejdere ikke kan booke samme bil på samme tid',
+  'At sætte bilens status til RENTED',
+  'At forhindre, at bilen bliver slettet fra databasen for altid',
+  'Låsen holdes, til transaktionen slutter. Den næste, der vil oprette en kontrakt på samme bil, venter og ser derefter den første kontrakt i overlap-tjekket. Det er kravet P1 om flere samtidige brugere.'],
+ ['Service', 'Hvad er månedsprisen for en bil med `base_price` 120.000 kr. på en 12-måneders kontrakt?',
+  '1.170 kr.',
+  '1.300 kr.',
+  '1.235 kr.',
+  '120.000 × 0,3 = 36.000. / 36 = 1.000. × 1,3 = 1.300. 12 måneder giver 10 % rabat: 1.300 × 0,9 = 1.170 kr. (6 måneder ville give 1.235 kr.)'],
+ ['Service', 'Hvorfor bruges `BigDecimal` og ikke `double` til priser?',
+  '`double` kan ikke gemme alle decimaltal præcist, så der opstår afrundingsfejl i beløb',
+  '`double` kan ikke gemmes i MySQL',
+  '`BigDecimal` er hurtigere end `double`',
+  'Fx giver 0.1 + 0.2 ikke præcis 0.3 med double. BigDecimal passer til `DECIMAL(10,2)` i databasen og bruges med `RoundingMode.HALF_UP` i `calculateMonthlyPrice()`.'],
+ ['Service', 'Hvorfor sammenligner testen beløb med `compareTo()` i stedet for `equals()`?',
+  'Fordi `equals()` også sammenligner antal decimaler, så `1482.0` og `1482.00` ikke er ens',
+  'Fordi `equals()` ikke findes på BigDecimal',
+  'Fordi `compareTo()` afrunder til hele kroner',
+  '`new BigDecimal("1482.00").equals(new BigDecimal("1482.0"))` er false. `compareTo()` returnerer 0, når værdierne er ens.'],
+ ['Service', 'Hvad betyder `RENTED_WITHIN_MONTHS = 4` i `ContractService`?',
+  'Bilen sættes til RENTED med det samme, hvis kontrakten starter mindre end fire måneder ud i fremtiden',
+  'En kontrakt må højst vare fire måneder',
+  'Der skal være fire måneder mellem to kontrakter på samme bil',
+  '`startDate.isBefore(LocalDate.now().plusMonths(4))`. Rapporten nævner, at det kan få en fremtidig kontrakt til at tælle med som udlejet bil på dashboardet.'],
+ ['Service', 'Hvornår kan en kontrakt annulleres i følge `canCancel()`?',
+  'Når den hverken er annulleret eller returneret, og startdatoen ligger efter i dag',
+  'Når som helst, så længe den ikke er returneret',
+  'Kun hvis bilen har status AVAILABLE',
+  'En startet kontrakt kan kun returneres (`canRegisterReturn()`), mens en kontrakt, der ikke er startet, kun kan annulleres.'],
+ ['Service', 'I `registerReturn()`: hvorfor kastes en fejl, hvis `contractRepo.registerReturn(...)` returnerer 0?',
+  'Fordi 0 rækker ændret betyder, at kontrakten allerede var returneret, annulleret eller ændret af en anden',
+  'Fordi 0 betyder, at kilometertallet var negativt',
+  'Fordi `update()` altid returnerer 1 ved succes og 0 ved SQL-syntaksfejl',
+  '`jdbcTemplate.update()` returnerer antal påvirkede rækker. UPDATE-sætningen har `AND car_return_date IS NULL AND canceled_at IS NULL`, så en dobbelt-registrering ændrer ingenting.'],
+ ['Service', 'Hvad gør `contracts.sort(Comparator.comparingInt(this::contractStatusOrder))`?',
+  'Sorterer kontrakterne efter tallet fra `contractStatusOrder`: aktive (1), returnerede (2), annullerede (3)',
+  'Sorterer kontrakterne efter id',
+  'Fjerner annullerede kontrakter fra listen',
+  '`this::contractStatusOrder` er en metodereference. `comparingInt` laver en Comparator, der sammenligner det tal, metoden returnerer for hver kontrakt.'],
+ ['Service', 'Hvad sker der i `CarService.removeCar()`?',
+  'Bilen får status DISCHARGED, så historikken bevares; den slettes ikke',
+  'Bilen slettes med `DELETE FROM car`',
+  'Bilen sættes til AVAILABLE',
+  'En udlejet bil kan ikke fjernes. Fysisk sletning ville også fejle, fordi `contract` og `car_status_log` har fremmednøgler til bilen.'],
+ ['Service', 'Hvordan arkiveres en kunde i `CustomerService.archiveCustomer()`?',
+  'Personoplysninger overskrives med "DELETED", men rækken bliver i databasen; kunder med kontrakter kan ikke arkiveres',
+  'Kunden slettes med `DELETE`, og kontrakterne slettes med CASCADE',
+  'Kolonnen `active` sættes til FALSE',
+  'Det fjerner persondata (GDPR) uden at bryde fremmednøgler. Er der kontrakter, kastes `CustomerException`.'],
+ ['Service', 'Hvordan tjekker `UserService.login()` adgangskoden?',
+  'Med `encoder.matches(password, user.getPasswordHash())`, som hasher det indtastede og sammenligner',
+  'Den dekrypterer hashen fra databasen og sammenligner med det indtastede',
+  'Den sammenligner det indtastede direkte med `password_hash` som tekst',
+  'En BCrypt-hash kan ikke dekrypteres. Login fejler også, hvis brugeren ikke er aktiv (`user.isActive()`).'],
+ ['Service', 'Hvorfor giver `encoder.encode("demo")` en ny hash hver gang?',
+  'BCrypt bruger et tilfældigt salt, som gemmes inde i hashen',
+  'Fordi tidspunktet indgår i hashen',
+  'Fordi BCrypt er ustabil og bør skiftes ud',
+  'Saltet gør, at to brugere med samme password får forskellige hashes. `matches()` læser saltet ud af den gemte hash.'],
+ ['Service', 'Hvad regner `Contract.isActive()` ud, og hvilken kendt svaghed nævner rapporten?',
+  'Startet, slutdato efter i dag og ikke annulleret; den tjekker ikke, om bilen er returneret tidligt',
+  'Om bilen har status RENTED; den tjekker ikke kontraktens datoer',
+  'Om kontrakten har en skaderapport; den tjekker ikke annullering',
+  'Derfor kan en tidligt returneret kontrakt stadig tælle med i "Monthly revenue". Rettelsen er at tilføje `carReturnDate == null`.'],
+ ['Service', 'Hvad returnerer `StatisticsService.getCarCountPerStatus()`?',
+  'En `EnumMap<CarStatus, Integer>` med antal biler for hver status',
+  'En `List<Car>` med alle udlejede biler',
+  'Et tal med antal biler i alt',
+  'EnumMap er en Map med enum-nøgler, en ADT fra Collections. Den bruges i `UserController.addBusinessDeveloperData()`.'],
+ ['Repository', 'Hvorfor bruger repositories `?` i SQL, fx `"SELECT * FROM car WHERE id = ?"`?',
+  'Værdierne sendes som parametre i et PreparedStatement, hvilket beskytter mod SQL-injection',
+  'Fordi `?` betyder "alle kolonner"',
+  'Fordi MySQL ikke kan læse tal direkte i SQL',
+  'JdbcTemplate sætter værdierne ind sikkert. Bygger man SQL med strengsammensætning, kan brugerinput blive tolket som SQL.'],
+ ['Repository', 'Hvad gør en `RowMapper<Car>` i `CarRepo`?',
+  'Den laver én række fra `ResultSet` om til et `Car`-objekt',
+  'Den laver et `Car`-objekt om til en INSERT-sætning',
+  'Den mapper URL\'er til controller-metoder',
+  'RowMapper er en lambda `(rs, rowNum) -> new Car(rs.getInt("id"), ...)`, der kaldes én gang pr. række i resultatet.'],
+ ['Repository', 'Hvorfor fanger `CarRepo.findById()` `EmptyResultDataAccessException`?',
+  'Fordi `queryForObject()` kaster den, når SELECT ikke finder nogen række',
+  'Fordi databasen er nede',
+  'Fordi der findes flere biler med samme id',
+  'Metoden returnerer så `null`, og `CarService.findById()` kaster en forståelig "Car not found".'],
+ ['Repository', 'Hvorfor bruger `ContractRepo` `rs.getObject("car_return_date", LocalDate.class)` og ikke `rs.getDate(...)`?',
+  'Kolonnen kan være NULL, og `getObject` med LocalDate giver `null` uden ekstra konvertering',
+  'Fordi `getDate()` kun virker på DATETIME',
+  'Fordi `getObject()` er hurtigere',
+  'Samme grund til `rs.getObject("return_mileage", Integer.class)`: `rs.getInt()` ville give 0 i stedet for null.'],
+ ['Repository', 'Hvad returnerer `SELECT EXISTS (SELECT 1 FROM contract WHERE customer_id = ?)`?',
+  '1 hvis der findes mindst én kontrakt, ellers 0',
+  'Alle kontrakter for kunden',
+  'Antallet af kontrakter',
+  'JdbcTemplate laver det om til en `Boolean`. `Boolean.TRUE.equals(...)` er null-sikker.'],
+ ['Repository', 'I `hasOverlappingContract()`: hvorfor står der `AND id <> ?`?',
+  'Så kontrakten ikke tæller som overlap med sig selv, når den redigeres',
+  'Så annullerede kontrakter udelukkes',
+  'Så kun kontrakter på andre biler tjekkes',
+  'Ved oprettelse er id 0, så alle tæller med. Ved redigering ville kontrakten ellers altid overlappe sin egen periode.'],
+ ['Repository', 'Hvad gør `INTERVAL period + 1 MONTH` i overlap-tjekket?',
+  'Lægger en måneds buffer efter hver kontrakt til klargøring og reparation',
+  'Forlænger kontrakten med en gratis måned',
+  'Gør at kontrakter på en måned ikke tjekkes',
+  'Rapporten beskriver bufferen som en designbeslutning: to kontrakter på samme bil skal have mindst en måned imellem.'],
+ ['Repository', 'Hvorfor kan `DamageRepo.saveReport()` bruge `SELECT LAST_INSERT_ID()` til at få det nye id?',
+  'Fordi kaldet sker i samme transaktion og dermed på samme databaseforbindelse som INSERT',
+  'Fordi LAST_INSERT_ID() altid returnerer det højeste id i tabellen',
+  'Fordi MySQL gemmer det seneste id i sessionen i browseren',
+  'LAST_INSERT_ID() gælder pr. forbindelse. `createDamageReport()` er `@Transactional`, så begge sætninger bruger samme forbindelse. Alternativet er en KeyHolder.'],
+ ['Repository', 'Hvordan finder `CarRepo.saveCar()` bilens nye id efter INSERT?',
+  'Med `SELECT id FROM car WHERE vin = ?`, hvilket virker fordi `vin` er UNIQUE',
+  'Med `SELECT MAX(id) FROM car`',
+  'Id\'et gives med fra formularen',
+  'Det nye id sættes på objektet (`car.setId(id)`), så `saveInitialStatus()` kan skrive AVAILABLE i statusloggen.'],
+ ['HTML', 'Hvad gør `th:object="${contract}"` sammen med `th:field="*{carId}"` i en formular?',
+  'Binder feltet til `contract.carId`: sætter `name`, `id` og den nuværende værdi automatisk',
+  'Viser `carId` som tekst uden at kunne ændres',
+  'Gemmer kontrakten i databasen, når siden indlæses',
+  '`*{}` er en udvælgelse på objektet fra `th:object`. Når formularen sendes, binder Spring `carId` tilbage til et `Contract`-objekt via `@ModelAttribute`.'],
+ ['HTML', 'Hvad er forskellen på `${...}`, `*{...}` og `@{...}` i Thymeleaf?',
+  '`${}` læser fra modellen, `*{}` fra `th:object`, og `@{}` bygger en URL',
+  'De gør det samme, men med forskellig syntaks',
+  '`${}` er JavaScript, `*{}` er SQL og `@{}` er CSS',
+  'Fx `th:href="@{/car/{id}/showCar(id=${car.id})}"` bygger en URL og sætter bilens id ind i stien.'],
+ ['HTML', 'Hvorfor bruger skabelonerne `th:text` og ikke `th:utext` til fx kundenavne?',
+  '`th:text` escaper HTML, så et navn med `<script>` vises som tekst og ikke køres (XSS)',
+  '`th:utext` virker kun med tal',
+  '`th:text` er hurtigere at indlæse',
+  'Data fra brugere skal altid escapes. `th:utext` indsætter rå HTML.'],
+ ['HTML', 'Hvad gør `<div th:replace="~{fragments/header :: header}"></div>`?',
+  'Erstatter div\'en med fragmentet `header` fra `fragments/header.html`',
+  'Henter header-billedet fra mappen fragments',
+  'Laver et link til siden header',
+  'Fragmentet er markeret med `th:fragment="header"`. Så ligger menuen ét sted og bruges på alle sider (genbrug).'],
+ ['HTML', 'Knappen "Edit contract" har `popovertarget="edit-contract"`. Hvad står for at åbne pop-up\'en?',
+  'Browserens indbyggede HTML popover-funktion, uden JavaScript',
+  'Thymeleaf, når siden renderes på serveren',
+  'En `@GetMapping` i ContractController',
+  '`popover` og `popovertarget` er almindelig HTML. Thymeleafs `th:if="${canEditContract}"` bestemmer kun, om pop-up\'en overhovedet kommer med i HTML\'en.'],
+ ['Database', 'Hvorfor har jeres database en `car_status_log`-tabel i stedet for en `status`-kolonne i `car`?',
+  'For at gemme hele historikken af statusændringer; nuværende status er den nyeste række',
+  'Fordi MySQL ikke tillader VARCHAR i car-tabellen',
+  'For at kunne slette biler hurtigere',
+  'Hver ændring er en INSERT. Nuværende status findes med `ORDER BY changed_at DESC, id DESC LIMIT 1`.'],
+ ['Database', 'Hvorfor sorterer statusforespørgslerne på `changed_at DESC, id DESC` og ikke kun `changed_at DESC`?',
+  'Hvis to rækker har samme tidspunkt, afgør id\'et, hvilken der er nyest',
+  'Fordi `changed_at` kan være NULL',
+  'Fordi MySQL kræver mindst to kolonner i ORDER BY',
+  '`changed_at` har kun sekunder. Fx sætter `createCar` AVAILABLE og en kontrakt RENTED kort efter hinanden. AUTO_INCREMENT-id stiger altid.'],
+ ['Database', 'Hvilken relation sikrer `UNIQUE` på `damage_report.contract_id`?',
+  'En kontrakt har nul eller én skaderapport (1 til 0..1)',
+  'En kontrakt har præcis én skaderapport',
+  'En skaderapport kan høre til flere kontrakter',
+  'Uden UNIQUE ville fremmednøglen give en 1-til-mange relation.'],
+ ['Database', 'Hvorfor ligger `city` i tabellen `zip_code` og ikke i `customer`?',
+  'Byen afhænger af postnummeret og ikke af kunden, så den skal ud for at opfylde 3NF',
+  'For at spare en JOIN',
+  'Fordi `city` er en primærnøgle',
+  'Kunde → postnummer → by er en transitiv afhængighed. Ligger byen i customer, kan samme postnummer få to forskellige bynavne (opdateringsanomali).'],
+ ['Database', 'Hvad sker der, hvis man kører `DELETE FROM customer WHERE id = 1`, og kunden har kontrakter?',
+  'Databasen afviser det på grund af fremmednøglen `fk_contract_customer_id`',
+  'Kunden og alle kontrakter slettes',
+  'Kunden slettes, og `customer_id` på kontrakterne bliver NULL',
+  'Uden ON DELETE CASCADE eller SET NULL er standarden at forhindre sletning. Derfor arkiverer `CustomerService` kunder i stedet.'],
+ ['Database', 'Hvad sikrer `CONSTRAINT chk_contract_period CHECK(period = 3 OR period = 6 OR period = 12)`?',
+  'At databasen afviser en kontrakt med fx 4 måneder, selv hvis Java-valideringen springes over',
+  'At kontrakten automatisk sættes til 3 måneder',
+  'At der kun kan være 3, 6 eller 12 kontrakter',
+  'Det er en ekstra sikring ud over `validatePeriod()` i servicen. Det samme gælder fx `chk_car_mileage` og `chk_repair_cost`.'],
+ ['Database', 'Bilerne har `brand` og `model` direkte i `car`. Hvilken normaliseringsdiskussion kan en censor tage?',
+  'Modellen bestemmer mærket, så det kan ses som en transitiv afhængighed, der strengt taget bryder 3NF',
+  'Det bryder 1NF, fordi `brand` ikke er atomisk',
+  'Det er et krav for at bruge AUTO_INCREMENT',
+  'I en tidligere ERD-version lå mærke og model i egne tabeller. Det nuværende valg er enklere, men skal kunne forsvares som en bevidst forenkling.'],
+ ['Database', 'Hvorfor er rollen gemt som `VARCHAR(30)` og ikke som en MySQL `ENUM`?',
+  'Rollerne styres af Java-enum `Role` og læses med `Role.valueOf(...)`, så en ny rolle kræver ikke ændring af tabellen',
+  'Fordi MySQL ikke har ENUM',
+  'Fordi VARCHAR er hurtigere at søge i end ENUM',
+  'Navnet i databasen skal matche enum-navnet præcist, ellers kaster `valueOf()` en fejl.'],
+ ['Service', 'Hvad betyder `verify(carService, never()).changeStatus(...)` i `ContractServiceTest`?',
+  'Testen tjekker, at `changeStatus()` aldrig blev kaldt på mocken',
+  'At `changeStatus()` springes over under testen',
+  'At testen aldrig fejler',
+  'Med Mockito testes ContractService isoleret: repositories og CarService er mocks, så ingen database er nødvendig. `when(...).thenReturn(...)` styrer, hvad mocks svarer.']
+],
+su: [
+ ['MVC', 'Hvad er Controllerens ansvar i MVC i jeres Spring Boot-projekt?',
+  'At modtage HTTP-forespørgsler, kalde services og vælge hvilken view der skal vises',
+  'At indeholde SQL-forespørgslerne',
+  'At bestemme hvordan HTML\'en ser ud med CSS',
+  'Model = data (Car, Contract), View = Thymeleaf-skabeloner, Controller = binder dem sammen. Forretningsregler ligger i services, og SQL i repositories.'],
+ ['MVC', 'Hvad er View i jeres projekt?',
+  'Thymeleaf HTML-skabelonerne i `templates/`',
+  'Klasserne i `model/`',
+  'MySQL-databasen',
+  'View viser data fra modellen. Den bør ikke indeholde forretningslogik.'],
+ ['MVC', 'Hvorfor har jeres projekt både service- og repository-lag oven i MVC?',
+  'For at adskille forretningsregler (service) fra databaseadgang (repository), så de kan ændres og testes hver for sig',
+  'Fordi Spring Boot kræver præcis fem lag',
+  'For at gøre programmet hurtigere',
+  'Det kaldes separation of concerns og lagdelt arkitektur. Fx kan ContractService testes med mock-repositories.'],
+ ['MVC', 'Hvilket dataflow er rigtigt, når en medarbejder opretter en kontrakt?',
+  'Browser → Controller → Service → Repository → Database, og resultatet tilbage via Controller til View',
+  'Browser → Repository → Controller → Database',
+  'Browser → View → Database → Service',
+  'Rapporten beskriver netop: Bruger → Thymeleaf/Controller → Service → Repository → MySQL.'],
+ ['MVC', 'Hvorfor må en View ikke selv hente data fra databasen?',
+  'Det ville blande præsentation og dataadgang og give høj kobling',
+  'Fordi HTML ikke kan forbinde til internettet',
+  'Fordi det er forbudt i GDPR',
+  'View får kun det, controlleren lægger i modellen.'],
+ ['GRASP', 'Hvad siger GRASP-princippet Information Expert?',
+  'Giv ansvaret til den klasse, der har informationen til at løse opgaven',
+  'Den klasse med flest metoder bør bestemme over de andre',
+  'Al information skal ligge i én central klasse',
+  'Fx `Contract.getContractEndDate()`: kontrakten kender selv startdato og periode.'],
+ ['GRASP', 'Hvad er Pure Fabrication?',
+  'En kunstig klasse, der ikke findes i domænet, men som løser et ansvar, fx et repository til databasen',
+  'En klasse, der kun indeholder konstanter',
+  'At opfinde krav, kunden ikke har bedt om',
+  '`CarRepo` findes ikke i bilabonnementets virkelighed, men den holder databaselogik ude af domæneklassen `Car` (høj samhørighed, lav kobling).'],
+ ['GRASP', 'Hvad er Polymorfi i GRASP?',
+  'At samme kald giver forskellig adfærd afhængigt af typen, fx via arv eller interfaces',
+  'At en klasse har mange konstruktører',
+  'At samme data gemmes flere steder',
+  'Eksempel fra slides: Circle og Square implementerer begge `draw()`. Så slipper man for lange if/switch på typen.'],
+ ['GRASP', 'Hvad er Low Coupling?',
+  'At klasser afhænger så lidt af hinanden som muligt, så ændringer ikke spreder sig',
+  'At hver klasse kun har én metode',
+  'At klasser deler så mange felter som muligt',
+  'Constructor injection og at controllere kun kender services, ikke SQL, er eksempler.'],
+ ['GRASP', 'Hvad er High Cohesion?',
+  'At en klasse har ansvar, der hænger tæt sammen og har et klart fokus',
+  'At alle klasser ligger i samme pakke',
+  'At en klasse kan alt',
+  'Fx håndterer `DamageService` skader og rapporter, ikke login.'],
+ ['GRASP', 'Hvilket GRASP-mønster er jeres Spring-controllere et eksempel på?',
+  'Controller: første objekt efter UI, der modtager og koordinerer en systemhandling',
+  'Creator',
+  'Protected Variations',
+  'Controller-mønstret siger, at UI ikke selv skal håndtere systemhandlinger, men sende dem videre til et koordinerende objekt.'],
+ ['GRASP', 'Hvad siger Creator?',
+  'Klasse B bør oprette A, hvis B indeholder, samler eller har data til at initialisere A',
+  'Den første klasse i programmet skal oprette alle objekter',
+  'Kun controllere må bruge `new`',
+  'Eksempel fra slides: en Board opretter sine Square-objekter.'],
+ ['Gestalt', 'Hvad betyder Gestalt-loven Proximity (nærhed)?',
+  'Elementer tæt på hinanden opfattes som en gruppe',
+  'Elementer med samme farve opfattes som en gruppe',
+  'Hjernen udfylder manglende dele af en figur',
+  'Fx står formularfelter, der hører sammen, tæt, med mere luft til den næste gruppe.'],
+ ['Gestalt', 'Jeres status-badges er grønne for AVAILABLE og blå for RENTED på alle sider. Hvilken Gestalt-lov er det?',
+  'Similarity (lighed)',
+  'Closure (lukning)',
+  'Common Fate (fælles skæbne)',
+  'Elementer med samme farve, form eller størrelse opfattes som beslægtede.'],
+ ['Gestalt', 'Hvad er Figure-Ground?',
+  'Vi adskiller forgrund fra baggrund, fx en modal pop-up over en sløret baggrund',
+  'At figurer altid skal stå nederst på siden',
+  'At symmetriske figurer er pænest',
+  'Jeres pop-ups bruger `::backdrop` med blur, så formularen står tydeligt frem.'],
+ ['Gestalt', 'Hvad betyder ordet "Gestalt"?',
+  'Form eller helhed',
+  'Farve',
+  'Bevægelse',
+  'Gestaltpsykologien handler om, hvordan hjernen organiserer det, vi ser, til meningsfulde helheder.'],
+ ['Golden Rules', 'Hvilken af Shneidermans 8 Golden Rules passer på, at "Create car" ikke kan sendes uden VIN og nummerplade (`required`)?',
+  'Prevent Errors',
+  'Strive for Consistency',
+  'Reduce Short-Term Memory Load',
+  'Design forhindrer fejl, fx ved at markere påkrævede felter og afvise ugyldige værdier før de sendes.'],
+ ['Golden Rules', 'En bekræftelse før "Finish report" eller "Sign out" er et eksempel på hvilken regel?',
+  'Prevent Errors / Permit easy reversal of actions',
+  'Offer Informative Feedback',
+  'Seek Universal Usability',
+  'Det står også på jeres "SKAL FIKSES"-liste: return confirm på knapper, der ikke kan fortrydes.'],
+ ['Golden Rules', 'Hvad er Mandels tre Golden Rules?',
+  'Place the user in control, Reduce the user\'s memory load, Make the interface consistent',
+  'Prevent errors, Offer feedback, Yield closure',
+  'Proximity, Similarity, Closure',
+  'De står i UX-slidesene. Shneiderman har 8 regler, Samara har 20 til grafisk design.'],
+ ['Golden Rules', 'En dropdown med biler i stedet for at skrive bil-id i hånden er et eksempel på hvad?',
+  'Reduce short-term memory load (recognition rather than recall)',
+  'Strive for Consistency',
+  'Design dialogs to yield closure',
+  'Det er lettere at genkende end at huske. Det svarer til Nielsens heuristik nr. 6.'],
+ ['Golden Rules', 'En fejlbesked som "Return mileage cannot be less than current mileage" opfylder hvilken Nielsen-heuristik?',
+  'Help users recognize, diagnose and recover from errors',
+  'Aesthetic and minimalist design',
+  'Flexibility and efficiency of use',
+  'En god fejlbesked forklarer problemet i almindeligt sprog og hvordan man kommer videre, uden at give brugeren skylden.'],
+ ['Golden Rules', 'Hvilken regel brydes, hvis "Gem" er grøn i højre hjørne på én side og grå i venstre på en anden?',
+  'Strive for Consistency',
+  'Prevent Errors',
+  'Keep users in control',
+  'Ens handlinger skal se ens ud og ligge samme sted. Jeres fælles `style.css` og header-fragment understøtter det.'],
+ ['Normalisering', 'Hvad kræver 1NF?',
+  'Atomiske værdier, ingen gentagne kolonnegrupper og en primærnøgle, så hver række er unik',
+  'At der ikke er transitive afhængigheder',
+  'At alle tabeller har en fremmednøgle',
+  'Fx må en kunde ikke have "telefon1, telefon2, telefon3" eller flere værdier i én celle.'],
+ ['Normalisering', 'Hvornår er 2NF relevant?',
+  'Ved sammensatte nøgler: alle ikke-nøgle-kolonner skal afhænge af hele nøglen',
+  'Kun når en tabel har mere end 10 kolonner',
+  'Når en kolonne afhænger af en anden ikke-nøgle-kolonne',
+  'Har en tabel kun en enkelt kolonne som primærnøgle (som alle jeres tabeller), er den automatisk i 2NF, hvis den er i 1NF.'],
+ ['Normalisering', 'Hvad fjerner 3NF?',
+  'Transitive afhængigheder: ikke-nøgle-kolonner må ikke afhænge af andre ikke-nøgle-kolonner',
+  'Gentagne kolonner som item1, item2',
+  'Alle fremmednøgler',
+  'Klassisk eksempel (og jeres): postnummer → by. Derfor er der en `zip_code`-tabel.'],
+ ['Normalisering', 'Hvad er en opdateringsanomali?',
+  'Når samme data står flere steder, og man kun får rettet nogle af dem',
+  'Når en INSERT mangler data, man ikke kender endnu',
+  'Når man sletter mere end man ville',
+  'Det er en af grundene til at normalisere. De tre anomalier er insert, update og delete.'],
+ ['Normalisering', 'Hvordan laver man en mange-til-mange relation i en relationel database?',
+  'Med en ekstra tabel (koblingstabel), der giver to en-til-mange relationer',
+  'Med en kolonne med kommaseparerede id\'er',
+  'Det kan ikke lade sig gøre',
+  'Fx StudentClass i slidesene. En liste i én kolonne ville bryde 1NF.'],
+ ['Normalisering', 'Hvad er forskellen på en primærnøgle og en fremmednøgle?',
+  'Primærnøglen identificerer rækken entydigt; fremmednøglen peger på en række i en anden tabel',
+  'De er det samme',
+  'Fremmednøglen må aldrig være NULL',
+  'En primærnøgle kan ikke være NULL og skal være unik. En fremmednøgle kan være NULL, hvis det er tilladt.'],
+ ['Normalisering', 'Hvilken relationstype er mest almindelig, og hvilken skal man udfordre, ifølge slidesene?',
+  'En-til-mange er mest almindelig; en-til-en er sjælden og bør udfordres',
+  'Mange-til-mange er mest almindelig; en-til-mange er sjælden',
+  'En-til-en er mest almindelig',
+  'Jeres contract → damage_report er en 1 til 0..1, som kan forsvares, fordi en rapport hører til én bestemt kontrakt.'],
+ ['UML', 'Hvad betyder `<<include>>` i et use case-diagram?',
+  'Den inkluderede use case udføres altid som en del af basis-use casen',
+  'Den udføres kun under en bestemt betingelse',
+  'Aktøren kan vælge at udføre den bagefter',
+  'I jeres diagram: Opret lejeaftale → Vælg bil. Pilen peger fra basis mod den inkluderede.'],
+ ['UML', 'Hvad betyder `<<extend>>`, og hvilken vej peger pilen?',
+  'Udvidelsen udføres kun under en betingelse, og pilen peger fra udvidelsen mod basis-use casen',
+  'Udvidelsen udføres altid, og pilen peger mod udvidelsen',
+  'Det betyder arv mellem to aktører',
+  'I jeres diagram: Registrer skade og pris extender Registrer tilbagelevering, kun hvis bilen har skader.'],
+ ['UML', 'Hvad er en offstage actor?',
+  'En der har interesse i resultatet, men ikke selv interagerer med systemet',
+  'Den der starter use casen',
+  'Et eksternt system, der leverer data under use casen',
+  'Primær aktør starter use casen, støttende aktør leverer services, offstage actor påvirkes bare af resultatet.'],
+ ['UML', 'Hvad må ikke stå i en domænemodel?',
+  'Datatyper, metoder og fremmednøgler; den er en analysemodel, ikke design',
+  'Klasser fra kundens virkelighed',
+  'Multiplicitet som 1 og 0..*',
+  'Jeres domænemodel viser fx Kunde, Lejeaftale og Bil uden typer som String og int.'],
+ ['UML', 'Hvad betyder multipliciteten `0..*` ved Lejeaftale i "Kunde 1 — 0..* Lejeaftale"?',
+  'En kunde kan have nul eller flere lejeaftaler',
+  'En kunde skal have mindst én lejeaftale',
+  'En lejeaftale kan have flere kunder',
+  '1 = præcis én, 0..1 = nul eller én, 1..* = én eller flere, 0..* = nul eller flere.'],
+ ['UML', 'Hvad viser et sekvensdiagram?',
+  'Objekters interaktion over tid, med beskeder i rækkefølge oppefra og ned',
+  'Hvilke tilstande et objekt kan være i',
+  'Tabeller og deres nøgler',
+  'Tiden går nedad. Et nyt objekt tegnes i den højde, hvor det oprettes.'],
+ ['UML', 'Hvad viser et state machine-diagram for en bil i jeres system?',
+  'Bilens tilstande (AVAILABLE, RENTED, RETURNED, ...) og hvilke hændelser der flytter den mellem dem',
+  'Hvilke medarbejdere der arbejder med bilen',
+  'Hvordan bilen gemmes i databasen',
+  'Fx RENTED → RETURNED ved tilbagelevering og RETURNED → AVAILABLE ved "mark as available". `CarStatus`-enum er tilstandene.'],
+ ['UML', 'Hvad bruges swimlanes til i et aktivitetsdiagram?',
+  'At dele aktiviteterne op efter, hvem der har ansvaret (aktør eller afdeling)',
+  'At vise parallelle tråde i Java',
+  'At markere start- og slutpunkt',
+  'En rude (diamant) er et beslutningspunkt, og tykke streger er fork/join.'],
+ ['Scrum', 'Hvilke tre roller er der i Scrum?',
+  'Product Owner, Scrum Master og udviklere',
+  'Projektleder, tester og kunde',
+  'Product Owner, arkitekt og designer',
+  'I jeres team er Mads Scrum Master og AL Product Owner.'],
+ ['Scrum', 'Hvad er forskellen på Sprint Review og Sprint Retrospective?',
+  'Review viser det færdige arbejde til interessenterne; Retrospective evaluerer teamets måde at arbejde på',
+  'Review er dagligt, Retrospective er ugentligt',
+  'De er det samme møde',
+  'Daily Scrum er et stående møde på max 15 minutter om fremskridt og problemer.'],
+ ['Scrum', 'En opgave estimeres til O = 2, M = 5, P = 14 timer. Hvad giver PERT-formlen?',
+  '6 timer',
+  '7 timer',
+  '5 timer',
+  'PERT: (O + 4M + P) / 6 = (2 + 20 + 14) / 6 = 36 / 6 = 6. Simpelt gennemsnit ville give (2 + 5 + 14) / 3 = 7.'],
+ ['Scrum', 'Hvad viser et burndown chart?',
+  'Hvor meget arbejde der er tilbage i sprinten over tid',
+  'Hvor mange fejl der er fundet',
+  'Hvem der har arbejdet mest',
+  'Det sammenlignes med en ideal-linje ud fra teamets kapacitet (jeres Sprint 1: 120 timer).'],
+ ['Scrum', 'Hvad er Planning Poker?',
+  'En estimeringsmetode, hvor alle samtidig viser et kort med deres estimat og diskuterer forskellene',
+  'En måde at fordele opgaver tilfældigt på',
+  'Et spil til Sprint Retrospective',
+  'Ved at vise kortene samtidigt undgår man at blive påvirket af de andres tal.'],
+ ['Scrum', 'Hvad er forskellen på vandfaldsmodellen og Scrum?',
+  'Vandfald er lineært med faste krav; Scrum arbejder i korte sprints og kan tilpasse sig ændringer',
+  'Vandfald har sprints, Scrum har ikke',
+  'Scrum kræver, at alle krav er kendt fra start',
+  'Vandfald er god til struktur, når kravene ikke ændrer sig undervejs.'],
+ ['Krav', 'Hvad står R for i FURPS+?',
+  'Reliability (pålidelighed)',
+  'Requirements',
+  'Responsiveness',
+  'Fx jeres R3: ingen dobbeltbooking, og R5: data går ikke tabt, fordi operationer kører i én transaktion.'],
+ ['Krav', 'Hvad står T for i INVEST?',
+  'Testable: storyen skal have klare acceptkriterier',
+  'Timeboxed: storyen skal have en deadline',
+  'Technical: storyen skal beskrive teknikken',
+  'Independent, Negotiable, Valuable, Estimable, Small, Testable.'],
+ ['Krav', 'Hvad er den rigtige form for en user story?',
+  '"Som [brugertype] vil jeg [handling], så jeg kan [formål]"',
+  '"Systemet skal [krav] inden [dato]"',
+  '"Klassen [navn] har metoden [metode]"',
+  'User stories er korte og fra brugerens perspektiv. Use cases er længere og beskriver hele forløbet inkl. alternative forløb.'],
+ ['Test', 'Hvad er forskellen på black box og white box test?',
+  'Black box tester ud fra krav uden at kende koden; white box tester ud fra kodens indre struktur',
+  'Black box tester databasen, white box tester HTML',
+  'White box er altid hurtigst',
+  'Noterne siger: start med black box (hurtigst), gå videre til grey og white box, hvis det ikke er nok.'],
+ ['Test', 'Hvilke værdier vælger man ved grænseværdianalyse (BVA) for en kontraktperiode, der skal være mellem 3 og 12?',
+  '2, 3, 12 og 13 (lige på og lige uden for grænserne)',
+  'Kun 3 og 12',
+  'Alle tal fra 1 til 20',
+  'Ækvivalensklasser deler input op i grupper, der opfører sig ens. BVA tester ved grænserne, hvor fejl oftest sker.'],
+ ['Test', 'En flowgraf har 11 kanter og 9 knuder. Hvad er den cyklomatiske kompleksitet?',
+  '4',
+  '20',
+  '2',
+  'V(G) = E − N + 2 = 11 − 9 + 2 = 4. Det er antal uafhængige stier og dermed en øvre grænse for antal tests. Matrix Reloaded-plugin i IntelliJ kan måle det.'],
+ ['Test', 'Hvad er forskellen på verifikation og validering?',
+  'Verifikation: bygger vi produktet rigtigt? Validering: bygger vi det rigtige produkt?',
+  'Verifikation er brugertest, validering er unit test',
+  'De betyder det samme',
+  'Validering kobler systemet til kundens krav. Verifikation tjekker, at funktionen er lavet korrekt.']
+],
+ito: [
+ ['Feasibility', 'Hvad er formålet med en feasibility study?',
+  'At vurdere, om projektet er gennemførligt, så man kan træffe en Go/No Go-beslutning',
+  'At skrive kravspecifikationen',
+  'At fordele opgaverne i teamet',
+  'Den vurderes ud fra Hoffers seks kategorier: operationel, teknisk, tidsmæssig, juridisk, politisk og økonomisk.'],
+ ['Feasibility', 'Hvilken feasibility-kategori handler om, hvorvidt systemet passer til virksomhedens forretningsstrategi og arbejdsgange?',
+  'Operationel',
+  'Teknisk',
+  'Økonomisk',
+  'I jeres analyse: systemet skal understøtte dataregistrering, skade og udbedring samt forretningsudvikling, og erstatte Excel.'],
+ ['Feasibility', 'Jeres analyse nævner GDPR og fiktive testdata. Hvilken kategori hører det under?',
+  'Juridisk og kontraktmæssig',
+  'Politisk',
+  'Teknisk',
+  'Juridisk feasibility handler om love og kontrakter: ophavsret, GDPR, licenser.'],
+ ['Feasibility', 'Jeres schedule feasibility regner 4 personer × 35 timer × 5 uger. Hvor mange timer giver det?',
+  '700 timer',
+  '140 timer',
+  '875 timer',
+  'Timerne skal dække analyse, design, kode, test, dokumentation og møder, ikke kun programmering.'],
+ ['Feasibility', 'Er "højere motivation hos medarbejderne" en materiel (tangible) eller immateriel (intangible) gevinst?',
+  'Immateriel, fordi den ikke kan måles direkte i kroner',
+  'Materiel, fordi den giver mere salg',
+  'Det er en omkostning',
+  'Materielle gevinster er fx færre fejl og øget produktivitet. Immaterielle er fx bedre information og konkurrencefordele.'],
+ ['Feasibility', 'Hvornår betaler en investering sig ifølge NPV?',
+  'Når den samlede nutidsværdi (NPV) er større end 0',
+  'Når den første indtægt kommer',
+  'Når ROI er større end 1',
+  'NPV = nutidsværdien af alle gevinster minus nutidsværdien af alle omkostninger. ROI = samlet NPV / NPV af omkostninger.'],
+ ['Interessent', 'Hvordan skal man håndtere interessenter med høj indflydelse og høj interesse?',
+  'Inddrage dem tæt og gøre mest for at tilfredsstille dem',
+  'Kun holde øje med dem',
+  'Holde dem informeret uden at inddrage dem',
+  'Høj/lav indflydelse og interesse giver fire felter: involvér, hold tilfreds, hold informeret, overvåg.'],
+ ['Interessent', 'Hvordan skal man håndtere interessenter med lav indflydelse og høj interesse, fx kunden i jeres analyse?',
+  'Holde dem tilstrækkeligt informeret',
+  'Inddrage dem i alle beslutninger',
+  'Ignorere dem',
+  'De kan ofte hjælpe med detaljerne. I jeres analyse har kunden lav indflydelse, men høj interesse.'],
+ ['Interessent', 'Hvad er resultatet af en interessentanalyse?',
+  'En kommunikationsplan for, hvordan hver interessent skal håndteres',
+  'En risikomatrix',
+  'En liste over user stories',
+  'Formålet er at få overblik over, hvem der kan påvirke eller påvirkes af projektet.'],
+ ['Interessent', 'Ifølge vejledningen: hvorfor har ledelsen stor indflydelse i jeres projekt?',
+  'Fordi ledelsen bestemmer over ressourcer og opbakning til systemet',
+  'Fordi ledelsen skal bruge systemet hver dag',
+  'Fordi ledelsen skriver koden',
+  'Vejledningen sagde også, at ledelsen skal inddrages, hvis brugerne ikke bakker op om systemet.'],
+ ['Risiko', 'Hvordan beregnes en risikos størrelse i jeres risikoanalyse?',
+  'Sandsynlighed × konsekvens (S × K)',
+  'Sandsynlighed + konsekvens',
+  'Konsekvens ÷ sandsynlighed',
+  'S på skala 1–5 og K på skala 1–10. Husk at angive skalaen.'],
+ ['Risiko', 'En risiko har S = 2 og K = 10. Hvad er produktet?',
+  '20',
+  '12',
+  '5',
+  'Det er fx jeres R9 (brugerne afviser systemet) og R10 (GDPR-brud), som er de højeste i jeres register.'],
+ ['Risiko', 'Hvad står RMMM for?',
+  'Risk Mitigation, Monitoring and Management',
+  'Risk Matrix, Method and Model',
+  'Risk Management, Measuring and Modeling',
+  'Mitigation = forebyggelse, Monitoring = overvåge ændringer, Management = beredskabsplan, hvis forebyggelsen ikke virker.'],
+ ['Risiko', 'Hvad skal der stå i "ansvarlig" ved et præventivt tiltag?',
+  'En bestemt person eller rolle, ikke bare "gruppen"',
+  'Altid hele gruppen',
+  'Underviseren',
+  'Vejledningen sagde: angiv en tydelig tovholder, selv om teamet godt kan være medansvarligt.'],
+ ['Risiko', 'Ifølge Hoffers risikomatrix: hvilket projekt har meget høj risiko?',
+  'Et stort projekt med lav struktur og lavt kendskab til teknologien og området',
+  'Et lille projekt med høj struktur og højt kendskab',
+  'Et stort projekt med høj struktur og højt kendskab',
+  'Størrelse, struktur og kendskab til teknologi og domæne er de primære tekniske risikofaktorer.'],
+ ['SWOT', 'Hvilke dele af SWOT er interne faktorer?',
+  'Strengths og Weaknesses',
+  'Opportunities og Threats',
+  'Strengths og Opportunities',
+  'Opportunities og Threats kommer udefra: konkurrenter og marked.'],
+ ['SWOT', 'Nye regler om elbiler, der påvirker efterspørgslen på bilabonnementer, er i SWOT et eksempel på:',
+  'En ekstern faktor (opportunity eller threat)',
+  'En styrke',
+  'En svaghed',
+  'Ændringer i omverdenen er altid eksterne. Noterne nævner, at SWOT ikke skal bruges til eksamen.'],
+ ['Implementering', 'Hvilken implementeringsstrategi kører det gamle og det nye system samtidig i en periode?',
+  'Parallel',
+  'Plunge (big bang)',
+  'Pilot',
+  'Plunge skifter på én gang, pilot starter i én afdeling, og phased indfører systemet i dele.'],
+ ['Implementering', 'Bilabonnement skal gå fra Excel til jeres system. Hvorfor kan en pilot-implementering være en god idé?',
+  'Man afprøver systemet i én afdeling først og retter fejl, før alle skifter',
+  'Fordi alle skal skifte samme dag',
+  'Fordi det gamle system kan slettes med det samme',
+  'Det mindsker risikoen for modstand og fejl (jeres R9: brugerne afviser systemet).'],
+ ['Implementering', 'Hvad er ifølge slidesene den største udfordring ved at implementere virksomhedssystemer?',
+  'Ændring af processer og forandringsledelse, ikke det tekniske',
+  'Valg af programmeringssprog',
+  'At finde en server',
+  'Træning af brugere, brugeraccept og topledelsens opbakning er afgørende faktorer.'],
+ ['ERP/CRM', 'Hvad er et ERP-system?',
+  'Et system, der integrerer virksomhedens funktioner som økonomi, HR og lager i én fælles løsning',
+  'Et system kun til kundekontakt',
+  'Et system til at styre leverandørkæden uden for virksomheden',
+  'Det løser problemerne med IT-siloer: dobbelte data, inkonsistens og systemer, der ikke taler sammen.'],
+ ['ERP/CRM', 'Hvad er hovedformålet med et CRM-system?',
+  'At holde styr på kunder for at opbygge loyalitet, fastholde og skaffe kunder',
+  'At styre lønudbetaling',
+  'At planlægge produktion',
+  'Vejlederen pointerede, at jeres system er et internt administrationssystem og ikke nødvendigvis et fuldt CRM- eller ERP-system.'],
+ ['ERP/CRM', 'Hvad er de tre strømme i supply chain management?',
+  'Materialer/produkter, information og penge',
+  'Kunder, medarbejdere og ledere',
+  'Hardware, software og netværk',
+  'Bullwhip-effekten opstår, når små ændringer i efterspørgsel giver store udsving længere tilbage i kæden.'],
+ ['Organisation', 'Hvad kendetegner den klassiske organisationsteori?',
+  'Rationelle principper og troen på "den ene bedste måde" at organisere på',
+  'Fokus på medarbejdernes trivsel og motivation',
+  'At der ikke findes én bedste måde',
+  'Human relations-teorien fokuserer på menneskers behov. Kontingensteorien afviser "one best way".'],
+ ['Organisation', 'Hvorfor skal en udvikler forstå organisationen, ifølge introduktionen til faget?',
+  'Fordi udviklere arbejder tæt med kunden, brugerne og ledelsen og skal forstå deres behov',
+  'Fordi udviklere skal være ledere',
+  'Fordi det er et krav i Java',
+  'Systemer skal fungere på tværs af virksomheden, så man skal forstå struktur og arbejdsgange.']
+]
+};
 </script>
 
 <script>
@@ -570,83 +1211,88 @@ else if (typeof exports === 'object'){
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const STATUS = ['AVAILABLE', 'RENTED', 'RETURNED', 'UNDER_REPAIR', 'SOLD', 'DISCHARGED'];
+const fmt = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');   // `kode` i quiztekster
+const STATUS = ['AVAILABLE', 'RENTED', 'RETURNED', 'UNDER_REPAIR', 'DAMAGED', 'SOLD', 'DISCHARGED'];
+const ERD_ORDER = ['contract', 'customer', 'car', 'car_status_log', 'damage_report', 'damage', 'user', 'location', 'zip_code'];
+const MODES = [{id: 'sql', name: 'SQL-træner'}, ...QUIZ_CATS];
 const KEY = 'sqltrainer-bilabonnement-v1';
-const XP_PER_EXERCISE = 100;
-const isExam = exercise => exercise.l === EXAM_LEVEL;
-const totalExercises = EX.filter(e => !e.free && !isExam(e)).length;
-const totalExamExercises = EX.filter(isExam).length;
-const milestones = [5, 15, 30, totalExercises];
-let st = {solved: [], drafts: {}, cur: 0};
+
+let st = {solved: [], drafts: {}, cur: 0, mode: 'sql', quiz: {}};
 try { Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+for (const c of QUIZ_CATS) st.quiz[c.id] = Object.assign({ans: {}, topic: '', pos: 0}, st.quiz[c.id]);
+if (!MODES.some(m => m.id === st.mode)) st.mode = 'sql';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
-const examSolvedCount = () => st.solved.filter(index => isExam(EX[index])).length;
-const regularSolvedCount = () => st.solved.length - examSolvedCount();
-const examUnlocked = () => regularSolvedCount() >= totalExercises;
 let SQL = null, sandbox = null, cur = Math.min(st.cur || 0, EX.length - 1);
-if (isExam(EX[cur]) && !examUnlocked()) cur = 0;
 
 $('ddl').textContent = CREATE_DB;
+// logoet linker kun til login-siden, når træneren kører i jeres egen app
+if (!location.protocol.startsWith('http') || /claude/.test(location.hostname)) $('logo').removeAttribute('href');
 
+// ---------- faner ----------
+const sqlTotal = EX.filter(e => !e.free).length;
+function renderTabs() {
+  $('tabs').innerHTML = MODES.map(m => {
+    const n = m.id === 'sql' ? `${st.solved.length}/${sqlTotal}` : `${Object.values(st.quiz[m.id].ans).filter(Boolean).length}/${QUIZ[m.id].length}`;
+    return `<li><button data-m="${m.id}" aria-current="${m.id === st.mode}">${esc(m.name)} <small>${n}</small></button></li>`;
+  }).join('');
+}
+$('tabs').onclick = ev => { const b = ev.target.closest('button[data-m]'); if (b) setMode(b.dataset.m); };
+
+function setMode(m) {
+  st.mode = m; save();
+  const quiz = m !== 'sql';
+  $('sqlView').hidden = quiz;
+  $('schemaPanel').hidden = quiz;
+  $('quizView').hidden = !quiz;
+  const cat = QUIZ_CATS.find(c => c.id === m);
+  $('pageTitle').textContent = quiz ? 'Quiz: ' + cat.name : 'SQL-træner';
+  $('pageIntro').innerHTML = quiz ? esc(cat.intro) + ' Tre svarmuligheder, ét rigtigt.'
+    : 'Opgaver på jeres 9 tabeller fra <span class="mono">createDB.sql</span> – data fra <span class="mono">initData.sql</span> plus lidt ekstra øvedata.';
+  renderTabs();
+  if (quiz) showQuestion(); else show(cur);
+}
+
+// ---------- SQL-træner ----------
 function table(r, title) {
   if (!r || !r.columns.length) return title ? `<h3>${title}</h3><p class="cnt">Ingen rækker.</p>` : '';
   const num = r.values.length ? r.values[0].map((_, i) => r.values.every(v => v[i] === null || typeof v[i] === 'number')) : [];
   return `${title ? `<h3>${title}</h3>` : ''}<div class="scroll"><table class="data-table"><thead><tr>${r.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${
-    r.values.map(row => `<tr>${row.map((v, i) => v === null ? '<td class="null">NULL</td>' : STATUS.includes(v) ? `<td><span class="badge car-status-${v}">${v}</span></td>` : `<td${num[i] ? ' class="n"' : ''}>${esc(v)}</td>`).join('')}</tr>`).join('')
+    r.values.map(row => `<tr>${row.map((v, i) => v === null ? '<td class="null">NULL</td>'
+      : STATUS.includes(v) ? `<td><span class="badge car-status-${v}">${v}</span></td>`
+      : `<td${num[i] ? ' class="n"' : ''}>${esc(v)}</td>`).join('')}</tr>`).join('')
   }</tbody></table></div><p class="cnt">${r.values.length} række(r)</p>`;
 }
 
-function renderList() {
-  const lvl = EX[cur].l;
-  $('tabs').innerHTML = L.map((name, li) => {
-    const n = EX.filter(e => e.l === li && !e.free), done = n.filter(e => st.solved.includes(EX.indexOf(e))).length;
-    const locked = li === EXAM_LEVEL && !examUnlocked();
-    const progress = locked ? ' <small>Låst</small>' : n.length ? ` <small>${done}/${n.length}</small>` : '';
-    return `<li><button data-l="${li}" aria-current="${li === lvl}"${locked ? ' disabled' : ''}>${esc(name.replace(/^\d · /, ''))}${progress}</button></li>`;
-  }).join('');
-  $('list').innerHTML = `<h2>${esc(L[lvl])}</h2>` + EX.map((e, i) => {
-    if (e.l !== lvl) return '';
+function renderSqlList() {
+  $('list').innerHTML = L.map((name, li) => `<h2>${esc(name)}</h2>` + EX.map((e, i) => {
+    if (e.l !== li) return '';
     const ok = st.solved.includes(i);
     return `<button data-i="${i}" aria-current="${i === cur}"><span class="dot${ok ? ' ok' : ''}">${ok ? '✓' : ''}</span>${esc(e.n)}</button>`;
-  }).join('');
-  const solved = regularSolvedCount();
-  const examSolved = examSolvedCount();
-  const nextMilestone = milestones.find(goal => goal > solved);
-  $('points').textContent = `${st.solved.length * XP_PER_EXERCISE} XP`;
-  $('milestone').textContent = nextMilestone
-    ? `${solved}/${totalExercises} løst · Næste milepæl: ${nextMilestone}`
-    : `Alle ${totalExercises} opgaver løst · ${examSolved === totalExamExercises
-      ? 'Afslutningsudfordring gennemført'
-      : `Afslutningsudfordring: ${examSolved}/${totalExamExercises}`}`;
-  $('training-progress').max = totalExercises;
-  $('training-progress').value = solved;
-  $('next-exercise').hidden = !SQL || (!EX[cur].free && !st.solved.includes(cur)) || findNextExercise() < 0;
-  if (SQL) $('prog').textContent = `${solved} / ${totalExercises} løst`;
+  }).join('')).join('');
+  if (SQL) $('prog').textContent = `${st.solved.length} / ${sqlTotal} løst`;
 }
 
 function show(i) {
-  const e = EX[i];
-  if (isExam(e) && !examUnlocked()) return;
   cur = i; st.cur = i; save();
+  const e = EX[i];
   $('lvl').textContent = L[e.l];
-  $('tables').innerHTML = isExam(e) ? '' : `Tabeller: <span class="mono">${esc(e.t)}</span>`;
+  $('tables').innerHTML = `Tabeller: <span class="mono">${esc(e.t)}</span>`;
   $('title').textContent = e.n;
   $('task').innerHTML = e.q;
   $('sql').value = st.drafts[i] ?? '';
   for (const id of ['hintbox', 'exp']) $(id).hidden = true;
-  $('hint').hidden = $('sol').hidden = !!e.free || isExam(e);
+  $('hint').hidden = $('sol').hidden = !!e.free;
   $('reset').hidden = !e.free;
   $('run').textContent = e.free ? 'Kør' : 'Kør og tjek';
   $('verdict').className = ''; $('out').innerHTML = $('expout').innerHTML = '';
-  renderList();
+  renderSqlList();
   const btn = document.querySelector(`#list button[data-i="${i}"]`);
   if (btn) btn.scrollIntoView({block: 'nearest', inline: 'nearest'});
 }
 
 function verdict(cls, text, small) {
-  const v = $('verdict');
-  v.className = cls;
-  v.innerHTML = esc(text) + (small ? `<small>${esc(small)}</small>` : '');
+  $('verdict').className = cls;
+  $('verdict').innerHTML = esc(text) + (small ? `<small>${esc(small)}</small>` : '');
 }
 
 let lastWant = null;
@@ -670,37 +1316,16 @@ function run() {
   if (g.check) out += table(g.check, `Kontrol <span class="mono">${esc(e.c)}</span>`);
   $('out').innerHTML = out;
   if (!g.msg) {
-    const firstSolve = !st.solved.includes(cur);
-    if (firstSolve) st.solved.push(cur);
-    save(); renderList();
-    const feedback = e.c ? 'Databasen ser ud, som den skal.' : 'Resultatet matcher løsningen.';
-    const reward = firstSolve ? ` +${XP_PER_EXERCISE} XP.` : '';
-    const solved = regularSolvedCount();
-    const milestone = firstSolve && !isExam(e) && milestones.includes(solved)
-      ? ` Milepæl nået: ${solved} opgaver løst.` : '';
-    verdict('ok', 'Korrekt!', feedback + reward + milestone);
+    if (!st.solved.includes(cur)) st.solved.push(cur);
+    save(); renderSqlList(); renderTabs();
+    verdict('ok', 'Korrekt!', e.c ? 'Databasen ser ud, som den skal.' : 'Resultatet matcher løsningen.');
   } else {
-    verdict('bad', 'Ikke helt endnu', isExam(e) ? 'Resultatet matcher ikke opgaven.' : g.msg);
-    $('exp').hidden = isExam(e);
+    verdict('bad', 'Ikke helt endnu', g.msg);
+    $('exp').hidden = false;
   }
-}
-
-function findNextExercise() {
-  const unlocked = examUnlocked();
-  const unresolved = (exercise, index) =>
-    !exercise.free && (unlocked || !isExam(exercise)) && !st.solved.includes(index);
-  const later = EX.findIndex((exercise, index) => index > cur && unresolved(exercise, index));
-  return later >= 0 ? later : EX.findIndex(unresolved);
 }
 
 $('run').onclick = run;
-$('next-exercise').onclick = () => {
-  const next = findNextExercise();
-  if (next >= 0) {
-    show(next);
-    $('sql').scrollIntoView({block: 'nearest'});
-  }
-};
 $('sql').addEventListener('keydown', ev => {
   if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); run(); }
   if (ev.key === 'Tab' && !ev.shiftKey) { ev.preventDefault(); document.execCommand('insertText', false, '    '); }
@@ -710,31 +1335,193 @@ $('hint').onclick = () => { const b = $('hintbox'); b.hidden = false; b.innerHTM
 $('sol').onclick = () => { const b = $('hintbox'); b.hidden = false; b.innerHTML = `<b>Løsning</b> (én af flere mulige):<pre>${esc(EX[cur].s)}</pre>`; };
 $('exp').onclick = () => { $('expout').innerHTML = table(lastWant, EX[cur].c ? 'Forventet kontrolresultat' : 'Forventet resultat'); $('exp').hidden = true; };
 $('reset').onclick = () => { sandbox.close(); sandbox = makeDb(SQL); verdict('info', 'Databasen er nulstillet.'); $('out').innerHTML = ''; };
-$('list').onclick = ev => { const b = ev.target.closest('button[data-i]'); if (b) show(+b.dataset.i); };
-$('tabs').onclick = ev => { const b = ev.target.closest('button[data-l]'); if (b) show(EX.findIndex(e => e.l === +b.dataset.l)); };
 
 function insertText(t) {
   const ta = $('sql'); ta.focus();
   const before = ta.value.slice(0, ta.selectionStart);
   document.execCommand('insertText', false, (before && !/\s$/.test(before) ? ' ' : '') + t);
 }
+// Tabellernes plads i ERD'et (kolonne, række), valgt så ingen linjer krydser hinanden.
+const ERD_POS = {customer: [1, 1], zip_code: [2, 1], location: [3, 1], contract: [2, 2], car: [3, 2],
+  car_status_log: [4, 2], damage: [1, 3], damage_report: [2, 3], user: [3, 3]};
+let rels = [];
+const SYM_NAME = {one: 'præcis én', zeroOne: 'nul eller én', zeroMany: 'nul eller mange'};
+
 function renderSchema(db) {
-  const names = last(db.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY rowid")).values.map(r => r[0]);
-  $('schema').innerHTML = names.map(t => {
-    const cols = last(db.exec(`PRAGMA table_info(${t})`)).values;
-    const fks = Object.fromEntries(last(db.exec(`PRAGMA foreign_key_list(${t})`)).values.map(r => [r[3], `${r[2]}.${r[4]}`]));
-    return `<div class="t"><button class="tn" data-ins="${esc(t)}">${esc(t)}</button>${cols.map(c =>
-      `<div class="c" data-ins="${esc(c[1])}"><span>${c[5] ? '<span class="pk">PK </span>' : ''}${fks[c[1]] ? '<span class="fk">FK </span>' : ''}${esc(c[1])}</span><span>${fks[c[1]] ? '→ ' + esc(fks[c[1]].split('.')[0]) : esc(c[2].toLowerCase())}</span></div>`).join('')}</div>`;
+  const q = sql => last(db.exec(sql)).values;
+  const names = q("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").map(r => r[0]);
+  rels = [];
+  const cards = names.map(t => {
+    const cols = q(`PRAGMA table_info(${t})`);
+    const notNull = Object.fromEntries(cols.map(c => [c[1], !!c[3]]));
+    const unique = new Set(q(`PRAGMA index_list(${t})`).filter(i => i[2]).map(i => q(`PRAGMA index_info(${i[1]})`))
+      .filter(c => c.length === 1).map(c => c[0][2]));
+    const fks = {};
+    for (const [, , parent, from, to] of q(`PRAGMA foreign_key_list(${t})`)) {
+      fks[from] = parent;
+      // barn-siden: UNIQUE giver højst én, ellers mange. Forælder-siden: NOT NULL giver præcis én.
+      rels.push({child: t, parent, col: from, to, childSym: unique.has(from) ? 'zeroOne' : 'zeroMany', parentSym: notNull[from] ? 'one' : 'zeroOne'});
+    }
+    const rows = q(`SELECT COUNT(*) FROM ${t}`)[0][0];
+    const [c, r] = ERD_POS[t] || [];
+    return `<div class="t" data-t="${esc(t)}"${c ? ` style="grid-area:${r}/${c}"` : ''}><button class="tn" data-ins="${esc(t)}">${esc(t)}<span>${rows} rækker</span></button>${cols.map(c =>
+      `<div class="c" data-ins="${esc(c[1])}"><span>${c[5] ? '<span class="pk">PK </span>' : ''}${fks[c[1]] ? '<span class="fk">FK </span>' : ''}${esc(c[1])}</span><span>${fks[c[1]] ? '→ ' + esc(fks[c[1]]) : esc(c[2].toLowerCase())}</span></div>`).join('')}</div>`;
+  }).join('');
+  const sample = k => `<svg width="56" height="20" viewBox="0 0 56 20"><g class="rel">${symbol({x: 4, y: 10}, {x: 1, y: 0}, k)}<line x1="4" y1="10" x2="56" y2="10"/></g></svg>`;
+  $('schema').innerHTML = '<svg id="erdLines" aria-hidden="true"></svg>' + cards
+    + `<div class="legend" style="grid-area:2/1"><b>Crow's foot</b>${['one', 'zeroOne', 'zeroMany'].map(k => `<div>${sample(k)}${SYM_NAME[k]}</div>`).join('')}<div>Linje = fremmednøgle (FK)</div></div>`;
+  drawRelations();
+}
+
+// Symbol ved et linjeende. p = punkt på tabellens kant, u = retning væk fra tabellen.
+function symbol(p, u, kind) {
+  const n = {x: -u.y, y: u.x}, at = d => ({x: p.x + u.x * d, y: p.y + u.y * d});
+  const line = (a, b) => `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`;
+  const bar = d => { const c = at(d); return line({x: c.x + n.x * 7, y: c.y + n.y * 7}, {x: c.x - n.x * 7, y: c.y - n.y * 7}); };
+  const ring = d => { const c = at(d); return `<circle class="dotc" cx="${c.x}" cy="${c.y}" r="5"/>`; };
+  const foot = () => { const t = at(14); return line(t, {x: p.x + n.x * 8, y: p.y + n.y * 8}) + line(t, p) + line(t, {x: p.x - n.x * 8, y: p.y - n.y * 8}); };
+  if (kind === 'one') return bar(8) + bar(14);
+  if (kind === 'zeroOne') return bar(8) + ring(19);
+  return foot() + ring(20);
+}
+
+function drawRelations() {
+  const box = $('schema'), svg = $('erdLines');
+  if (!svg || !box.offsetWidth) return;
+  const o = box.getBoundingClientRect();
+  const rect = t => { const r = box.querySelector(`.t[data-t="${t}"]`).getBoundingClientRect();
+    return {l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top}; };
+  svg.innerHTML = rels.map(rel => {
+    const a = rect(rel.child), b = rect(rel.parent);
+    const ov = (a1, a2, b1, b2) => [Math.max(a1, b1), Math.min(a2, b2)];
+    const [y1, y2] = ov(a.t, a.b, b.t, b.b), [x1, x2] = ov(a.l, a.r, b.l, b.r);
+    let p, q;
+    if (y2 - y1 > 30) {                       // side om side: vandret linje
+      const y = (y1 + Math.min(y2, y1 + 140)) / 2, left = a.r <= b.l;
+      p = {x: left ? a.r : a.l, y}; q = {x: left ? b.l : b.r, y};
+    } else if (x2 - x1 > 30) {                // over hinanden: lodret linje
+      const x = (x1 + x2) / 2, above = a.b <= b.t;
+      p = {x, y: above ? a.b : a.t}; q = {x, y: above ? b.t : b.b};
+    } else {                                  // skråt: fra hjørne til hjørne
+      const right = a.r <= b.l, below = a.t >= b.b;
+      p = {x: right ? a.r : a.l, y: below ? a.t + 18 : a.b - 18};
+      q = {x: right ? b.l : b.r, y: below ? b.b - 18 : b.t + 18};
+    }
+    const len = Math.hypot(q.x - p.x, q.y - p.y), u = {x: (q.x - p.x) / len, y: (q.y - p.y) / len};
+    const d = `M${p.x} ${p.y}L${q.x} ${q.y}`;
+    const tip = `${rel.child}.${rel.col} → ${rel.parent}.${rel.to}: hver ${rel.child} har ${SYM_NAME[rel.parentSym]} ${rel.parent}; hver ${rel.parent} har ${SYM_NAME[rel.childSym]} ${rel.child}`;
+    return `<g><title>${esc(tip)}</title><path class="hit" d="${d}"/><g class="rel"><path d="${d}"/>${symbol(p, u, rel.childSym)}${symbol(q, {x: -u.x, y: -u.y}, rel.parentSym)}</g></g>`;
   }).join('');
 }
+new ResizeObserver(drawRelations).observe($('schema'));
 $('schema').onclick = ev => { const el = ev.target.closest('[data-ins]'); if (el) insertText(el.dataset.ins); };
 
-show(cur);
+// ---------- quiz ----------
+const qs = () => st.quiz[st.mode];
+function quizList() {
+  const all = QUIZ[st.mode], q = qs();
+  if (q.topic === 'Forkerte') return all.map((_, i) => i).filter(i => q.ans[i] === 0);
+  return all.map((_, i) => i).filter(i => !q.topic || all[i][0] === q.topic);
+}
+// fast, men blandet rækkefølge af svarene pr. spørgsmål (rigtigt svar står ikke altid først)
+const PERMS = [[0, 1, 2], [1, 0, 2], [1, 2, 0], [2, 0, 1], [0, 2, 1], [2, 1, 0]];
+const perm = (cat, i) => PERMS[[...(cat + i)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 6];
+
+function renderQuizList() {
+  const all = QUIZ[st.mode], q = qs();
+  const topics = [...new Set(all.map(x => x[0]))];
+  const count = idx => { const ok = idx.filter(i => q.ans[i] === 1).length; return `${ok}/${idx.length}`; };
+  const wrong = all.map((_, i) => i).filter(i => q.ans[i] === 0);
+  const btn = (topic, label, idx) => `<button data-topic="${esc(topic)}" aria-current="${q.topic === topic}">${esc(label)}<span class="n">${topic === 'Forkerte' ? idx.length : count(idx)}</span></button>`;
+  $('list').innerHTML = `<h2>Emner</h2>` + btn('', 'Alle spørgsmål', all.map((_, i) => i))
+    + topics.map(t => btn(t, t, all.map((_, i) => i).filter(i => all[i][0] === t))).join('')
+    + (wrong.length ? `<h2>Øv igen</h2>` + btn('Forkerte', 'Forkert besvarede', wrong) : '')
+    + `<button class="reset" id="qReset">Nulstil svar</button>`;
+  const ok = Object.values(q.ans).filter(Boolean).length, done = Object.keys(q.ans).length;
+  $('prog').textContent = `${ok} rigtige af ${done} besvarede · ${all.length} spørgsmål`;
+}
+
+function showQuestion() {
+  const all = QUIZ[st.mode], q = qs(), list = quizList();
+  renderQuizList();
+  if (!list.length) {
+    q.topic = ''; save(); return showQuestion();
+  }
+  if (q.pos >= list.length) q.pos = list.length - 1;
+  if (q.pos < 0) q.pos = 0;
+  const i = list[q.pos], [topic, text, ...rest] = all[i], answers = rest.slice(0, 3), why = rest[3];
+  $('qTopic').textContent = topic;
+  $('qCount').textContent = `Spørgsmål ${q.pos + 1} af ${list.length}${q.topic ? ' i ' + (q.topic === 'Forkerte' ? 'forkert besvarede' : q.topic) : ''}`;
+  $('qText').innerHTML = fmt(text);
+  const order = perm(st.mode, i), answered = q.ans[i] !== undefined;
+  $('qOpts').innerHTML = order.map((a, k) =>
+    `<button class="opt" data-a="${a}"${answered ? ' disabled' : ''}><span class="k">${k + 1}</span><span>${fmt(answers[a])}</span></button>`).join('');
+  $('qExplain').hidden = true;
+  if (answered) reveal(i, null);
+  $('qPrev').disabled = q.pos === 0;
+  $('qNext').textContent = q.pos === list.length - 1 ? 'Se resultat' : 'Næste';
+  save();
+}
+
+function reveal(i, picked) {
+  const why = QUIZ[st.mode][i][5];
+  for (const b of $('qOpts').children) {
+    b.disabled = true;
+    if (b.dataset.a === '0') b.classList.add('right');
+    else if (picked !== null && b.dataset.a === picked) b.classList.add('wrong');
+  }
+  const ok = qs().ans[i] === 1;
+  $('qExplain').hidden = false;
+  $('qExplain').innerHTML = `<b>${ok ? 'Rigtigt.' : 'Forkert.'}</b> ${fmt(why)}`;
+}
+
+function answer(a) {
+  const q = qs(), i = quizList()[q.pos];
+  if (i === undefined || q.ans[i] !== undefined) return;
+  q.ans[i] = a === '0' ? 1 : 0;
+  save(); reveal(i, a); renderQuizList(); renderTabs();
+}
+
+function nextQuestion() {
+  const q = qs(), list = quizList();
+  if (q.pos < list.length - 1) { q.pos++; showQuestion(); return; }
+  const ok = list.filter(i => q.ans[i] === 1).length;
+  $('qTopic').textContent = 'Resultat';
+  $('qCount').textContent = '';
+  $('qText').textContent = q.topic ? `Færdig med ${q.topic === 'Forkerte' ? 'forkert besvarede' : q.topic}` : 'Færdig med alle spørgsmål';
+  $('qOpts').innerHTML = `<div class="done"><b>${ok} / ${list.length}</b>rigtige svar</div>`;
+  $('qExplain').hidden = true;
+  $('qPrev').disabled = false;
+  $('qNext').textContent = 'Start forfra';
+  q.pos = list.length;
+}
+
+$('qOpts').onclick = ev => { const b = ev.target.closest('.opt'); if (b && !b.disabled) answer(b.dataset.a); };
+$('qNext').onclick = () => { const q = qs(); if (q.pos >= quizList().length) { q.pos = 0; showQuestion(); } else nextQuestion(); };
+$('qPrev').onclick = () => { const q = qs(); q.pos = Math.min(q.pos, quizList().length) - 1; showQuestion(); };
+document.addEventListener('keydown', ev => {
+  if (st.mode === 'sql' || ev.target.closest('textarea, input, select') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const btns = [...$('qOpts').querySelectorAll('.opt')];
+  if (/^[1-3]$/.test(ev.key) && btns[ev.key - 1] && !btns[ev.key - 1].disabled) { answer(btns[ev.key - 1].dataset.a); ev.preventDefault(); }
+  if (ev.key === 'Enter' && !ev.target.closest('button')) { $('qNext').click(); ev.preventDefault(); }
+});
+
+// ---------- venstre liste (fælles) ----------
+$('list').onclick = ev => {
+  if (ev.target.id === 'qReset') { st.quiz[st.mode] = {ans: {}, topic: '', pos: 0}; save(); renderTabs(); showQuestion(); return; }
+  const b = ev.target.closest('button');
+  if (!b) return;
+  if (b.dataset.i !== undefined) show(+b.dataset.i);
+  if (b.dataset.topic !== undefined) { const q = qs(); q.topic = b.dataset.topic; q.pos = 0; showQuestion(); }
+};
+
+setMode(st.mode);
 
 function boot() {
   initSqlJs().then(S => {
     SQL = S; sandbox = makeDb(SQL); renderSchema(sandbox);
-    $('run').disabled = false; renderList();
+    $('run').disabled = false;
+    if (st.mode === 'sql') renderSqlList();
   }).catch(err => { $('prog').textContent = 'SQLite kunne ikke starte'; verdict('bad', 'SQLite kunne ikke indlæses', String(err)); });
 }
 if (window.initSqlJs) boot();
