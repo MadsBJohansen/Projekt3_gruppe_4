@@ -5,6 +5,8 @@ import com.gruppe4.projekt3_gruppe_4.exceptions.UserException;
 import com.gruppe4.projekt3_gruppe_4.model.User;
 import com.gruppe4.projekt3_gruppe_4.repository.UserRepo;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -47,15 +49,36 @@ public class UserService {
                 rawPassword == null || rawPassword.isBlank()) {
             throw new UserException("Username and password are required");
         }
+        if (user.getRole() == null) {
+            throw new UserException("A role must be chosen");
+        }
         if (userRepo.findByUsername(user.getUsername()) != null) {
             throw new UserException("Username already exists");
         }
         user.setPasswordHash(hashPassword(rawPassword));
-        userRepo.saveUser(user);
+        try {
+            userRepo.saveUser(user);
+        } catch (DuplicateKeyException e) {
+            throw new UserException("Username already exists", e);
+        } catch (DataIntegrityViolationException e) {
+            throw new UserException("Check the user details.", e);
+        }
     }
 
     public void updateUser(User user) {
-        userRepo.updateUser(user);
+        if (user.getUsername() == null || user.getUsername().isBlank()) {
+            throw new UserException("Username is required");
+        }
+        if (user.getRole() == null) {
+            throw new UserException("A role must be chosen");
+        }
+        try {
+            userRepo.updateUser(user);
+        } catch (DuplicateKeyException e) {
+            throw new UserException("Username already exists", e);
+        } catch (DataIntegrityViolationException e) {
+            throw new UserException("Check the user details.", e);
+        }
     }
 
     public void deactivateUser(int userId) {

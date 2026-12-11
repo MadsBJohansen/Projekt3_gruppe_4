@@ -7,6 +7,11 @@ import com.gruppe4.projekt3_gruppe_4.model.User;
 import com.gruppe4.projekt3_gruppe_4.service.CustomerService;
 import com.gruppe4.projekt3_gruppe_4.service.ZipCodeService;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -52,7 +57,7 @@ public class CustomerController {
 
         } catch (CustomerException e){
             model.addAttribute("error", e.getMessage());
-            return "customers";
+            return showCustomers(null, model, session);
         }
     }
 
@@ -73,10 +78,8 @@ public class CustomerController {
             return "redirect:/customer/" + customer.getId() + "/showCustomer";
 
         } catch (CustomerException e) {
-            if (session.getAttribute("user") == null){
             model.addAttribute("error", e.getMessage());
-            }
-            return "customer";
+            return showCustomer(customer.getId(), model, session);
         }
     }
 
@@ -123,5 +126,21 @@ public class CustomerController {
             return "customers";
         }
 
+    }
+
+    @ExceptionHandler({
+            MethodArgumentNotValidException.class,
+            MethodArgumentTypeMismatchException.class,
+            MissingServletRequestParameterException.class
+    })
+    public String handleConversionError(Model model, HttpSession session) {
+        model.addAttribute("error", "Check the entered values.");
+        return showCustomers(null, model, session);
+    }
+
+    @ExceptionHandler({EmptyResultDataAccessException.class, DataIntegrityViolationException.class})
+    public String handleDataError(Model model, HttpSession session) {
+        model.addAttribute("error", "The selected customer or zip code could not be found or saved.");
+        return showCustomers(null, model, session);
     }
 }
