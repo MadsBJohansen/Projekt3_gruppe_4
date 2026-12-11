@@ -7,6 +7,12 @@ import com.gruppe4.projekt3_gruppe_4.model.Contract;
 import com.gruppe4.projekt3_gruppe_4.model.User;
 import com.gruppe4.projekt3_gruppe_4.service.*;
 import jakarta.servlet.http.HttpSession;
+import com.gruppe4.projekt3_gruppe_4.exceptions.CarException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -74,8 +80,9 @@ public class CarController {
             model.addAttribute("allCarContracts", contractService.findAllCarContracts(carId));
             model.addAttribute("maxCarYear", carService.getMaxCarYear());
             return "car";
-        } catch (IllegalArgumentException e) {
-            return "redirect:/car/showCars";
+        } catch (CarException e) {
+            model.addAttribute("error", e.getMessage());
+            return showCars(model, session, null);
         }
     }
 
@@ -93,8 +100,8 @@ public class CarController {
         try {
             carService.findById(carId);
             carService.removeCar(carId);
-        } catch (IllegalArgumentException exception) {
-            model.addAttribute("removeCarError", exception.getMessage());
+        } catch (CarException exception) {
+            model.addAttribute("error", exception.getMessage());
             return showCar(model, carId, session);
         }
 
@@ -113,7 +120,7 @@ public class CarController {
         }
         try {
             carService.updateCar(car);
-        } catch (IllegalArgumentException exception) {
+        } catch (CarException exception) {
             model.addAttribute("error", exception.getMessage());
         }
         return showCar(model, car.getId(), session);
@@ -132,7 +139,7 @@ public class CarController {
 
         try {
             carService.markAsAvailable(carId);
-        } catch (IllegalArgumentException exception) {
+        } catch (CarException exception) {
             model.addAttribute("error", exception.getMessage());
             return showCar(model, carId, session);
         }
@@ -156,7 +163,7 @@ public class CarController {
 
         try {
             carService.createCar(car);
-        } catch (IllegalArgumentException exception) {
+        } catch (CarException exception) {
             return showCreateCarError(model, exception.getMessage());
         }
 
@@ -172,4 +179,20 @@ public class CarController {
         return "cars";
     }
 
+
+    @ExceptionHandler({
+            MethodArgumentNotValidException.class,
+            MethodArgumentTypeMismatchException.class,
+            MissingServletRequestParameterException.class
+    })
+    public String handleConversionError(Model model, HttpSession session) {
+        model.addAttribute("error", "Check the entered values.");
+        return showCars(model, session, null);
+    }
+
+    @ExceptionHandler({EmptyResultDataAccessException.class, DataIntegrityViolationException.class})
+    public String handleDataError(Model model, HttpSession session) {
+        model.addAttribute("error", "The selected car or location could not be found or saved.");
+        return showCars(model, session, null);
+    }
 }

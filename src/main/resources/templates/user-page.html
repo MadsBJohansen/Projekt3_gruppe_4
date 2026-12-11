@@ -11,6 +11,7 @@
 
         <main class="page">
             <h1 th:text="|Welcome  ${session.user.firstName}|"></h1>
+            <p class="error" th:if="${error}" th:text="${error}"></p>
 
             <section class="panel kpi" th:if="${businessDev}">
                 <div class="fleet-header">

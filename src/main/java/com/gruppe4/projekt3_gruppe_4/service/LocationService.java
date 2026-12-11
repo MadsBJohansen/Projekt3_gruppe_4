@@ -3,6 +3,7 @@ package com.gruppe4.projekt3_gruppe_4.service;
 import com.gruppe4.projekt3_gruppe_4.exceptions.LocationException;
 import com.gruppe4.projekt3_gruppe_4.model.Location;
 import com.gruppe4.projekt3_gruppe_4.repository.LocationRepo;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -34,6 +35,10 @@ public class LocationService {
         if (location.getStreetAddress().isBlank()) {
             throw new LocationException("A streetname must be written");
         }
-        locationRepo.createLocation(location);
+        try {
+            locationRepo.createLocation(location);
+        } catch (DataIntegrityViolationException e) {
+            throw new LocationException("Check the location details and zip code.", e);
+        }
     }
 }

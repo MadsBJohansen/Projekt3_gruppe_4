@@ -4,6 +4,8 @@ import com.gruppe4.projekt3_gruppe_4.exceptions.CustomerException;
 import com.gruppe4.projekt3_gruppe_4.model.Customer;
 import com.gruppe4.projekt3_gruppe_4.repository.ContractRepo;
 import com.gruppe4.projekt3_gruppe_4.repository.CustomerRepo;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -30,7 +32,13 @@ public class CustomerService {
             throw new CustomerException("Email already exists!");
         }
 
-        customerRepo.saveCustomer(customer);
+        try {
+            customerRepo.saveCustomer(customer);
+        } catch (DuplicateKeyException e) {
+            throw new CustomerException("Email already exists!", e);
+        } catch (DataIntegrityViolationException e) {
+            throw new CustomerException("Check the customer details and zip code.", e);
+        }
         }
 
     public boolean doesEmailExist(String email){
@@ -70,7 +78,13 @@ public class CustomerService {
     }
 
     public void updateCustomer(Customer customer){
-        customerRepo.update(customer);
+        try {
+            customerRepo.update(customer);
+        } catch (DuplicateKeyException e) {
+            throw new CustomerException("Email already exists!", e);
+        } catch (DataIntegrityViolationException e) {
+            throw new CustomerException("Check the customer details and zip code.", e);
+        }
     }
 
     public void archiveCustomer(Customer customer) {
