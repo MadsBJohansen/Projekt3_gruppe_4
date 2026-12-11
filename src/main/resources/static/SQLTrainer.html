@@ -39,7 +39,7 @@ button,select{font:inherit}
 .badge{padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--info-bg);color:var(--info-color)}
 .car-status-AVAILABLE{background:var(--success-bg);color:var(--success-color)}
 .car-status-RENTED{background:var(--info-bg);color:var(--info-color)}
-.car-status-RETURNED,.car-status-DAMAGED,.car-status-UNDER_REPAIR{background:var(--warning-bg);color:var(--warning-color)}
+.car-status-RETURNED,.car-status-UNDER_REPAIR{background:var(--warning-bg);color:var(--warning-color)}
 .car-status-SOLD,.car-status-DISCHARGED{background:var(--dark-gray);color:#fff}
 </style>
 <header class="topbar">
@@ -225,7 +225,7 @@ VALUES (4, 1, 1, 4, '2026-01-15', '2026-07-15', 58200, NULL, 6, 1890.00),
        (2, 3, 1, 4, '2027-01-10', NULL, NULL, '2026-12-05 14:30:00', 3, 3770.00);
 INSERT INTO car_status_log (car_id, changed_at, status)
 VALUES (1, '2026-01-02 09:00:00', 'AVAILABLE'), (1, '2026-01-14 10:00:00', 'RENTED'), (1, '2026-07-15 12:00:00', 'RETURNED'), (1, '2026-07-16 09:00:00', 'UNDER_REPAIR'),
-       (3, '2026-01-02 09:00:00', 'AVAILABLE'), (3, '2026-01-31 10:00:00', 'RENTED'), (3, '2026-05-01 12:00:00', 'RETURNED'), (3, '2026-05-02 09:00:00', 'DAMAGED'),
+       (3, '2026-01-02 09:00:00', 'AVAILABLE'), (3, '2026-01-31 10:00:00', 'RENTED'), (3, '2026-05-01 12:00:00', 'RETURNED'), 
        (3, '2026-12-03 10:00:00', 'RENTED'), (3, '2026-12-05 14:30:00', 'AVAILABLE'),
        (10, '2025-06-01 09:00:00', 'AVAILABLE'), (10, '2025-06-30 10:00:00', 'RENTED'), (10, '2026-07-01 12:00:00', 'RETURNED'),
        (11, '2026-03-01 09:00:00', 'AVAILABLE'), (11, '2026-10-01 09:00:00', 'SOLD');
