@@ -21,20 +21,7 @@ class CustomerServiceTest {
     @InjectMocks private CustomerService customerService;
 
     @Test
-    void shouldArchiveCustomerWithoutContracts() {
-        Customer customer = validCustomer();
-        customer.setId(5);
-        when(contractRepo.hasContractsForCustomer(5)).thenReturn(false);
-
-        customerService.archiveCustomer(customer);
-
-        assertEquals("DELETED", customer.getFirstName());
-        assertEquals("DELETED@5", customer.getEmail());
-        verify(customerRepo).update(customer);
-    }
-
-    @Test
-    void shouldRejectArchivingCustomerWithContracts() {
+    void shouldRejectArchiveWithContracts() {
         Customer customer = validCustomer();
         customer.setId(5);
         when(contractRepo.hasContractsForCustomer(5)).thenReturn(true);

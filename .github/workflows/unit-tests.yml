@@ -27,5 +27,5 @@ jobs:
       - name: Kør unit-tests
         run: >
           mvn --batch-mode
-          -Dtest=CarServiceTest,ContractServiceTest,CustomerServiceTest,DamageServiceTest
+          -Dtest=CarServiceTest,ContractServiceTest,CustomerServiceTest,DamageServiceTest,StatisticsServiceTest
           test
