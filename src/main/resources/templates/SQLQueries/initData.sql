@@ -428,7 +428,8 @@ VALUES
     (22, 58, 1, 4, '2027-01-20', NULL, NULL, NULL, 3, 3466.67),  -- id 149, bil 58, ikke startet
     (1, 52, 1, 4, '2027-02-01', NULL, NULL, NULL, 6, 2881.67);  -- id 150, bil 52, ikke startet
 
--- 40 skaderapporter. Id 37-40 er åbne (finished = FALSE), og bilerne står UNDER_REPAIR.
+-- 96 skaderapporter, alle færdige. Id 37-40: bilerne står UNDER_REPAIR (på værksted).
+-- Kontrakt 123 (bil 54) og 143 (bil 47) har ingen rapport endnu, så de ligger i "Pending review".
 INSERT INTO damage_report (contract_id, user_id, date, finished)
 VALUES
     (34, 2, '2024-06-11', TRUE),  -- id 1, bil 25
@@ -441,7 +442,7 @@ VALUES
     (61, 5, '2025-01-02', TRUE),  -- id 8, bil 12
     (69, 5, '2025-02-01', TRUE),  -- id 9, bil 13
     (70, 5, '2025-02-06', TRUE),  -- id 10, bil 38
-    (32, 5, '2025-03-03', TRUE),  -- id 11, bil 20
+    (32 , 5, '2025-03-03', TRUE),  -- id 11, bil 20
     (33, 5, '2025-03-07', TRUE),  -- id 12, bil 26
     (59, 5, '2025-03-12', TRUE),  -- id 13, bil 7
     (80, 5, '2025-04-03', TRUE),  -- id 14, bil 57
@@ -467,10 +468,67 @@ VALUES
     (116, 5, '2026-03-23', TRUE),  -- id 34, bil 43
     (95, 5, '2026-04-09', TRUE),  -- id 35, bil 7
     (121, 5, '2026-04-28', TRUE),  -- id 36, bil 22
-    (138, 5, '2026-11-29', FALSE),  -- id 37, bil 56
-    (134, 2, '2026-11-30', FALSE),  -- id 38, bil 42
-    (141, 5, '2026-12-03', FALSE),  -- id 39, bil 50
-    (136, 5, '2026-12-04', FALSE);  -- id 40, bil 59
+    (138, 5, '2026-11-29', TRUE),  -- id 37, bil 56
+    (134, 2, '2026-11-30', TRUE),  -- id 38, bil 42
+    (141, 5, '2026-12-03', TRUE),  -- id 39, bil 50
+    (136, 5, '2026-12-04', TRUE),  -- id 40, bil 59
+    -- Id 41-96: gennemgået uden skader, bilen gik direkte tilbage til AVAILABLE
+    (27, 5, '2024-05-08', TRUE),  -- id 41, bil 54, ingen skader
+    (39, 5, '2024-07-05', TRUE),  -- id 42, bil 59, ingen skader
+    (38, 5, '2024-07-07', TRUE),  -- id 43, bil 1, ingen skader
+    (28, 2, '2024-08-14', TRUE),  -- id 44, bil 7, ingen skader
+    (42, 5, '2024-08-21', TRUE),  -- id 45, bil 32, ingen skader
+    (44, 5, '2024-09-10', TRUE),  -- id 46, bil 54, ingen skader
+    (50, 5, '2024-10-01', TRUE),  -- id 47, bil 13, ingen skader
+    (37, 5, '2024-10-03', TRUE),  -- id 48, bil 38, ingen skader
+    (40, 5, '2024-11-04', TRUE),  -- id 49, bil 53, ingen skader
+    (41, 2, '2024-11-08', TRUE),  -- id 50, bil 41, ingen skader
+    (56, 5, '2024-11-24', TRUE),  -- id 51, bil 3, ingen skader
+    (58, 5, '2024-12-04', TRUE),  -- id 52, bil 57, ingen skader
+    (45, 5, '2024-12-11', TRUE),  -- id 53, bil 31, ingen skader
+    (51, 5, '2025-01-08', TRUE),  -- id 54, bil 25, ingen skader
+    (68, 5, '2025-01-22', TRUE),  -- id 55, bil 6, ingen skader
+    (53, 2, '2025-02-10', TRUE),  -- id 56, bil 40, ingen skader
+    (57, 5, '2025-02-28', TRUE),  -- id 57, bil 35, ingen skader
+    (30, 5, '2025-03-04', TRUE),  -- id 58, bil 10, ingen skader
+    (77, 5, '2025-03-13', TRUE),  -- id 59, bil 29, ingen skader
+    (35, 5, '2025-03-24', TRUE),  -- id 60, bil 37, ingen skader
+    (63, 5, '2025-04-08', TRUE),  -- id 61, bil 28, ingen skader
+    (66, 2, '2025-04-14', TRUE),  -- id 62, bil 52, ingen skader
+    (85, 5, '2025-04-14', TRUE),  -- id 63, bil 19, ingen skader
+    (71, 5, '2025-05-18', TRUE),  -- id 64, bil 27, ingen skader
+    (46, 5, '2025-06-17', TRUE),  -- id 65, bil 24, ingen skader
+    (97, 5, '2025-07-10', TRUE),  -- id 66, bil 50, ingen skader
+    (86, 5, '2025-07-28', TRUE),  -- id 67, bil 31, ingen skader
+    (54, 2, '2025-08-09', TRUE),  -- id 68, bil 1, ingen skader
+    (88, 5, '2025-08-15', TRUE),  -- id 69, bil 48, ingen skader
+    (89, 5, '2025-09-09', TRUE),  -- id 70, bil 17, ingen skader
+    (67, 5, '2025-10-19', TRUE),  -- id 71, bil 42, ingen skader
+    (107, 5, '2025-10-24', TRUE),  -- id 72, bil 56, ingen skader
+    (100, 5, '2025-10-31', TRUE),  -- id 73, bil 34, ingen skader
+    (72, 2, '2025-11-15', TRUE),  -- id 74, bil 51, ingen skader
+    (103, 5, '2025-11-16', TRUE),  -- id 75, bil 19, ingen skader
+    (75, 5, '2025-11-30', TRUE),  -- id 76, bil 53, ingen skader
+    (111, 5, '2025-12-02', TRUE),  -- id 77, bil 46, ingen skader
+    (76, 5, '2025-12-03', TRUE),  -- id 78, bil 30, ingen skader
+    (104, 5, '2025-12-03', TRUE),  -- id 79, bil 47, ingen skader
+    (113, 2, '2025-12-15', TRUE),  -- id 80, bil 23, ingen skader
+    (78, 5, '2025-12-20', TRUE),  -- id 81, bil 3, ingen skader
+    (117, 5, '2025-12-31', TRUE),  -- id 82, bil 18, ingen skader
+    (118, 5, '2026-01-08', TRUE),  -- id 83, bil 17, ingen skader
+    (120, 5, '2026-01-24', TRUE),  -- id 84, bil 10, ingen skader
+    (87, 5, '2026-01-27', TRUE),  -- id 85, bil 12, ingen skader
+    (108, 2, '2026-02-05', TRUE),  -- id 86, bil 26, ingen skader
+    (110, 5, '2026-02-17', TRUE),  -- id 87, bil 11, ingen skader
+    (124, 5, '2026-04-01', TRUE),  -- id 88, bil 46, ingen skader
+    (93, 5, '2026-04-06', TRUE),  -- id 89, bil 44, ingen skader
+    (119, 5, '2026-04-16', TRUE),  -- id 90, bil 36, ingen skader
+    (125, 5, '2026-04-26', TRUE),  -- id 91, bil 39, ingen skader
+    (102, 2, '2026-05-06', TRUE),  -- id 92, bil 57, ingen skader
+    (127, 5, '2026-06-05', TRUE),  -- id 93, bil 26, ingen skader
+    (128, 5, '2026-06-13', TRUE),  -- id 94, bil 10, ingen skader
+    (131, 5, '2026-07-12', TRUE),  -- id 95, bil 48, ingen skader
+    (135, 5, '2026-11-30', TRUE);  -- id 96, bil 41, ingen skader
 
 INSERT INTO damage (damage_report_id, description, repair_cost)
 VALUES
