@@ -167,7 +167,11 @@ public class CarRepo {
                 ORDER BY car.id DESC
                 """;
 
-        return jdbcTemplate.query(sql, carRowMapper);
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            Car car = carRowMapper.mapRow(rs, rowNum);
+            car.setStatus(rs.getString("status"));
+            return car;
+        });
     }
 
         public List<Car> findCarsByStatus(String status) {
