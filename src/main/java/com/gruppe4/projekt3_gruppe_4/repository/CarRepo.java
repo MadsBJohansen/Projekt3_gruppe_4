@@ -2,7 +2,6 @@ package com.gruppe4.projekt3_gruppe_4.repository;
 
 import com.gruppe4.projekt3_gruppe_4.model.Car;
 import com.gruppe4.projekt3_gruppe_4.model.CarStatusChange;
-import com.gruppe4.projekt3_gruppe_4.model.Location;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -39,7 +38,8 @@ public class CarRepo {
     }
 
     public void lockCar(int carId) {
-        jdbcTemplate.queryForList("SELECT id FROM car WHERE id = ? FOR UPDATE", Integer.class, carId);
+        String sql = "SELECT id FROM car WHERE id = ? FOR UPDATE";
+        jdbcTemplate.queryForList(sql, Integer.class, carId);
     }
 
     public Car findById(int id) {

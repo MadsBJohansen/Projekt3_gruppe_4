@@ -25,7 +25,6 @@ public class ContractService {
     private final ContractRepo contractRepo;
     private final DamageRepo damageRepo;
     private final CarService carService;
-    private static final int RENTED_WITHIN_MONTHS = 4;
 
     public ContractService(ContractRepo contractRepo, DamageRepo damageRepo, CarService carService) {
         this.contractRepo = contractRepo;
@@ -48,7 +47,8 @@ public class ContractService {
         } catch (DataIntegrityViolationException e) {
             throw new ContractException("Check the customer, car, location and contract details.", e);
         }
-        if (contract.getStartDate().isBefore(LocalDate.now().plusMonths(RENTED_WITHIN_MONTHS))) {
+        //The contract-status will only change if the contract is starting within 4 months.
+        if (contract.getStartDate().isBefore(LocalDate.now().plusMonths(contract.getRentedWithinMonths()))) {
             carService.changeStatus(contract.getCarId(), CarStatus.RENTED);
         }
     }
@@ -87,7 +87,10 @@ public class ContractService {
         carService.lockCar(contract.getCarId());
         String status = carService.getCurrentStatus(contract.getCarId());
         if (CarStatus.SOLD.name().equals(status) || CarStatus.DISCHARGED.name().equals(status)
-                || contractRepo.hasOverlappingContract(contract.getCarId(), contract.getId(), contract.getStartDate(), contract.getContractEndDate())) {
+                || contractRepo.hasOverlappingContract(contract.getCarId(),
+                contract.getId(),
+                contract.getStartDate(),
+                contract.getContractEndDate())) {
             throw new ContractException("The car is not available in this period");
         }
     }
@@ -209,7 +212,7 @@ public class ContractService {
 
         int carId = contract.getCarId();
         if (!contractRepo.hasOtherContractStartingBefore(
-                carId, id, LocalDate.now().plusMonths(RENTED_WITHIN_MONTHS))) {
+                carId, id, LocalDate.now().plusMonths(contract.getRentedWithinMonths()))) {
             carService.changeStatus(carId, CarStatus.AVAILABLE);
         }
     }
@@ -297,7 +300,7 @@ public class ContractService {
     }
 
     private boolean startsWithinRentedWindow(Contract contract) {
-        return contract.getStartDate().isBefore(LocalDate.now().plusMonths(RENTED_WITHIN_MONTHS));
+        return contract.getStartDate().isBefore(LocalDate.now().plusMonths(contract.getRentedWithinMonths()));
     }
 
     public boolean canEditContract(Contract contract) {

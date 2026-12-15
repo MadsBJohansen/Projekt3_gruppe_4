@@ -43,7 +43,7 @@
                 </section>
                 <section class="panel kpi">
                         <p class="kpi-label">Current monthly revenue</p>
-                        <strong class="kpi-number" th:text="|${totalMonthlyPrice} DKK|"></strong>
+                        <strong class="kpi-number" th:text="${#numbers.formatDecimal(totalMonthlyPrice, 1, 'POINT', 2, 'COMMA')} + ' DKK'"></strong>
                         <p class="kpi-label">Sum of active contracts</p>
                 </section>
             </div>
@@ -92,7 +92,7 @@
                 </section>
                 <section class="panel kpi">
                     <p class="kpi-label">Total damage cost last month</p>
-                    <strong class="kpi-number" th:text="|${damageCostLastMonth} DKK|"></strong>
+                    <strong class="kpi-number" th:text="${#numbers.formatDecimal(damageCostLastMonth, 1, 'POINT', 2, 'COMMA')} + ' DKK'"></strong>
                 </section>
             </div>
         </main>

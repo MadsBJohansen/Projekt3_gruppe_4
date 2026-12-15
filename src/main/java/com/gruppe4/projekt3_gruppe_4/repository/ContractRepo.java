@@ -117,7 +117,13 @@ public class ContractRepo {
     }
 
     public boolean hasContractsForCustomer(int customerId) {
-        String sql = "SELECT EXISTS (SELECT 1 FROM contract WHERE customer_id = ?)";
+        String sql = """
+                    SELECT EXISTS (
+                    SELECT 1
+                    FROM contract
+                    WHERE customer_id = ?
+                    )
+                """;
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject(sql, Boolean.class, customerId));
     }
 
@@ -130,7 +136,7 @@ public class ContractRepo {
                       AND id <> ?
                       AND canceled_at IS NULL
                       AND car_return_date IS NULL
-                )
+                    )
                 """;
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject(sql, Boolean.class, carId, contractId));
     }
