@@ -20,8 +20,7 @@ public class StatisticsController {
     }
 
     @GetMapping("/statistics/showStatistics")
-    public String showStatistics(@RequestParam(required = false) CarStatus status, @RequestParam(required = false, defaultValue = "") String contractStatus,
-                                 HttpSession session, Model model) {
+    public String showStatistics(HttpSession session, Model model) {
         if (session.getAttribute("user") == null) {
             return "redirect:/";
         }
@@ -36,6 +35,6 @@ public class StatisticsController {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public String handleConversionError(Model model, HttpSession session) {
         model.addAttribute("error", "Check the selected status.");
-        return showStatistics(null, "", session, model);
+        return showStatistics(session, model);
     }
 }

@@ -80,7 +80,7 @@
         </section>
     </div>
 
-        <a class="panel current-contract link-panel" th:if="${currentContract != null}"
+        <a class="panel current-contract link-panel" th:if="${currentContract != null && currentCarStatus == 'RENTED'}"
            th:href="@{/contract/{id}/showContract(id=${currentContract.id})}">
             <div>
                 <p class="eyebrow" th:text="'Contract ID: ' + ${currentContract.id}"></p>
@@ -88,34 +88,13 @@
                 <span class="profile-meta"
                       th:text="'Start date: ' + ${currentContract.startDate} + ' || ' + ${currentContract.period} + ' months'"></span>
             </div>
-            <span class="link-watermark">Contract</span>
+            <span class="link-watermark">Current contract</span>
         </a>
 
         <section class="panel" th:unless="${currentContract != null}">
             <h2 class="contract-empty-title">No active contract</h2>
             <span class="profile-meta">The car is ready to be rented out.</span>
         </section>
-
-<!--        <div class="car-history" th:if="${allCarContracts != null}">-->
-<!--            <details>-->
-<!--                <summary>Contract history</summary>-->
-<!--                <ol>-->
-<!--                    <li th:each="contract : ${allCarContracts}">-->
-<!--                        <a class="panel current-contract link-panel" th:if="${contract.carReturnDate != null}" th:href="@{/contract/{id}/showContract(id=${contract.id})}">-->
-<!--                            <p class="eyebrow" th:text="'Contract ID: ' + ${contract.id}"></p>-->
-<!--                            <h2 th:text="${contract.status} + ' ' + ${contract.carReturnDate}"></h2>-->
-<!--                            <span class="profile-meta"-->
-<!--                                  th:text="'Start date: ' + ${contract.startDate} + ' || ' + ${contract.period} + ' months'"></span>-->
-<!--                        </a>-->
-<!--                    </li>-->
-<!--                    <li class="panel" th:unless="${allCarContracts == null}">-->
-<!--                        <h2 class="contract-empty-title">No contracts found</h2>-->
-<!--                        <span class="profile-meta">The car is ready to be rented out.</span>-->
-<!--                    </li>-->
-<!--                </ol>-->
-
-<!--            </details>-->
-<!--        </div>-->
 
     <div class="car-history" th:if="${allCarContracts != null}">
         <details>

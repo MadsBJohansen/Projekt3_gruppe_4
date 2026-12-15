@@ -17,6 +17,7 @@ private Integer returnMileage;
 private LocalDateTime canceledAt;
 private int period;
 private BigDecimal monthlyPrice;
+private int rentedWithinMonths = 4;
 
     public Contract(int id, int customerId, int carId, int locationId, int userId, LocalDate startDate,
                 LocalDate carReturnDate, Integer returnMileage, LocalDateTime canceledAt, int period, BigDecimal monthlyPrice) {
@@ -83,6 +84,10 @@ private BigDecimal monthlyPrice;
         return userId;
     }
 
+    public int getRentedWithinMonths(){
+        return rentedWithinMonths;
+    }
+
     public void setUserId(int userId) {
         this.userId = userId;
     }
@@ -146,5 +151,9 @@ private BigDecimal monthlyPrice;
             return "Upcoming";
         }
         return "Active";
+    }
+
+    public void setRentedWithinMonths(int rentedWithinMonths){
+        this.rentedWithinMonths = rentedWithinMonths;
     }
 }
