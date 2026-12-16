@@ -318,6 +318,10 @@ public class ContractService {
         return activeContracts;
     }
 
+    public int countAllActiveContracts(){
+        return findAllActiveContracts().size();
+    }
+
     public List<Contract> findAllCanceledContracts(){
         List<Contract> canceledContracts = new ArrayList<>();
 
