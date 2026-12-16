@@ -79,8 +79,10 @@ public class ContractController {
             model.addAttribute("contracts",contractService.findAllActiveContracts());
         } else if (contractStatus.equals("Completed")) {
             model.addAttribute("contracts",contractService.findAllCompletedContracts());
-        } else if (contractStatus.equals("Canceled")){
-            model.addAttribute("contracts",contractService.findAllCanceledContracts());
+        } else if (contractStatus.equals("Canceled")) {
+            model.addAttribute("contracts", contractService.findAllCanceledContracts());
+        } else if (contractStatus.equals("Upcoming")) {
+            model.addAttribute("contracts", contractService.findAllUpcomingContracts());
         } else {
             model.addAttribute("contracts",contractService.findContractsOrderedByStatus());
         }
