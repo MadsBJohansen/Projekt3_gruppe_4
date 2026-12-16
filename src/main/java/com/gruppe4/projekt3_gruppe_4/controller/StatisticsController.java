@@ -32,6 +32,7 @@ public class StatisticsController {
         return "statistics";
      }
 
+    //Handles wrong input fx, too long, wrong type.
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public String handleConversionError(Model model, HttpSession session) {
         model.addAttribute("error", "Check the selected status.");

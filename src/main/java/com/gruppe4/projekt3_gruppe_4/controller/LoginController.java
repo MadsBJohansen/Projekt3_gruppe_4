@@ -43,7 +43,7 @@ public class LoginController {
         return "redirect:/";
     }
 
-
+    //Handles if @RequestParam missing.
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public String handleMissingLoginValues(Model model) {
         model.addAttribute("error", "Username and password are required.");

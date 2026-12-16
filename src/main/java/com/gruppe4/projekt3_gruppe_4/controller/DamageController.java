@@ -161,17 +161,24 @@ public class DamageController {
         return "redirect:/damage-reports/" + reportId;
     }
 
+
+    //Handles wrong input fx, too long, wrong type, @RequestParam missing. Show the same messages for all.
     @ExceptionHandler({
             MethodArgumentNotValidException.class,
             MethodArgumentTypeMismatchException.class,
             MissingServletRequestParameterException.class
     })
+
     public String handleConversionError(Model model, HttpSession session) {
         model.addAttribute("error", "Check the entered values.");
         return showDamageReports(model, session);
     }
 
-    @ExceptionHandler({EmptyResultDataAccessException.class, DataIntegrityViolationException.class})
+    //Handles wrong data fx, if a row is unique key and already exists or searching for a carId that doesn't exists.
+    @ExceptionHandler({
+            EmptyResultDataAccessException.class,
+            DataIntegrityViolationException.class
+    })
     public String handleDataError(Model model, HttpSession session) {
         model.addAttribute("error", "The selected damage report or contract could not be found or saved.");
         return showDamageReports(model, session);

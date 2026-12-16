@@ -203,17 +203,24 @@ public class UserController {
         model.addAttribute("damageCostLastMonth", damageService.getTotalDamageCostLastMonth());
     }
 
+
+    //Handles wrong input fx, too long, wrong type, @RequestParam missing. Show the same messages for all.
     @ExceptionHandler({
             MethodArgumentNotValidException.class,
             MethodArgumentTypeMismatchException.class,
             MissingServletRequestParameterException.class
     })
+
     public String handleConversionError(Model model, HttpSession session) {
         model.addAttribute("error", "Check the entered values.");
         return showUsers(session, model);
     }
 
-    @ExceptionHandler({EmptyResultDataAccessException.class, DataIntegrityViolationException.class})
+    //Handles wrong data fx, if a row is unique key and already exists or searching for a carId that doesn't exists.
+    @ExceptionHandler({
+            EmptyResultDataAccessException.class,
+            DataIntegrityViolationException.class
+    })
     public String handleDataError(Model model, HttpSession session) {
         model.addAttribute("error", "The selected user could not be found or saved.");
         return showUsers(session, model);

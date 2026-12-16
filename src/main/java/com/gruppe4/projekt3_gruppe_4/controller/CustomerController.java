@@ -128,6 +128,7 @@ public class CustomerController {
 
     }
 
+    //Handles wrong input fx, too long, wrong type, @RequestParam missing. Show the same messages for all.
     @ExceptionHandler({
             MethodArgumentNotValidException.class,
             MethodArgumentTypeMismatchException.class,
@@ -138,7 +139,11 @@ public class CustomerController {
         return showCustomers(null, model, session);
     }
 
-    @ExceptionHandler({EmptyResultDataAccessException.class, DataIntegrityViolationException.class})
+    //Handles wrong data fx, if a row is unique key and already exists or searching for a carId that doesn't exists.
+    @ExceptionHandler({
+            EmptyResultDataAccessException.class,
+            DataIntegrityViolationException.class
+    })
     public String handleDataError(Model model, HttpSession session) {
         model.addAttribute("error", "The selected customer or zip code could not be found or saved.");
         return showCustomers(null, model, session);
