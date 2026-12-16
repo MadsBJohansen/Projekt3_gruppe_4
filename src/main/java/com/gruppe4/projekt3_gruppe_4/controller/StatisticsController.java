@@ -1,6 +1,7 @@
 package com.gruppe4.projekt3_gruppe_4.controller;
 
 import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
+import com.gruppe4.projekt3_gruppe_4.service.ContractService;
 import com.gruppe4.projekt3_gruppe_4.service.StatisticsService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -13,10 +14,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class StatisticsController {
     private final StatisticsService statisticsService;
+    private final ContractService contractService;
 
 
-    public StatisticsController(StatisticsService statisticsService) {
+    public StatisticsController(StatisticsService statisticsService, ContractService contractService) {
         this.statisticsService = statisticsService;
+        this.contractService = contractService;
     }
 
     @GetMapping("/statistics/showStatistics")
@@ -25,7 +28,7 @@ public class StatisticsController {
             return "redirect:/";
         }
         //KPI's
-        model.addAttribute("rentedCount", statisticsService.getRentedCarCount());
+        model.addAttribute("rentedCount", contractService.countAllActiveContracts());
         model.addAttribute("totalPrice", statisticsService.getTotalMonthlyPriceOfRentedCars());
         model.addAttribute("totalRevenue", statisticsService.getTotalRevenue());
 
