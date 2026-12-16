@@ -80,7 +80,6 @@ VALUES  (1,  '2026-08-01 09:00:00', 'AVAILABLE'),
         (8,  '2026-08-01 09:00:00', 'AVAILABLE'),
         (8,  '2026-12-01 10:00:00', 'RENTED'),
         (9,  '2026-08-01 09:00:00', 'AVAILABLE'),
-        (9,  '2026-12-02 10:00:00', 'RENTED'),
         (10, '2026-08-01 09:00:00', 'AVAILABLE');
 
 -- Ingen skaderapporter: de opstår, når I selv registrerer en returnering.
