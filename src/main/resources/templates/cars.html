@@ -26,7 +26,7 @@
                 <button type="submit" class="btn filter">Filter</button>
             </form>
 
-                <p class="error" th:if="${error != null and openCreateCar != true}" th:text="${error}"></p>
+                <p class="error" th:if="${error != null}" th:text="${error}"></p>
                 <section class="stats-car">
 
                     <table class="data-table">
@@ -61,13 +61,11 @@
                         </tbody>
                     </table>
             </section>
-            <div id="create-car" th:attr="popover=${openCreateCar == true ? null : 'auto'}"
-                th:class="${openCreateCar == true ? 'modal-panel modal-lg modal-inline' : 'modal modal-lg'}">
+
+            <div id="create-car" popover class="modal modal-lg">
                 <form class="form form-grid" th:action="@{/car/cars/create}" th:object="${car}" method="post"
                       onsubmit="return confirm('Do you want to proceed?')">
                     <h2 class="span-all">New car</h2>
-
-                    <p class="error span-all" th:if="${error != null and openCreateCar == true}" th:text="${error}"></p>
 
                     <div class="form-field">
                         <label for="vin">VIN</label>
@@ -82,7 +80,7 @@
                                minlength="7"
                                maxlength="7"
                                pattern="[A-Z]{2}[0-9]{5}"
-                               title="License plate must contain 2 letters and 5 digits."
+                               title="License plate must contain 2 capital letters and 5 digits."
                                required>
                     </div>
 
@@ -113,7 +111,7 @@
                     <div class="form-field">
                         <label for="mileage">Mileage (km)</label>
                         <input id="mileage" type="number" th:field="*{mileage}"
-                        min="0" step="1" required>
+                        min="0" max="999999" step="1" required>
                     </div>
 
                     <div class="form-field">
@@ -140,9 +138,8 @@
 
                     <div class="form-actions span-all">
                         <button type="submit" class="btn">Create</button>
-                        <button type="button" th:if="${openCreateCar != true}" popovertarget="create-car"
+                        <button type="button" popovertarget="create-car"
                             popovertargetaction="hide" class="btn btn-secondary">Cancel</button>
-                        <a class="btn btn-secondary" th:if="${openCreateCar == true}" th:href="@{/car/showCars}">Cancel</a>
                     </div>
                 </form>
             </div>

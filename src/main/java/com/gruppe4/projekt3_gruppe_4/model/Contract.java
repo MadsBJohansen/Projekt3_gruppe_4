@@ -43,7 +43,7 @@ private int rentedWithinMonths = 4;
 
     public boolean isActive() {
         LocalDate today = LocalDate.now();
-        return !startDate.isAfter(today)
+        return startDate.isBefore(today)
                 && getContractEndDate().isAfter(today)
                 && canceledAt == null;
     }
