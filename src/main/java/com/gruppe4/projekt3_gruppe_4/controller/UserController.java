@@ -183,7 +183,7 @@ public class UserController {
 
     private void addDataRegistrationData(Model model) {
         int totalContracts = contractService.findAllContracts().size();
-        int activeContracts = contractService.findAllActiveContracts().size();
+        int activeContracts = contractService.countAllActiveContracts();
         int upcomingContracts = contractService.findAllUpcomingContracts().size();
         int otherContracts = totalContracts - activeContracts - upcomingContracts;
         model.addAttribute("totalContracts", totalContracts);
