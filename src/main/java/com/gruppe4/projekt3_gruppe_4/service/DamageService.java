@@ -1,4 +1,5 @@
 package com.gruppe4.projekt3_gruppe_4.service;
+import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
 import com.gruppe4.projekt3_gruppe_4.exceptions.DamageException;
 import com.gruppe4.projekt3_gruppe_4.model.Contract;
 import com.gruppe4.projekt3_gruppe_4.model.Damage;
@@ -18,14 +19,17 @@ public class DamageService {
     private final DamageRepo damageRepo;
     private final ContractService contractService;
     private final ContractRepo contractRepo;
+    private final CarService carService;
 
 
     public DamageService(DamageRepo damageRepo,
                          ContractService contractService,
-                         ContractRepo contractRepo) {
+                         ContractRepo contractRepo,
+                         CarService carService) {
         this.damageRepo = damageRepo;
         this.contractService = contractService;
         this.contractRepo = contractRepo;
+        this.carService = carService;
     }
 
     @Transactional
@@ -83,7 +87,15 @@ public class DamageService {
         return total;
     }
 
+    // A finished report with damage sends the car to repair.
+    // Both updates are saved together or not at all.
+    @Transactional
     public void finishReport(int reportId) {
+        if (hasDamages(reportId)) {
+            DamageReport report = damageRepo.findReportByReportId(reportId);
+            Contract contract = contractRepo.findById(report.getContractId());
+            carService.changeStatus(contract.getCarId(), CarStatus.UNDER_REPAIR);
+        }
         damageRepo.finishReport(reportId);
     }
 

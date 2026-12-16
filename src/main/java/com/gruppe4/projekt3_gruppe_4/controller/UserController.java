@@ -171,7 +171,7 @@ public class UserController {
     private void addBusinessDeveloperData(Model model) {
         int totalCars = statisticsService.getTotalCarCount();
         int availableCars = statisticsService.getCarCountPerStatus(CarStatus.AVAILABLE);
-        int rentedCars = statisticsService.getRentedCarCount();
+        int rentedCars = contractService.countAllActiveContracts();
         int otherCars = totalCars - availableCars - rentedCars;
 
         model.addAttribute("otherCars", otherCars);

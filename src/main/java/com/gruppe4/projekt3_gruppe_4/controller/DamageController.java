@@ -1,6 +1,5 @@
 package com.gruppe4.projekt3_gruppe_4.controller;
 
-import com.gruppe4.projekt3_gruppe_4.enums.CarStatus;
 import com.gruppe4.projekt3_gruppe_4.enums.Role;
 import com.gruppe4.projekt3_gruppe_4.model.*;
 import com.gruppe4.projekt3_gruppe_4.service.CarService;
@@ -136,11 +135,6 @@ public class DamageController {
         if (report == null) {
             model.addAttribute("error", "Damage report not found.");
             return showDamageReports(model, session);
-        }
-
-        if (damageService.hasDamages(reportId)) {
-            Contract contract = contractService.findById(report.getContractId());
-            carService.changeStatus(contract.getCarId(), CarStatus.UNDER_REPAIR);
         }
 
         damageService.finishReport(reportId);
