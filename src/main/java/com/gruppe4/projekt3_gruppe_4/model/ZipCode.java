@@ -5,7 +5,7 @@ public class ZipCode {
     private String zipCode;
     private String city;
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public ZipCode(int id, String zipCode, String city) {
         this.id = id;
         this.zipCode = zipCode;
@@ -13,32 +13,32 @@ public class ZipCode {
 
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public int getZipCodeId() {
         return id;
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public String getZipCode() {
         return zipCode;
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public String getCity() {
         return city;
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public void setZipCodeId(int zipCodeId) {
         this.id = zipCodeId;
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public void setZipCode(String zipCode) {
         this.zipCode = zipCode;
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public void setCity(String city) {
         this.city = city;
     }

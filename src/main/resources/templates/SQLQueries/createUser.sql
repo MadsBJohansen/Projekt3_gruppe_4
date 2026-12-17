@@ -1,4 +1,4 @@
--- Ansvarlig: Mads Johansen
+-- Ansvarlig: MJ
 CREATE USER IF NOT EXISTS 'F26A'@'%' IDENTIFIED BY '1234';
 GRANT ALL PRIVILEGES ON projekt3_gruppe_4_db.* TO 'F26A'@'%';
 FLUSH PRIVILEGES;

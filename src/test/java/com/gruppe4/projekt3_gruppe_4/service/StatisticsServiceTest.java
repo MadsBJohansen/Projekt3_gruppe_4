@@ -27,7 +27,7 @@ class StatisticsServiceTest {
     @Mock
     private ContractService contractService;
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     @Test
     void shouldSumActiveMonthlyPrices() {
         // Arrange

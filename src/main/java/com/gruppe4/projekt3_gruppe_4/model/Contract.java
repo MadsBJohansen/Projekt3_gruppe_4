@@ -20,7 +20,7 @@ private BigDecimal monthlyPrice;
 // The car gets the status RENTED when the contract starts within this many months.
 private int rentedWithinMonths = 4;
 
-    // Ansvarlige: Rasmus Gøtze, Aleni Agami
+    // Ansvarlige: RG, AA
     public Contract(int id, int customerId, int carId, int locationId, int userId, LocalDate startDate,
                 LocalDate carReturnDate, Integer returnMileage, LocalDateTime canceledAt, int period, BigDecimal monthlyPrice) {
     this.id = id;
@@ -36,17 +36,17 @@ private int rentedWithinMonths = 4;
     this.monthlyPrice = monthlyPrice;
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public Contract() {
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public LocalDate getContractEndDate() {
         return startDate.plusMonths(period);
     }
 
     // Active = started, not canceled and not returned.
-    // Ansvarlige: Gustav Clement, Mads Johansen
+    // Ansvarlige: GC, MJ
     public boolean isActive() {
         LocalDate today = LocalDate.now();
         return !startDate.isAfter(today)
@@ -54,112 +54,112 @@ private int rentedWithinMonths = 4;
                 && carReturnDate == null;
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public int getId() {
         return id;
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public void setId(int id) {
         this.id = id;
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public int getCustomerId() {
         return customerId;
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public void setCustomerId(int customerId) {
         this.customerId = customerId;
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public int getCarId() {
         return carId;
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public void setCarId(int carId) {
         this.carId = carId;
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public int getLocationId() {
         return locationId;
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public void setLocationId(int locationId) {
         this.locationId = locationId;
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public int getUserId() {
         return userId;
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public int getRentedWithinMonths(){
         return rentedWithinMonths;
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public void setUserId(int userId) {
         this.userId = userId;
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public LocalDate getStartDate() {
         return startDate;
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public void setStartDate(LocalDate startDate) {
         this.startDate = startDate;
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public LocalDate getCarReturnDate() {
         return carReturnDate;
     }
 
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     public Integer getReturnMileage() {
         return returnMileage;
     }
 
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public LocalDateTime getCanceledAt() {
         return canceledAt;
     }
 
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public int getPeriod() {
         return period;
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public void setPeriod(int period) {
         this.period = period;
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public BigDecimal getMonthlyPrice() {
         return monthlyPrice;
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public void setMonthlyPrice(BigDecimal monthlyPrice) {
         this.monthlyPrice = monthlyPrice;
     }
 
     // The status is not saved in the database. It is calculated from the dates.
     // The order of the checks matters, fx a canceled contract is always "Canceled".
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public String getStatus() {
         if (canceledAt != null) {
             return "Canceled";

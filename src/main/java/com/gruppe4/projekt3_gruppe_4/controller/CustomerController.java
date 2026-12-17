@@ -21,13 +21,13 @@ public class CustomerController {
     private final CustomerService customerService;
     private final ZipCodeService zipCodeService;
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public CustomerController(CustomerService customerService, ZipCodeService zipCodeService) {
         this.customerService = customerService;
         this.zipCodeService = zipCodeService;
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     @GetMapping("/customer/{customerId}/showCustomer")
     public String showCustomer(@PathVariable int customerId,
                                Model model, HttpSession session){
@@ -42,7 +42,7 @@ public class CustomerController {
         return "customer";
     }
 
-    // Ansvarlige: Mads Johansen, Gustav Clement, Aleni Agami
+    // Ansvarlige: MJ, GC, AA
     @PostMapping("/customer/createCustomer")
     public String createCustomer(@ModelAttribute Customer customer,
                                  Model model, HttpSession session){
@@ -64,7 +64,7 @@ public class CustomerController {
         }
     }
 
-    // Ansvarlige: Mads Johansen, Gustav Clement, Aleni Agami
+    // Ansvarlige: MJ, GC, AA
     @PostMapping("/customer/updateCustomer")
     public String updateCustomer(@ModelAttribute Customer customer, Model model, HttpSession session){
 
@@ -87,7 +87,7 @@ public class CustomerController {
         }
     }
 
-    // Ansvarlige: Mads Johansen, Gustav Clement, Aleni Agami
+    // Ansvarlige: MJ, GC, AA
     @PostMapping("/customer/archiveCustomer")
     public String archiveCustomer(@RequestParam int customerId, Model model, HttpSession session) {
         User user = (User) session.getAttribute("user");
@@ -109,7 +109,7 @@ public class CustomerController {
         }
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     @GetMapping("/customer/showCustomers")
     public String showCustomers(@RequestParam(required = false) String email, Model model, HttpSession session){
         if (session.getAttribute("user") == null){
@@ -135,7 +135,7 @@ public class CustomerController {
     }
 
     //Handles wrong input fx, too long, wrong type, @RequestParam missing. Show the same messages for all.
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     @ExceptionHandler({
             MethodArgumentNotValidException.class,
             MethodArgumentTypeMismatchException.class,
@@ -147,7 +147,7 @@ public class CustomerController {
     }
 
     //Handles wrong data fx, if a row is unique key and already exists or searching for a carId that doesn't exists.
-    // Ansvarlige: Aleni Agami, Mads Johansen
+    // Ansvarlige: AA, MJ
     @ExceptionHandler({
             EmptyResultDataAccessException.class,
             DataIntegrityViolationException.class

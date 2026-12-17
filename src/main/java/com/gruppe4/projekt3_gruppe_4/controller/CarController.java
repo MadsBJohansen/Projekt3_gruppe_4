@@ -27,7 +27,7 @@ public class CarController {
     private final CustomerService customerService;
     private final StatisticsService statisticsService;
 
-    // Ansvarlige: Aleni Agami, Gustav Clement, Mads Johansen
+    // Ansvarlige: AA, GC, MJ
     public CarController(CarService carService,
                          LocationService locationService,
                          ContractService contractService,
@@ -40,7 +40,7 @@ public class CarController {
         this.statisticsService = statisticsService;
     }
 
-    // Ansvarlige: Aleni Agami, Mads Johansen
+    // Ansvarlige: AA, MJ
     @GetMapping("/car/showCars")
     public String showCars(Model model, HttpSession session, @RequestParam(required = false) CarStatus status) {
         if (session.getAttribute("user") == null) {
@@ -62,7 +62,7 @@ public class CarController {
         return "cars";
     }
 
-    // Ansvarlige: Mads Johansen, Rasmus Gøtze, Aleni Agami, Gustav Clement
+    // Ansvarlige: MJ, RG, AA, GC
     @GetMapping("/car/{carId}/showCar")
     public String showCar(Model model, @PathVariable int carId, HttpSession session) {
         User user = (User) session.getAttribute("user");
@@ -92,7 +92,7 @@ public class CarController {
         }
     }
 
-    // Ansvarlige: Aleni Agami, Gustav Clement
+    // Ansvarlige: AA, GC
     @PostMapping("/car/removeFromRental")
     public String removeCar(@RequestParam int carId, Model model, HttpSession session) {
         User user = (User) session.getAttribute("user");
@@ -115,7 +115,7 @@ public class CarController {
         return "redirect:/car/" + carId + "/showCar";
     }
 
-    // Ansvarlige: Mads Johansen, Gustav Clement, Aleni Agami
+    // Ansvarlige: MJ, GC, AA
     @PostMapping("/car/editCar")
     public String editCar(@ModelAttribute Car car, Model model, HttpSession session) {
         User user = (User) session.getAttribute("user");
@@ -134,7 +134,7 @@ public class CarController {
         return showCar(model, car.getId(), session);
     }
 
-    // Ansvarlige: Mads Johansen, Aleni Agami
+    // Ansvarlige: MJ, AA
     @PostMapping("/car/markAsAvailable")
     public String markAsAvailable(@RequestParam int carId, Model model, HttpSession session) {
         User user = (User) session.getAttribute("user");
@@ -156,7 +156,7 @@ public class CarController {
         return "redirect:/car/" + carId + "/showCar";
     }
 
-    // Ansvarlige: Aleni Agami, Mads Johansen, Gustav Clement
+    // Ansvarlige: AA, MJ, GC
     @PostMapping("/car/cars/create")
     public String createCar(
             @ModelAttribute("car") Car car,
@@ -183,7 +183,7 @@ public class CarController {
     }
 
     //Handles wrong input fx, too long, wrong type, @RequestParam missing. Show the same messages for all.
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     @ExceptionHandler({
             MethodArgumentNotValidException.class,
             MethodArgumentTypeMismatchException.class,
@@ -195,7 +195,7 @@ public class CarController {
     }
 
     //Handles wrong data fx, if a row is unique key and already exists or searching for a carId that doesn't exists.
-    // Ansvarlige: Aleni Agami, Mads Johansen
+    // Ansvarlige: AA, MJ
     @ExceptionHandler(
             {EmptyResultDataAccessException.class,
                     DataIntegrityViolationException.class

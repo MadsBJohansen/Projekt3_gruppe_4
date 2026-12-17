@@ -1,4 +1,4 @@
--- Ansvarlige: Mads Johansen, Aleni Agami, Rasmus Gøtze, Gustav Clement
+-- Ansvarlige: MJ, AA, RG, GC
 DROP DATABASE IF EXISTS projekt3_gruppe_4_db;
 CREATE DATABASE projekt3_gruppe_4_db;
 USE projekt3_gruppe_4_db;

@@ -23,12 +23,12 @@ public class UserRepo {
                     return user;
     };
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public UserRepo(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public User findByUsername(String username) {
         String sql = "SELECT * FROM user WHERE username = ?";
         try {
@@ -38,7 +38,7 @@ public class UserRepo {
         }
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public User findUserById(int id) {
         String sql = "SELECT * FROM user WHERE id = ?";
         try {
@@ -48,7 +48,7 @@ public class UserRepo {
         }
     }
 
-    // Ansvarlige: Gustav Clement, Mads Johansen
+    // Ansvarlige: GC, MJ
     public void saveUser(User user) {
         String sql = "INSERT INTO user(first_name, last_name, username, password_hash, role) VALUES (?, ?, ?, ?, ?)";
 
@@ -64,19 +64,19 @@ public class UserRepo {
         }
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public List<User> findAllUsers() {
         String sql = "SELECT * FROM user";
         return jdbcTemplate.query(sql, userRowMapper);
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public List<User> findAllUsersByRole(Role role) {
         String sql = "SELECT * FROM user WHERE role = ?";
         return jdbcTemplate.query(sql, userRowMapper, role.name());
     }
 
-    // Ansvarlige: Gustav Clement, Aleni Agami
+    // Ansvarlige: GC, AA
     public void updateUser (User user) {
         String sql = """
                     UPDATE user
@@ -94,7 +94,7 @@ public class UserRepo {
                 user.getId());
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public void updateActiveStatus(int userId, boolean active) {
         String sql = """
                 UPDATE user

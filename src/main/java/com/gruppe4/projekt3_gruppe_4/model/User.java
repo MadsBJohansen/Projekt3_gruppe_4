@@ -10,57 +10,57 @@ public class User {
     private Role role;
     private boolean active;
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public int getId() {
         return id;
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public void setId(int id) {
         this.id = id;
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public String getUsername() {
         return username;
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public void setUsername(String username) {
         this.username = username;
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public String getFirstName() {
         return firstName;
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public void setFirstName(String firstName) {
         this.firstName = firstName;
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public String getLastName() {
         return lastName;
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public void setLastName(String lastName) {
         this.lastName = lastName;
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public String getPasswordHash() {
         return passwordHash;
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public User(int id, String firstName, String lastName, String username, String passwordHash, Role role) {
         this.id = id;
         this.firstName = firstName;
@@ -71,31 +71,31 @@ public class User {
 
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public User() {
 
     }
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public Role getRole() {
         return role;
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public void setRole(Role role) {
         this.role = role;
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public boolean isActive() {
         return active;
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public void setActive(boolean active) {
         this.active = active;
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public boolean hasRole(Role... roles) {
         if (role == Role.ADMIN) {
             return true;

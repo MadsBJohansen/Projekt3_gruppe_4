@@ -14,7 +14,7 @@ import java.util.List;
 public class ContractRepo {
     private final JdbcTemplate jdbcTemplate;
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public ContractRepo(JdbcTemplate jdbcTemplate){
         this.jdbcTemplate = jdbcTemplate;
     }
@@ -31,7 +31,7 @@ public class ContractRepo {
                     rs.getInt("period"),
                     rs.getBigDecimal("monthly_price"));
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public void saveContract(Contract contract){
         String sql = "INSERT INTO contract (customer_id, car_id, location_id, user_id, start_date, period, monthly_price) VALUES (?, ?, ?, ?, ?, ?, ?)";
         jdbcTemplate.update(sql,
@@ -47,7 +47,7 @@ public class ContractRepo {
 
     // Only updates the contract if it is still open and has the same car and start date as when it was loaded.
     // Returns the number of updated rows (0 = not updated).
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     public int registerReturn(int contractId, LocalDate returnDate, int returnMileage,
                               int carId, LocalDate startDate) {
         String sql = """
@@ -64,7 +64,7 @@ public class ContractRepo {
                 carId, startDate);
     }
 
-    // Ansvarlige: Rasmus Gøtze, Mads Johansen
+    // Ansvarlige: RG, MJ
     public Contract findById(int id) {
         String sql = "SELECT * FROM contract WHERE id = ?";
         return jdbcTemplate.queryForObject(sql, contractRowMapper, id);
@@ -72,7 +72,7 @@ public class ContractRepo {
 
     // FOR UPDATE locks the row until the transaction is done.
     // Other users who want to change the same contract must wait.
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     public Contract findByIdForUpdate(int id) {
         String sql = "SELECT * FROM contract WHERE id = ? FOR UPDATE";
         return jdbcTemplate.queryForObject(sql, contractRowMapper, id);
@@ -80,7 +80,7 @@ public class ContractRepo {
 
     // Newest start date first. If two contracts start the same day, the newest id wins.
     // Returns null if the car has no contracts.
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     public Integer findLatestContractId(int carId) {
         String sql = """
                 SELECT id
@@ -97,7 +97,7 @@ public class ContractRepo {
     }
 
     // Finds the open contract (not canceled and not returned) with the earliest start date.
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public Integer findCurrentContractId(int carId) {
         String sql = """
             SELECT id
@@ -115,13 +115,13 @@ public class ContractRepo {
         return ids.getFirst();
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public List<Contract> findAllContracts() {
         String sql = "SELECT * FROM contract";
         return jdbcTemplate.query(sql, contractRowMapper);
     }
 
-    // Ansvarlige: Mads Johansen, Aleni Agami
+    // Ansvarlige: MJ, AA
     public int cancelContract(int id, LocalDateTime canceledAt) {
         String sql = """
                 UPDATE contract
@@ -131,7 +131,7 @@ public class ContractRepo {
         return jdbcTemplate.update(sql, canceledAt, id);
     }
 
-    // Ansvarlige: Aleni Agami, Mads Johansen
+    // Ansvarlige: AA, MJ
     public boolean hasContractsForCustomer(int customerId) {
         String sql = """
                     SELECT EXISTS (
@@ -144,7 +144,7 @@ public class ContractRepo {
     }
 
     // Checks if the car has other open contracts than this one (id <> ?).
-    // Ansvarlige: Mads Johansen, Aleni Agami
+    // Ansvarlige: MJ, AA
     public boolean hasOtherOpenContract(int carId, int contractId) {
         String sql = """
                 SELECT EXISTS (
@@ -160,7 +160,7 @@ public class ContractRepo {
     }
 
     // Checks if the car has another open contract that starts before the limit date.
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public boolean hasOtherContractStartingBefore(int carId, int contractId, LocalDate limit) {
         String sql = """
                 SELECT EXISTS (
@@ -179,7 +179,7 @@ public class ContractRepo {
     // Two periods overlap if each one starts before the other one ends.
     // 1 month is added to both periods, so there is always at least 1 month between two contracts on the same car.
     // The contract being edited is ignored (id <> ?), so it does not overlap with itself.
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public boolean hasOverlappingContract(int carId, int contractId,
                                           LocalDate newStart, LocalDate newEnd) {
         String sql = """
@@ -198,7 +198,7 @@ public class ContractRepo {
                 sql, Boolean.class, carId, contractId, newEnd, newStart));
     }
 
-    // Ansvarlige: Mads Johansen, Aleni Agami
+    // Ansvarlige: MJ, AA
     public void updateContract(Contract contract){
         String sql = """
                         UPDATE contract
@@ -219,7 +219,7 @@ public class ContractRepo {
                 contract.getId());
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public List<Contract> findAllCarContracts(int carId){
         String sql = "SELECT * FROM contract WHERE car_id = ?";
         return jdbcTemplate.query(sql, contractRowMapper, carId);
