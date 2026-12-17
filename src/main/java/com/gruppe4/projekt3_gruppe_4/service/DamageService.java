@@ -39,6 +39,8 @@ public class DamageService {
             throw new DamageException("Contract has not ended");
         }
 
+        // A contract can only have one damage report.
+        // If it already exists, the existing report is used instead of creating a new one.
         DamageReport existing = damageRepo.findReportByContractId(contractId);
         if (existing != null) {
             return existing.getId();
@@ -102,6 +104,7 @@ public class DamageService {
     public void deleteDamage(int damageId) {
         damageRepo.deleteDamage(damageId);
     }
+    // Total repair cost of all damage reports from the last month (including the date one month ago).
     public BigDecimal getTotalDamageCostLastMonth() {
         LocalDate fromDate = LocalDate.now().minusMonths(1);
         BigDecimal total = BigDecimal.ZERO;

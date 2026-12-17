@@ -39,7 +39,7 @@ public class CustomerService {
         } catch (DataIntegrityViolationException e) {
             throw new CustomerException("Check the customer details and zip code.", e);
         }
-        }
+    }
 
     public boolean doesEmailExist(String email){
         return customerRepo.findByEmail(email) != null;
@@ -87,6 +87,9 @@ public class CustomerService {
         }
     }
 
+    // The customer is not deleted. The personal data is overwritten with "DELETED" instead.
+    // The id is added to the email, so the email stays unique in the database.
+    // Customers with contracts cannot be archived.
     public void archiveCustomer(Customer customer) {
         if (contractRepo.hasContractsForCustomer(customer.getId())) {
             throw new CustomerException("This customer has a contract and cannot be archived.");

@@ -85,6 +85,8 @@ public class ContractService {
     private void validateCarAvailability(Contract contract) {
         // Creation and editing must wait for each other when choosing the same car.
         carService.lockCar(contract.getCarId());
+        // A sold or discharged car can never be rented again.
+        // Otherwise the car is only blocked if another open contract overlaps the period.
         String status = carService.getCurrentStatus(contract.getCarId());
         if (CarStatus.SOLD.name().equals(status) || CarStatus.DISCHARGED.name().equals(status)
                 || contractRepo.hasOverlappingContract(contract.getCarId(),
@@ -142,6 +144,7 @@ public class ContractService {
 
 
 
+    // Returned contracts where the damage report is missing or not finished yet.
     public List<Contract> findPendingContracts() {
         List<Contract> result = new ArrayList<>();
         for (Contract c : findAllCompletedContracts()) {
@@ -153,6 +156,7 @@ public class ContractService {
         return result;
     }
 
+    // Returned contracts where no damage report has been created yet.
     public List<Contract> findContractsWithoutReport() {
         List<Contract> result = new ArrayList<>();
         for (Contract c : findAllCompletedContracts()) {
@@ -167,6 +171,7 @@ public class ContractService {
         return contractRepo.findById(contractId);
     }
 
+    // A completed contract is returned and not canceled.
     public List<Contract> findAllCompletedContracts(){
         List<Contract> completedContracts = new ArrayList<>();
         for (Contract contract : findAllEndedContracts()){
@@ -193,6 +198,7 @@ public class ContractService {
                 contractId, LocalDate.now(), returnMileage, contract.getCarId(), contract.getStartDate()
         );
 
+        // 0 rows updated means the contract was changed, canceled or returned by someone else in the meantime.
         if (updated == 0) {
             throw new ContractException("The return could not be registered. Reload the contract and check its details.");
         }
@@ -203,6 +209,7 @@ public class ContractService {
 
     @Transactional
     public void cancelContract(int id) {
+        // Locks the contract, so it cannot be edited while it is being canceled.
         Contract contract = contractRepo.findByIdForUpdate(id);
         if (!canCancel(contract)) {
             throw new ContractException("Only contracts that have not started can be canceled");
@@ -211,12 +218,14 @@ public class ContractService {
         contractRepo.cancelContract(id, now());
 
         int carId = contract.getCarId();
+        // The car stays rented if another contract on the car starts within 4 months.
         if (!contractRepo.hasOtherContractStartingBefore(
                 carId, id, LocalDate.now().plusMonths(contract.getRentedWithinMonths()))) {
             carService.changeStatus(carId, CarStatus.AVAILABLE);
         }
     }
 
+    // The latest contract is the one with the newest start date on the car.
     public boolean isLatestContract(Contract contract) {
         Integer latestId = contractRepo.findLatestContractId(contract.getCarId());
         return latestId != null && latestId == contract.getId();
@@ -252,11 +261,13 @@ public class ContractService {
 
     @Transactional
     public void updateContract(Contract contract) {
+        // Locks the contract, so it cannot be canceled or returned while it is being edited.
         Contract savedContract = contractRepo.findByIdForUpdate(contract.getId());
         if (!canEditContract(savedContract)) {
             throw new ContractException("Completed or canceled contracts cannot be edited.");
         }
 
+        // Customer and user cannot be changed, so the saved values are kept.
         contract.setCustomerId(savedContract.getCustomerId());
         contract.setUserId(savedContract.getUserId());
         validatePeriod(contract);
@@ -269,10 +280,13 @@ public class ContractService {
         boolean carChanged = newCarId != oldCarId;
         boolean datesChanged = !contract.getStartDate().equals(savedContract.getStartDate())
                 || contract.getPeriod() != savedContract.getPeriod();
+        // Availability is only checked again if the car or the period has changed.
         if (carChanged || datesChanged) {
             validateCarAvailability(contract);
         }
 
+        // The price is only calculated again if the car or the length of the period changes.
+        // Otherwise the customer keeps the price from when the contract was made.
         if (carChanged || contract.getPeriod() != savedContract.getPeriod()) {
             contract.setMonthlyPrice(calculateMonthlyPrice(newCarId).multiply(rateDiscount(contract)));
         } else {
@@ -284,6 +298,9 @@ public class ContractService {
             throw new ContractException("Check the customer, car, location and contract details.", e);
         }
 
+        // New car: rented if the contract starts within 4 months.
+        // Old car: available again if it has no other open contract.
+        // Same car with new dates: rented if the new start date is within 4 months.
         boolean withinWindow = startsWithinRentedWindow(contract);
         if (carChanged) {
             if (withinWindow) {
@@ -366,6 +383,8 @@ public class ContractService {
         return c.getCarReturnDate() != null && c.getCanceledAt() == null;
     }
 
+    // The current contract is the open contract with the earliest start date on the car.
+    // Returns null if the car has no open contracts.
     public Contract findCurrentContract(int carId) {
         Integer currentId = contractRepo.findCurrentContractId(carId);
         if (currentId == null) {
@@ -378,4 +397,3 @@ public class ContractService {
         return contractRepo.findAllCarContracts(carId);
     }
 }
-

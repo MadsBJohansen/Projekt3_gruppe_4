@@ -38,6 +38,7 @@ public class StatisticsService {
         return carRepo.findAllCars();
     }
 
+    // Sum of the monthly price of all active contracts = the income per month right now.
     public BigDecimal getTotalMonthlyPriceOfRentedCars() {
         BigDecimal total = BigDecimal.ZERO;
         for (Contract c : contractRepo.findAllContracts()) {
@@ -61,6 +62,8 @@ public class StatisticsService {
         return contractRepo.findAllContracts();
     }
 
+    // Revenue is monthly price * period for every completed contract.
+    // Canceled and ongoing contracts are not counted.
     public BigDecimal getTotalRevenue() {
         BigDecimal total = BigDecimal.ZERO;
 

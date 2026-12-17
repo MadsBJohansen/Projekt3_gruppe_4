@@ -37,6 +37,8 @@ public class CarRepo {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    // FOR UPDATE locks the car row until the transaction is done.
+    // Used so two contracts cannot be made on the same car at the same time.
     public void lockCar(int carId) {
         String sql = "SELECT id FROM car WHERE id = ? FOR UPDATE";
         jdbcTemplate.queryForList(sql, Integer.class, carId);
@@ -126,6 +128,7 @@ public class CarRepo {
                 car.getYear()
         );
 
+        // The VIN is unique, so it is used to find the id the database gave the new car.
         Integer id = jdbcTemplate.queryForObject(
                 "SELECT id FROM car WHERE vin = ?",
                 Integer.class,
@@ -145,6 +148,7 @@ public class CarRepo {
         jdbcTemplate.update(sql, carId, "AVAILABLE");
     }
 
+    // A status change is saved as a new row, so the old statuses are kept as history.
     public void saveStatus(int carId, String status) {
         String sql = """
                 INSERT INTO car_status_log (car_id, status)
@@ -153,6 +157,8 @@ public class CarRepo {
         jdbcTemplate.update(sql, carId, status);
     }
 
+    // The status is not saved in the car table.
+    // The subquery finds the newest row in car_status_log for each car.
     public List<Car> findAllCars() {
         String sql = """
                 SELECT car.*,
@@ -174,7 +180,9 @@ public class CarRepo {
         });
     }
 
-        public List<Car> findCarsByStatus(String status) {
+    // Only finds cars where the newest status is the chosen status.
+    // Without the subquery a car would also be found if it had the status earlier.
+    public List<Car> findCarsByStatus(String status) {
         String sql = """
                 SELECT car.*
                 FROM car
@@ -189,11 +197,11 @@ public class CarRepo {
                   )
                 """;
 
-            List<Car> cars = jdbcTemplate.query(sql, carRowMapper, status);
-            for (Car car : cars) {
-                car.setStatus(status);
-            }
-            return cars;
+        List<Car> cars = jdbcTemplate.query(sql, carRowMapper, status);
+        for (Car car : cars) {
+            car.setStatus(status);
+        }
+        return cars;
     }
 
     public List<CarStatusChange> findStatusHistory(int carId) {
@@ -207,6 +215,7 @@ public class CarRepo {
         return jdbcTemplate.query(sql, statusChangeRowMapper, carId);
     }
 
+    // The newest status row. If two rows have the same time, the newest id wins.
     public String findCurrentStatus(int carId) {
         String sql = """
             SELECT status FROM car_status_log
@@ -221,6 +230,7 @@ public class CarRepo {
         }
     }
 
+    // Same as findCarsByStatus, but only counts the cars.
     public int countCarsByStatus(String status) {
         String sql = """
                 SELECT COUNT(*)
