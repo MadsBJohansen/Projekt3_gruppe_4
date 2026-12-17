@@ -105,7 +105,6 @@ public class CarRepo {
         return count != null && count > 0;
     }
 
-    // The VIN is unique, so it is used to find the id the database gave the new car.
     public void saveCar(Car car) {
         String sql = """
                 INSERT INTO car (
@@ -129,6 +128,7 @@ public class CarRepo {
                 car.getYear()
         );
 
+        // The VIN is unique, so it is used to find the id the database gave the new car.
         Integer id = jdbcTemplate.queryForObject(
                 "SELECT id FROM car WHERE vin = ?",
                 Integer.class,
