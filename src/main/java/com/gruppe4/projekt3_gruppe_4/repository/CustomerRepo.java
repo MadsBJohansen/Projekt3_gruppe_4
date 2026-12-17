@@ -21,15 +21,18 @@ public class CustomerRepo {
             rs.getString("street_address"),
             rs.getInt("zip_code_id"));
 
+    // Ansvarlig: Mads Johansen
     public CustomerRepo(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    // Ansvarlig: Mads Johansen
     public Customer findById(int id){
         String sql = "SELECT * FROM customer WHERE id = ?";
         return jdbcTemplate.queryForObject(sql, customerRowMapper,id);
     }
 
+    // Ansvarlig: Mads Johansen
     public void saveCustomer(Customer customer){
         String sql = """
                         INSERT INTO customer(
@@ -50,6 +53,7 @@ public class CustomerRepo {
                 customer.getZipCodeId());
     }
 
+    // Ansvarlig: Mads Johansen
     public void update(Customer customer){
         String sql = """
                         UPDATE customer
@@ -70,11 +74,13 @@ public class CustomerRepo {
                 customer.getZipCodeId(), customer.getId());
     }
 
+    // Ansvarlig: Rasmus Gøtze
     public List<Customer> findAllCustomers() {
         String sql = "SELECT * FROM customer ORDER BY id";
         return jdbcTemplate.query(sql, customerRowMapper);
     }
 
+    // Ansvarlig: Mads Johansen
     public Customer findByEmail(String email){
         String sql = "SELECT * FROM customer WHERE email = ?";
         try {

@@ -15,16 +15,19 @@ public class UserService {
     private final UserRepo userRepo;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
+    // Ansvarlig: Gustav Clement
     public UserService(UserRepo userRepo) {
         this.userRepo = userRepo;
     }
 
+    // Ansvarlig: Gustav Clement
     public String hashPassword(String rawpassword) {
         return encoder.encode(rawpassword);
     }
 
     // The password is compared with the saved hash, since the password itself is never saved.
     // Returns null if the username or password is wrong or the user is deactivated.
+    // Ansvarlig: Gustav Clement
     public User login(String username, String password) {
         User user = userRepo.findByUsername(username);
         if (user != null && user.isActive() && encoder.matches(password, user.getPasswordHash())) {
@@ -33,15 +36,18 @@ public class UserService {
         return null;
     }
 
+    // Ansvarlig: Gustav Clement
     public List<User> findAllUsers() {
         return userRepo.findAllUsers();
     }
 
 
+    // Ansvarlig: Gustav Clement
     public User findUserById(int id) {
         return userRepo.findUserById(id);
     }
 
+    // Ansvarlige: Gustav Clement, Aleni Agami
     public void createUser(User user, String rawPassword) {
         if (user.getUsername() == null || user.getUsername().isBlank() ||
                 rawPassword == null || rawPassword.isBlank()) {
@@ -63,6 +69,7 @@ public class UserService {
         }
     }
 
+    // Ansvarlige: Gustav Clement, Aleni Agami
     public void updateUser(User user) {
         if (user.getUsername() == null || user.getUsername().isBlank()) {
             throw new UserException("Username is required");
@@ -80,10 +87,12 @@ public class UserService {
     }
 
     // The user is not deleted, so the contracts the user has made still point to an existing user.
+    // Ansvarlig: Gustav Clement
     public void deactivateUser(int userId) {
         userRepo.updateActiveStatus(userId, false);
     }
 
+    // Ansvarlig: Gustav Clement
     public void activateUser(int userId) {
         userRepo.updateActiveStatus(userId, true);
     }

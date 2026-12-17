@@ -21,6 +21,7 @@ class DamageServiceTest {
     @Mock private ContractService contractService;
     @InjectMocks private DamageService damageService;
 
+    // Ansvarlig: Aleni Agami
     @Test
     void shouldSaveDamageWithPositiveCost() {
         Damage damage = validDamage();
@@ -28,11 +29,13 @@ class DamageServiceTest {
         verify(damageRepo).saveDamage(damage);
     }
 
+    // Ansvarlig: Aleni Agami
     @Test
     void shouldRejectZeroRepairCost() {
         assertInvalidCost(BigDecimal.ZERO);
     }
 
+    // Ansvarlig: Aleni Agami
     private void assertInvalidCost(BigDecimal cost) {
         Damage damage = validDamage();
         damage.setRepairCost(cost);
@@ -40,6 +43,7 @@ class DamageServiceTest {
         verify(damageRepo, never()).saveDamage(any());
     }
 
+    // Ansvarlig: Aleni Agami
     private Damage validDamage() {
         return new Damage(0, 1, "Scratch on door", new BigDecimal("400.00"));
     }

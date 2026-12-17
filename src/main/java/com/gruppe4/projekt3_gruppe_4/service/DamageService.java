@@ -22,6 +22,7 @@ public class DamageService {
     private final CarService carService;
 
 
+    // Ansvarlige: Gustav Clement, Mads Johansen
     public DamageService(DamageRepo damageRepo,
                          ContractService contractService,
                          ContractRepo contractRepo,
@@ -32,6 +33,7 @@ public class DamageService {
         this.carService = carService;
     }
 
+    // Ansvarlige: Gustav Clement, Aleni Agami, Mads Johansen
     @Transactional
     public int createDamageReport(int contractId, int userId) {
         Contract contract = contractRepo.findById(contractId);
@@ -53,6 +55,7 @@ public class DamageService {
         }
     }
 
+    // Ansvarlige: Gustav Clement, Aleni Agami
     public void addDamage(Damage damage) {
 
         if (damage.getRepairCost() == null || damage.getRepairCost().compareTo(BigDecimal.ZERO) <= 0) {
@@ -65,22 +68,27 @@ public class DamageService {
         }
     }
 
+    // Ansvarlig: Gustav Clement
     public DamageReport findReportByContractId(int contractId) {
         return damageRepo.findReportByContractId(contractId);
     }
 
+    // Ansvarlig: Gustav Clement
     public DamageReport findReportByReportId(int reportId) {
         return damageRepo.findReportByReportId(reportId);
     }
 
+    // Ansvarlig: Gustav Clement
     public List<Damage> findDamagesByReportId(int reportId) {
         return damageRepo.findDamagesByReportId(reportId);
     }
 
+    // Ansvarlig: Gustav Clement
     public List<DamageReport> findAllReports() {
         return damageRepo.findAllReports();
     }
 
+    // Ansvarlig: Gustav Clement
     public BigDecimal calculateTotalCost(int reportId) {
         BigDecimal total = BigDecimal.ZERO;
         for (Damage d: findDamagesByReportId(reportId)) {
@@ -91,6 +99,7 @@ public class DamageService {
 
     // A finished report with damage sends the car to repair.
     // Both updates are saved together or not at all.
+    // Ansvarlige: Gustav Clement, Mads Johansen
     @Transactional
     public void finishReport(int reportId) {
         if (hasDamages(reportId)) {
@@ -101,10 +110,12 @@ public class DamageService {
         damageRepo.finishReport(reportId);
     }
 
+    // Ansvarlig: Gustav Clement
     public void deleteDamage(int damageId) {
         damageRepo.deleteDamage(damageId);
     }
     // Total repair cost of all damage reports from the last month (including the date one month ago).
+    // Ansvarlig: Gustav Clement
     public BigDecimal getTotalDamageCostLastMonth() {
         LocalDate fromDate = LocalDate.now().minusMonths(1);
         BigDecimal total = BigDecimal.ZERO;
@@ -117,6 +128,7 @@ public class DamageService {
         return total;
     }
 
+    // Ansvarlig: Gustav Clement
     public boolean hasDamages(int reportId) {
         return !damageRepo.findDamagesByReportId(reportId).isEmpty();
     }

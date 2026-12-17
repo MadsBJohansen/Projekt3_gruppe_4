@@ -27,10 +27,12 @@ public class DamageRepo {
                 rs.getDate("date").toLocalDate(),
                 rs.getBoolean("finished"));
 
+    // Ansvarlig: Gustav Clement
     public DamageRepo(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    // Ansvarlig: Gustav Clement
     public void saveDamage(Damage damage) {
         String sql = "INSERT INTO damage (damage_report_id, description, repair_cost) VALUES (?,?,?)";
         jdbcTemplate.update(sql,
@@ -39,6 +41,7 @@ public class DamageRepo {
                     damage.getRepairCost());
     }
 
+    // Ansvarlig: Gustav Clement
     public int saveReport(DamageReport damageReport) {
         String sql = "INSERT INTO damage_report(contract_id, user_id, date) VALUES (?, ?, ?)";
         jdbcTemplate.update(sql,
@@ -48,6 +51,7 @@ public class DamageRepo {
         return jdbcTemplate.queryForObject("SELECT LAST_INSERT_ID()", Integer.class);
     }
 
+    // Ansvarlig: Gustav Clement
     public DamageReport findReportByContractId(int contractId) {
         String sql = "SELECT * FROM damage_report WHERE contract_id = ?";
         try {
@@ -57,6 +61,7 @@ public class DamageRepo {
         }
     }
 
+    // Ansvarlig: Gustav Clement
     public DamageReport findReportByReportId(int reportId) {
         String sql = "SELECT * FROM damage_report WHERE id = ?";
         try {
@@ -66,21 +71,25 @@ public class DamageRepo {
         }
     }
 
+    // Ansvarlig: Gustav Clement
     public List<Damage> findDamagesByReportId(int reportId) {
         String sql = "SELECT * FROM damage WHERE damage_report_id = ?";
         return jdbcTemplate.query(sql, damageRowMapper, reportId);
     }
 
+    // Ansvarlig: Gustav Clement
     public List<DamageReport> findAllReports() {
         String sql = "SELECT * FROM damage_report ORDER BY contract_id";
         return jdbcTemplate.query(sql, damageReportRowMapper);
     }
 
+    // Ansvarlig: Gustav Clement
     public void finishReport(int reportId) {
         String sql  = "UPDATE damage_report SET finished = TRUE WHERE id = ?";
         jdbcTemplate.update(sql, reportId);
     }
 
+    // Ansvarlig: Gustav Clement
     public void deleteDamage(int damageId) {
         String sql = "DELETE FROM damage WHERE id = ?";
         jdbcTemplate.update(sql, damageId);

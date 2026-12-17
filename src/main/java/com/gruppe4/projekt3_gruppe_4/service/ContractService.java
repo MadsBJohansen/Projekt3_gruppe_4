@@ -26,12 +26,14 @@ public class ContractService {
     private final DamageRepo damageRepo;
     private final CarService carService;
 
+    // Ansvarlige: Gustav Clement, Rasmus Gøtze, Aleni Agami, Mads Johansen
     public ContractService(ContractRepo contractRepo, DamageRepo damageRepo, CarService carService) {
         this.contractRepo = contractRepo;
         this.damageRepo = damageRepo;
         this.carService = carService;
     }
 
+    // Ansvarlige: Gustav Clement, Rasmus Gøtze, Aleni Agami, Mads Johansen
     @Transactional
     public void createContract (Contract contract) {
         validateRequiredIds(contract);
@@ -53,6 +55,7 @@ public class ContractService {
         }
     }
 
+    // Ansvarlige: Gustav Clement, Rasmus Gøtze, Aleni Agami
     private void validateRequiredIds(Contract contract) {
         if (contract.getCustomerId() <= 0 ) {
             throw new ContractException("A customer must be chosen");
@@ -68,12 +71,14 @@ public class ContractService {
         }
     }
 
+    // Ansvarlige: Gustav Clement, Rasmus Gøtze, Aleni Agami
     private void validateStartDate(Contract contract) {
         if (contract.getStartDate() == null) {
             throw new ContractException("Start date is required");
         }
     }
 
+    // Ansvarlige: Gustav Clement, Rasmus Gøtze, Aleni Agami
     private void validatePeriod(Contract contract) {
         if (contract.getPeriod() != 3
                 && contract.getPeriod() != 6
@@ -82,6 +87,7 @@ public class ContractService {
         }
     }
 
+    // Ansvarlige: Gustav Clement, Rasmus Gøtze, Aleni Agami, Mads Johansen
     private void validateCarAvailability(Contract contract) {
         // Creation and editing must wait for each other when choosing the same car.
         carService.lockCar(contract.getCarId());
@@ -97,20 +103,24 @@ public class ContractService {
         }
     }
 
+    // Ansvarlig: Gustav Clement
     public LocalDate calculateEndDate(Contract contract) {
         int period = contract.getPeriod();
         LocalDate startDate = contract.getStartDate();
         return startDate.plusMonths(period);
     }
 
+    // Ansvarlig: Gustav Clement
     public boolean isContractEnded(Contract contract) {
         return !calculateEndDate(contract).isAfter(LocalDate.now());
     }
 
+    // Ansvarlig: Gustav Clement
     public List<Contract> findAllContracts () {
         return contractRepo.findAllContracts();
     }
 
+    // Ansvarlige: Aleni Agami, Mads Johansen, Gustav Clement
     public List<Contract> findContractsOrderedByStatus() {
         List<Contract> contracts = new ArrayList<>(findAllContracts());
         contracts.sort(Comparator.comparingInt(this::contractStatusOrder));
@@ -122,6 +132,7 @@ public class ContractService {
     // 1 == active
     // 2 == returned
     // 3 == canceled
+    // Ansvarlige: Aleni Agami, Mads Johansen
     public int contractStatusOrder(Contract contract) {
         if (contract.getCanceledAt() != null) {
             return 3;
@@ -132,6 +143,7 @@ public class ContractService {
         return 1;
     }
 
+    // Ansvarlige: Gustav Clement, Mads Johansen
     public List<Contract> findAllEndedContracts() {
         List<Contract> endedContracts = new ArrayList<>();
         for (Contract c : findAllContracts()) {
@@ -145,6 +157,7 @@ public class ContractService {
 
 
     // Returned contracts where the damage report is missing or not finished yet.
+    // Ansvarlig: Gustav Clement
     public List<Contract> findPendingContracts() {
         List<Contract> result = new ArrayList<>();
         for (Contract c : findAllCompletedContracts()) {
@@ -157,6 +170,7 @@ public class ContractService {
     }
 
     // Returned contracts where no damage report has been created yet.
+    // Ansvarlig: Gustav Clement
     public List<Contract> findContractsWithoutReport() {
         List<Contract> result = new ArrayList<>();
         for (Contract c : findAllCompletedContracts()) {
@@ -167,11 +181,13 @@ public class ContractService {
         return result;
     }
 
+    // Ansvarlige: Gustav Clement, Mads Johansen
     public Contract findById(int contractId) {
         return contractRepo.findById(contractId);
     }
 
     // A completed contract is returned and not canceled.
+    // Ansvarlig: Mads Johansen
     public List<Contract> findAllCompletedContracts(){
         List<Contract> completedContracts = new ArrayList<>();
         for (Contract contract : findAllEndedContracts()){
@@ -182,6 +198,7 @@ public class ContractService {
         return completedContracts;
     }
 
+    // Ansvarlige: Aleni Agami, Gustav Clement, Mads Johansen, Rasmus Gøtze
     @Transactional
     public void registerReturn(int contractId, int returnMileage) {
 
@@ -207,6 +224,7 @@ public class ContractService {
         carService.changeStatus(contract.getCarId(), CarStatus.RETURNED);
     }
 
+    // Ansvarlige: Gustav Clement, Mads Johansen, Aleni Agami, Rasmus Gøtze
     @Transactional
     public void cancelContract(int id) {
         // Locks the contract, so it cannot be edited while it is being canceled.
@@ -226,11 +244,13 @@ public class ContractService {
     }
 
     // The latest contract is the one with the newest start date on the car.
+    // Ansvarlig: Aleni Agami
     public boolean isLatestContract(Contract contract) {
         Integer latestId = contractRepo.findLatestContractId(contract.getCarId());
         return latestId != null && latestId == contract.getId();
     }
 
+    // Ansvarlig: Mads Johansen
     public BigDecimal calculateMonthlyPrice(int carId){
         Car car = carService.findById(carId);
 
@@ -246,6 +266,7 @@ public class ContractService {
         return monthlyCost.multiply(profitMargin);
     }
 
+    // Ansvarlig: Mads Johansen
     public BigDecimal rateDiscount(Contract contract){
 
         if (contract.getPeriod() == 6){
@@ -259,6 +280,7 @@ public class ContractService {
         return new BigDecimal("1");
     }
 
+    // Ansvarlige: Mads Johansen, Aleni Agami, Rasmus Gøtze
     @Transactional
     public void updateContract(Contract contract) {
         // Locks the contract, so it cannot be canceled or returned while it is being edited.
@@ -316,14 +338,17 @@ public class ContractService {
 
     }
 
+    // Ansvarlige: Aleni Agami, Rasmus Gøtze, Mads Johansen
     private boolean startsWithinRentedWindow(Contract contract) {
         return contract.getStartDate().isBefore(LocalDate.now().plusMonths(contract.getRentedWithinMonths()));
     }
 
+    // Ansvarlige: Mads Johansen, Aleni Agami
     public boolean canEditContract(Contract contract) {
         return contract.getCarReturnDate() == null && contract.getCanceledAt() == null;
     }
 
+    // Ansvarlig: Mads Johansen
     public List<Contract> findAllActiveContracts(){
         List<Contract> activeContracts = new ArrayList<>();
 
@@ -335,10 +360,12 @@ public class ContractService {
         return activeContracts;
     }
 
+    // Ansvarlig: Mads Johansen
     public int countAllActiveContracts(){
         return findAllActiveContracts().size();
     }
 
+    // Ansvarlig: Mads Johansen
     public List<Contract> findAllCanceledContracts(){
         List<Contract> canceledContracts = new ArrayList<>();
 
@@ -350,6 +377,7 @@ public class ContractService {
         return canceledContracts;
     }
 
+    // Ansvarlig: Gustav Clement
     public List<Contract> findAllUpcomingContracts() {
         List<Contract> upcoming = new ArrayList<>();
         for (Contract c : findAllContracts()) {
@@ -361,30 +389,35 @@ public class ContractService {
         return upcoming;
     }
 
+    // Ansvarlig: Gustav Clement
     public boolean canCancel(Contract c) {
         return c.getCanceledAt() == null
                 && c.getCarReturnDate() == null
                 && c.getStartDate().isAfter(LocalDate.now());
     }
 
+    // Ansvarlig: Gustav Clement
     public boolean canRegisterReturn(Contract c) {
         return c.getCanceledAt() == null
                 && c.getCarReturnDate() == null
                 && !c.getStartDate().isAfter(LocalDate.now());
     }
 
+    // Ansvarlig: Gustav Clement
     public boolean isUpcoming(Contract c) {
         return c.getCanceledAt() == null
                 && c.getCarReturnDate() == null
                 && c.getStartDate().isAfter(LocalDate.now());
     }
 
+    // Ansvarlig: Gustav Clement
     public boolean isReadyForDamageReport(Contract c) {
         return c.getCarReturnDate() != null && c.getCanceledAt() == null;
     }
 
     // The current contract is the open contract with the earliest start date on the car.
     // Returns null if the car has no open contracts.
+    // Ansvarlige: Gustav Clement, Rasmus Gøtze
     public Contract findCurrentContract(int carId) {
         Integer currentId = contractRepo.findCurrentContractId(carId);
         if (currentId == null) {
@@ -393,6 +426,7 @@ public class ContractService {
         return findById(currentId);
     }
 
+    // Ansvarlig: Mads Johansen
     public List<Contract> findAllCarContracts(int carId){
         return contractRepo.findAllCarContracts(carId);
     }

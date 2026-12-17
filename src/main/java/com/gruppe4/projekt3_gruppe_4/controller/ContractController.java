@@ -27,6 +27,7 @@ public class ContractController {
     private final CustomerService customerService;
     private final LocationService locationService;
 
+    // Ansvarlige: Rasmus Gøtze, Mads Johansen
     public ContractController(ContractService contractService, CarService carService, CustomerService customerService, LocationService locationService) {
         this.contractService = contractService;
         this.carService = carService;
@@ -34,6 +35,7 @@ public class ContractController {
         this.locationService = locationService;
     }
 
+    // Ansvarlige: Mads Johansen, Aleni Agami, Gustav Clement
     @GetMapping("/contract/{id}/showContract")
     public String showContract(@PathVariable int id,
                                Model model,
@@ -62,6 +64,7 @@ public class ContractController {
         return "contract";
     }
 
+    // Ansvarlige: Rasmus Gøtze, Mads Johansen, Aleni Agami, Gustav Clement
     @GetMapping("/contract/showContracts")
     public String showContracts(@RequestParam(required = false, defaultValue = "") String contractStatus, Model model, HttpSession session){
         if(session.getAttribute("user") == null){
@@ -90,6 +93,7 @@ public class ContractController {
         return "contracts";
     }
 
+    // Ansvarlige: Rasmus Gøtze, Mads Johansen, Aleni Agami, Gustav Clement
     @PostMapping("/contract/createContract")
     public String createContract(@ModelAttribute Contract contract, Model model, HttpSession session){
 
@@ -112,6 +116,7 @@ public class ContractController {
         return "redirect:/contract/showContracts";
     }
 
+    // Ansvarlig: Aleni Agami
     @PostMapping("/contract/registerReturn")
     public String registerReturn(@RequestParam int id,
                                  @RequestParam int returnMileage,
@@ -136,6 +141,7 @@ public class ContractController {
         return "redirect:/contract/" + id + "/showContract";
     }
 
+    // Ansvarlige: Rasmus Gøtze, Mads Johansen, Gustav Clement, Aleni Agami
     @PostMapping("/contract/cancelContract")
     public String cancelContract(@RequestParam int id, HttpSession session, Model model){
         User user = (User) session.getAttribute("user");
@@ -156,6 +162,7 @@ public class ContractController {
 
     }
 
+    // Ansvarlige: Mads Johansen, Aleni Agami
     @PostMapping("/contract/updateContract")
     public String updateContract(@ModelAttribute("contractUpdate") Contract contract,
                                  Model model, HttpSession session) {
@@ -185,6 +192,7 @@ public class ContractController {
 
 
     //Handles wrong input fx, too long, wrong type, @RequestParam missing. Show the same messages for all.
+    // Ansvarlig: Aleni Agami
     @ExceptionHandler({
             MethodArgumentNotValidException.class,
             MethodArgumentTypeMismatchException.class,
@@ -196,6 +204,7 @@ public class ContractController {
     }
 
     //Handles wrong data fx, if a row is unique key and already exists or searching for a carId that doesn't exists.
+    // Ansvarlige: Aleni Agami, Mads Johansen
     @ExceptionHandler({
             EmptyResultDataAccessException.class,
             DataIntegrityViolationException.class
@@ -206,6 +215,7 @@ public class ContractController {
     }
 
     //Handles CarExceptions
+    // Ansvarlig: Aleni Agami
     @ExceptionHandler(CarException.class)
     public String handleCarError(CarException e, Model model, HttpSession session) {
         model.addAttribute("error", e.getMessage());

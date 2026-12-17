@@ -27,6 +27,7 @@ class CarServiceTest {
 
     private Car car;
 
+    // Ansvarlig: Aleni Agami
     @BeforeEach
     void setUp() {
         car = new Car(
@@ -43,6 +44,7 @@ class CarServiceTest {
         );
     }
 
+    // Ansvarlig: Aleni Agami
     @Test
     void shouldCreateCarWithInitialStatus() {
         // Arrange
