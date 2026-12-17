@@ -51,3 +51,29 @@ Derudover eksisterer der testbrugere til hver rolle (adgangskode `demo` for alle
 - `rasmus`: Skade og udbedring
 - `gustav`: Forretningsudvikler
 - `mads`: Admin (adgang til alt)
+
+## 5. Se, hvem der har skrevet koden
+
+Det kræver, at projektet er klonet med Git. En ZIP-fil fra GitHub har ikke historikken med.
+
+**Linje for linje:**
+
+1. Åbn en fil i IntelliJ.
+2. Højreklik i margenen ved linjenumrene, og vælg **Annotate with Git Blame**.
+3. Hver linje viser nu, hvem der sidst har ændret den og hvornår. Klik på en linje for at se dens commit.
+
+**Over klasser og metoder:**
+
+1. Åbn **Settings > Editor > Inlay Hints > Code vision** (macOS: **IntelliJ IDEA > Settings**).
+2. Sæt flueben ved **Code author**, og klik **OK**.
+
+**Alle commits:** Åbn Git-vinduet med `Alt+9` (macOS: `Cmd+9`), og vælg fanen **Log**.
+
+Navne i Git-historikken:
+
+| Navn | Vises som |
+|---|---|
+| Aleni Agami | `aL`, `alagami-ux` |
+| Gustav Clement | `Gustav Clement` |
+| Mads Johansen | `Mads Johansen` |
+| Rasmus Gøtze | `rhgoetze`, `Rhgoetze` |
