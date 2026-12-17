@@ -12,7 +12,7 @@ public class CarStatusChange {
         this.status = status;
     }
 
-    public LocalDateTime getChangedAt() {
+    public LocalDateTime changedAt() {
         return changedAt;
     }
 

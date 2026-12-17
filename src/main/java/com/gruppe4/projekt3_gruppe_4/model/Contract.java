@@ -106,25 +106,16 @@ private int rentedWithinMonths = 4;
         return carReturnDate;
     }
 
-    public void setCarReturnDate(LocalDate carReturnDate) {
-        this.carReturnDate = carReturnDate;
-    }
 
     public Integer getReturnMileage() {
         return returnMileage;
     }
 
-    public void setReturnMileage(Integer returnMileage) {
-        this.returnMileage = returnMileage;
-    }
 
     public LocalDateTime getCanceledAt() {
         return canceledAt;
     }
 
-    public void setCanceledAt(LocalDateTime canceledAt) {
-        this.canceledAt = canceledAt;
-    }
 
     public int getPeriod() {
         return period;
@@ -157,7 +148,4 @@ private int rentedWithinMonths = 4;
         return "Active";
     }
 
-    public void setRentedWithinMonths(int rentedWithinMonths){
-        this.rentedWithinMonths = rentedWithinMonths;
-    }
 }
