@@ -12,17 +12,17 @@ public class LocationService {
 
     private final LocationRepo locationRepo;
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     public LocationService(LocationRepo locationRepo) {
         this.locationRepo = locationRepo;
     }
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     public List<Location> findAllLocations() {
         return locationRepo.findAllLocations();
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public Location findById(int id){
         return locationRepo.findById(id);
     }

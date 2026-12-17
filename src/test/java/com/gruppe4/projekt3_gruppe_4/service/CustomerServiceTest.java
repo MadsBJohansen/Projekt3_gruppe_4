@@ -20,7 +20,7 @@ class CustomerServiceTest {
     @Mock private ContractRepo contractRepo;
     @InjectMocks private CustomerService customerService;
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     @Test
     void shouldRejectArchiveWithContracts() {
         Customer customer = validCustomer();
@@ -36,7 +36,7 @@ class CustomerServiceTest {
         verify(customerRepo, never()).update(any());
     }
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     private Customer validCustomer() {
         return new Customer("Test", "Customer", "test@example.invalid",
                 "12345678", "Test Street 1", 1);

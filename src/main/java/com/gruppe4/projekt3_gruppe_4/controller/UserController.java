@@ -24,7 +24,7 @@ public class UserController {
     private final ContractService contractService;
     private final DamageService damageService;
 
-    // Ansvarlige: Rasmus Gøtze, Aleni Agami, Mads Johansen, Gustav Clement
+    // Ansvarlige: RG, AA, MJ, GC
     public UserController(CarService carService, UserService userService, StatisticsService statisticsService, ContractService contractService, DamageService damageService) {
         this.carService = carService;
         this.userService = userService;
@@ -35,7 +35,7 @@ public class UserController {
 
 
 
-    // Ansvarlige: Gustav Clement, Aleni Agami
+    // Ansvarlige: GC, AA
     @PostMapping("/user/createUser")
     public String createUser(@ModelAttribute("newUser") User newUser, @RequestParam String password, Model model, HttpSession session) {
         User user = (User) session.getAttribute("user");
@@ -56,7 +56,7 @@ public class UserController {
         }
     }
 
-    // Ansvarlige: Gustav Clement, Aleni Agami
+    // Ansvarlige: GC, AA
     @GetMapping("/user/{userId}/showUser")
     public String showUser(@PathVariable int userId, Model model, HttpSession session) {
         User user = (User) session.getAttribute("user");
@@ -79,7 +79,7 @@ public class UserController {
         return "user";
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     @GetMapping("/user/showUsers")
     public String showUsers(HttpSession session, Model model) {
         User user = (User) session.getAttribute("user");
@@ -97,7 +97,7 @@ public class UserController {
         return "users";
     }
 
-    // Ansvarlige: Gustav Clement, Aleni Agami
+    // Ansvarlige: GC, AA
     @PostMapping("/user/updateUser")
     public String updateUser(@ModelAttribute("updateUser") User updateUser, Model model, HttpSession session) {
         User user = (User) session.getAttribute("user");
@@ -118,7 +118,7 @@ public class UserController {
         }
     }
 
-    // Ansvarlige: Gustav Clement, Aleni Agami
+    // Ansvarlige: GC, AA
     @PostMapping("/user/updateActiveStatus")
     public String updateActiveStatus(@RequestParam int userId,
                                      Model model, HttpSession session) {
@@ -147,7 +147,7 @@ public class UserController {
         return "redirect:/user/" + userId + "/showUser";
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     @GetMapping("/user/showUser-page")
     public String showUserPage(Model model, HttpSession session) {
         User user = (User) session.getAttribute("user");
@@ -175,7 +175,7 @@ public class UserController {
         return "user-page";
     }
 
-    // Ansvarlige: Gustav Clement, Mads Johansen
+    // Ansvarlige: GC, MJ
     private void addBusinessDeveloperData(Model model) {
         int totalCars = statisticsService.getTotalCarCount();
         int availableCars = statisticsService.getCarCountPerStatus(CarStatus.AVAILABLE);
@@ -189,7 +189,7 @@ public class UserController {
         model.addAttribute("totalMonthlyPrice", statisticsService.getTotalMonthlyPriceOfRentedCars());
     }
 
-    // Ansvarlige: Gustav Clement, Mads Johansen
+    // Ansvarlige: GC, MJ
     private void addDataRegistrationData(Model model) {
         int totalContracts = contractService.findAllContracts().size();
         int activeContracts = contractService.countAllActiveContracts();
@@ -202,7 +202,7 @@ public class UserController {
 
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     private void addDamageRepairData(Model model) {
         int pendingContracts = contractService.findPendingContracts().size();
         int totalCars = statisticsService.getTotalCarCount();
@@ -215,7 +215,7 @@ public class UserController {
 
 
     //Handles wrong input fx, too long, wrong type, @RequestParam missing. Show the same messages for all.
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     @ExceptionHandler({
             MethodArgumentNotValidException.class,
             MethodArgumentTypeMismatchException.class,
@@ -228,7 +228,7 @@ public class UserController {
     }
 
     //Handles wrong data fx, if a row is unique key and already exists or searching for a carId that doesn't exists.
-    // Ansvarlige: Aleni Agami, Mads Johansen
+    // Ansvarlige: AA, MJ
     @ExceptionHandler({
             EmptyResultDataAccessException.class,
             DataIntegrityViolationException.class

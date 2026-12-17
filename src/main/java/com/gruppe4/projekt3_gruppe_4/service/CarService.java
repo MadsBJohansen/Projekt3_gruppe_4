@@ -21,17 +21,17 @@ public class CarService {
 
     private final CarRepo carRepo;
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     public CarService(CarRepo carRepo) {
         this.carRepo = carRepo;
     }
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     public List<Car> findAllCars() {
         return carRepo.findAllCars();
     }
 
-    // Ansvarlige: Mads Johansen, Aleni Agami, Gustav Clement
+    // Ansvarlige: MJ, AA, GC
     public void updateCar(Car car) {
         validateMaxCarYear(car);
         try {
@@ -43,34 +43,34 @@ public class CarService {
         }
     }
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     public void updateMileage(int carId, int mileage) {
         carRepo.updateMileage(carId, mileage);
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public void changeStatus(int carId, CarStatus status) {
         carRepo.saveStatus(carId, status.name());
     }
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     public void lockCar(int carId) {
         carRepo.lockCar(carId);
     }
 
-    // Ansvarlige: Mads Johansen, Rasmus Gøtze, Aleni Agami
+    // Ansvarlige: MJ, RG, AA
     public Car findById(int id) {
         Car car = carRepo.findById(id);
         if (car == null) throw new CarException("Car not found");
         return car;
     }
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     public List<CarStatusChange> findStatusHistory(int carId) {
         return carRepo.findStatusHistory(carId);
     }
 
-    // Ansvarlig: Rasmus Gøtze
+    // Ansvarlig: RG
     public String getCurrentStatus(int carId) {
         return carRepo.findCurrentStatus(carId);
     }
@@ -78,7 +78,7 @@ public class CarService {
 
     // The car is not deleted from the database, it only gets the status DISCHARGED.
     // That way the car's contracts and status history are kept.
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     public void removeCar(int carId) {
         if (CarStatus.RENTED.name().equals(getCurrentStatus(carId))) {
             throw new CarException("This car is currently rented.");
@@ -87,7 +87,7 @@ public class CarService {
         changeStatus(carId, CarStatus.DISCHARGED);
     }
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     @Transactional
     public void createCar(Car car) {
         validateRequiredFields(car);
@@ -106,7 +106,7 @@ public class CarService {
         }
     }
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     private void validateRequiredFields(Car car) {
         if (car == null) {
             throw new CarException("Car information is required.");
@@ -137,7 +137,7 @@ public class CarService {
         }
     }
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     private void validateCarDetails(Car car) {
         if (car.getVin().length() != 17) {
             throw new CarException(
@@ -171,12 +171,12 @@ public class CarService {
     }
 
     // Next year's models can already be bought, so the max year is this year + 1.
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     public int getMaxCarYear() {
         return Year.now().getValue() + 1;
     }
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     private void validateMaxCarYear(Car car) {
         int maxCarYear = getMaxCarYear();
         if (car.getYear() > maxCarYear) {
@@ -184,7 +184,7 @@ public class CarService {
         }
     }
 
-    // Ansvarlige: Aleni Agami, Gustav Clement
+    // Ansvarlige: AA, GC
     private void checkDuplicates(Car car) {
         if (carRepo.existsByVin(car.getVin())) {
             throw new CarException(
@@ -197,12 +197,12 @@ public class CarService {
         }
     }
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     private boolean isMissing(String value) {
         return value == null || value.isBlank();
     }
 
-    // Ansvarlige: Mads Johansen, Aleni Agami
+    // Ansvarlige: MJ, AA
     public List<Car> findAllCarsOrderedByStatus() {
         List<Car> carsByStatus = new ArrayList<>(findAllCars());
         carsByStatus.sort(Comparator.comparingInt(this::carStatusOrder));
@@ -210,7 +210,7 @@ public class CarService {
     }
 
     // Sorts the cars in the same order as the statuses in the CarStatus enum.
-    // Ansvarlige: Mads Johansen, Aleni Agami
+    // Ansvarlige: MJ, AA
     private int carStatusOrder(Car car) {
         for (CarStatus status : CarStatus.values()) {
             if (status.name().equals(car.getStatus())) {
@@ -221,14 +221,14 @@ public class CarService {
         return Integer.MAX_VALUE;
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public boolean canRemove(int carId) {
         String status = getCurrentStatus(carId);
         return !CarStatus.DISCHARGED.name().equals(status)
                 && !CarStatus.RENTED.name().equals(status);
     }
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     @Transactional
     public void markAsAvailable(int carId) {
         // Locks the car, so a new contract cannot be made on it at the same time.
@@ -240,14 +240,14 @@ public class CarService {
     }
 
     // Only a returned car or a car under repair can be marked as available.
-    // Ansvarlige: Gustav Clement, Aleni Agami
+    // Ansvarlige: GC, AA
     public boolean canMarkAsAvailable(int carId) {
         String status = getCurrentStatus(carId);
         return CarStatus.RETURNED.name().equals(status)
                 || CarStatus.UNDER_REPAIR.name().equals(status);
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public List<Car> findCarsByStatus(String status) {
         return carRepo.findCarsByStatus(status);
     }

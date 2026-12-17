@@ -18,24 +18,24 @@ public class ZipCodeRepo {
             rs.getString("city")
     ));
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public ZipCodeRepo(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    // Ansvarlige: Mads Johansen, Aleni Agami
+    // Ansvarlige: MJ, AA
     public List<ZipCode> findAllZipCodes(){
         String sql = "SELECT * FROM zip_code ORDER BY zip_code ASC";
         return jdbcTemplate.query(sql, zipCodeRowMapper);
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public ZipCode findById(int id){
         String sql = "SELECT * FROM zip_code WHERE id = ?";
         return  jdbcTemplate.queryForObject(sql, zipCodeRowMapper, id);
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public ZipCode findByZipCode(String zipCode){
         String sql = "SELECT * FROM zip_code WHERE zip_code = ?";
         try {

@@ -17,30 +17,30 @@ public class StatisticsService {
     private final ContractRepo contractRepo;
     private final ContractService contractService;
 
-    // Ansvarlige: Gustav Clement, Mads Johansen
+    // Ansvarlige: GC, MJ
     public StatisticsService(CarRepo carRepo, ContractRepo contractRepo, ContractService contractService) {
         this.carRepo = carRepo;
         this.contractRepo = contractRepo;
         this.contractService = contractService;
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public List<Car> getCarsByStatus(String status) {
         return carRepo.findCarsByStatus(status);
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public int getCarCountPerStatus(CarStatus status) {
         return carRepo.countCarsByStatus(status.name());
     }
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public List<Car> getAllCars() {
         return carRepo.findAllCars();
     }
 
     // Sum of the monthly price of all active contracts = the income per month right now.
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public BigDecimal getTotalMonthlyPriceOfRentedCars() {
         BigDecimal total = BigDecimal.ZERO;
         for (Contract c : contractRepo.findAllContracts()) {
@@ -52,7 +52,7 @@ public class StatisticsService {
     }
 
 
-    // Ansvarlig: Gustav Clement
+    // Ansvarlig: GC
     public int getTotalCarCount() {
         return getAllCars().size();
     }
@@ -60,7 +60,7 @@ public class StatisticsService {
 
     // Revenue is monthly price * period for every completed contract.
     // Canceled and ongoing contracts are not counted.
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public BigDecimal getTotalRevenue() {
         BigDecimal total = BigDecimal.ZERO;
 

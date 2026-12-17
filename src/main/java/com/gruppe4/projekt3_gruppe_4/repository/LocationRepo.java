@@ -17,18 +17,18 @@ public class LocationRepo {
     rs.getString("street_address"),
             rs.getInt("zip_code_id"));
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     public LocationRepo(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    // Ansvarlige: Aleni Agami, Mads Johansen
+    // Ansvarlige: AA, MJ
     public List<Location> findAllLocations() {
         String sql = "SELECT * FROM location";
         return jdbcTemplate.query(sql, locationRowMapper);
     }
 
-    // Ansvarlige: Aleni Agami, Mads Johansen
+    // Ansvarlige: AA, MJ
     public Location findById(int id){
         String sql = "SELECT * FROM location WHERE id = ?";
         return jdbcTemplate.queryForObject(sql, locationRowMapper ,id);

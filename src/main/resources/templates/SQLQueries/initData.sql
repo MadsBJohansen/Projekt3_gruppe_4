@@ -1,4 +1,4 @@
--- Ansvarlige: Mads Johansen, Aleni Agami, Rasmus Gøtze, Gustav Clement
+-- Ansvarlige: MJ, AA, RG, GC
 USE projekt3_gruppe_4_db;
 
 INSERT INTO zip_code(zip_code, city)

@@ -7,7 +7,7 @@ public class Location {
     private String streetAddress;
     private int zipCodeId;
 
-    // Ansvarlige: Aleni Agami, Mads Johansen
+    // Ansvarlige: AA, MJ
     public Location(int id, String name, String streetAddress, int zipCodeId) {
         this.id = id;
         this.name = name;
@@ -15,43 +15,43 @@ public class Location {
         this.zipCodeId = zipCodeId;
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public String getStreetAddress() {
         return streetAddress;
     }
 
-    // Ansvarlige: Aleni Agami, Mads Johansen
+    // Ansvarlige: AA, MJ
     public int getZipCodeId() {
         return zipCodeId;
     }
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     public int getId() {
         return id;
     }
 
-    // Ansvarlig: Aleni Agami
+    // Ansvarlig: AA
     public String getName() {
         return name;
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public void setId(int id) {
 
         this.id = id;
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public void setName(String name) {
         this.name = name;
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public void setStreetAddress(String streetAddress) {
         this.streetAddress = streetAddress;
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public void setZipCodeId(int zipCodeId) {
         this.zipCodeId = zipCodeId;
     }

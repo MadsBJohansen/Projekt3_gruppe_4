@@ -26,7 +26,7 @@
 
 /* =========================================
    1. Colours and sizes
-   Ansvarlige: Aleni Agami, Mads Johansen
+   Ansvarlige: AA, MJ
    ========================================= */
 
 :root {
@@ -56,7 +56,7 @@
 
 /* =========================================
    2. Base styles (all pages)
-   Ansvarlige: Mads Johansen, Rasmus Gøtze, Aleni Agami
+   Ansvarlige: MJ, RG, AA
    ========================================= */
 
 * {
@@ -89,7 +89,7 @@ a {
 
 /* =========================================
    3. Page layout (all pages)
-   Ansvarlige: Mads Johansen, Aleni Agami
+   Ansvarlige: MJ, AA
    ========================================= */
 
 .page {
@@ -132,7 +132,7 @@ a {
 
 /* =========================================
    4. Header and menu (fragments/header.html)
-   Ansvarlige: Mads Johansen, Rasmus Gøtze, Aleni Agami
+   Ansvarlige: MJ, RG, AA
    ========================================= */
 
 .topbar {
@@ -206,7 +206,7 @@ a {
 
 /* =========================================
    5. Login (index.html)
-   Ansvarlige: Rasmus Gøtze, Aleni Agami, Mads Johansen
+   Ansvarlige: RG, AA, MJ
    ========================================= */
 
 .login-page {
@@ -231,7 +231,7 @@ a {
 
 /* =========================================
    6. Buttons (all pages)
-   Ansvarlige: Mads Johansen, Aleni Agami, Rasmus Gøtze, Gustav Clement
+   Ansvarlige: MJ, AA, RG, GC
    ========================================= */
 
 .btn, .btn-delete {
@@ -290,7 +290,7 @@ a {
 
 /* =========================================
    7. Forms (all pages with forms)
-   Ansvarlige: Gustav Clement, Aleni Agami, Mads Johansen
+   Ansvarlige: GC, AA, MJ
    ========================================= */
 
 .form {
@@ -348,7 +348,7 @@ a {
 
 /* =========================================
    8. Pop-ups (car, cars, contract, contracts, customer, customers, user, users)
-   Ansvarlige: Gustav Clement, Aleni Agami, Mads Johansen
+   Ansvarlige: GC, AA, MJ
    ========================================= */
 
 .modal, .modal-panel {
@@ -387,7 +387,7 @@ a {
 
 /* =========================================
    9. Error messages (all pages)
-   Ansvarlige: Gustav Clement, Aleni Agami, Mads Johansen
+   Ansvarlige: GC, AA, MJ
    ========================================= */
 
 .error {
@@ -420,7 +420,7 @@ a {
 
 /* =========================================
    10. Badges and status (lists, detail pages, statistics)
-   Ansvarlige: Aleni Agami, Mads Johansen
+   Ansvarlige: AA, MJ
    ========================================= */
 
 .badge {
@@ -471,7 +471,7 @@ a {
 
 /* =========================================
    11. Lists and tables (cars, contracts, customers, users, damage-reports, statistics)
-   Ansvarlige: Gustav Clement, Mads Johansen, Aleni Agami
+   Ansvarlige: GC, MJ, AA
    ========================================= */
 
 .data-table {
@@ -534,7 +534,7 @@ a {
 
 /* =========================================
    12. Car and contract (car.html, contract.html)
-   Ansvarlige: Gustav Clement, Mads Johansen, Aleni Agami
+   Ansvarlige: GC, MJ, AA
    ========================================= */
 
 .detail-column {
@@ -634,7 +634,7 @@ a {
 
 /* =========================================
    13. Customer and user (customer.html, user.html)
-   Ansvarlige: Gustav Clement, Mads Johansen, Rasmus Gøtze
+   Ansvarlige: GC, MJ, RG
    ========================================= */
 
 .profile-header {
@@ -695,7 +695,7 @@ a {
 
 /* =========================================
    14. Damage reports (damage-report.html, damage-reports.html)
-   Ansvarlige: Gustav Clement, Mads Johansen, Rasmus Gøtze
+   Ansvarlige: GC, MJ, RG
    ========================================= */
 
 .damage-layout {
@@ -785,7 +785,7 @@ a {
 
 /* =========================================
    15. Dashboard (user-page.html)
-   Ansvarlige: Gustav Clement, Mads Johansen
+   Ansvarlige: GC, MJ
    ========================================= */
 
 .kpi {
@@ -850,7 +850,7 @@ a {
 
 /* =========================================
    16. Statistics (statistics.html)
-   Ansvarlige: Gustav Clement, Mads Johansen
+   Ansvarlige: GC, MJ
    ========================================= */
 
 .kpi-grid {
@@ -870,7 +870,7 @@ a {
 
 /* =========================================
    17. Helper classes (several pages)
-   Ansvarlige: Gustav Clement, Mads Johansen
+   Ansvarlige: GC, MJ
    ========================================= */
 
 .span-all {

@@ -71,9 +71,9 @@ Det kræver, at projektet er klonet med Git. En ZIP-fil fra GitHub har ikke hist
 
 Navne i Git-historikken:
 
-| Navn | Vises som |
-|---|---|
-| Aleni Agami | `aL`, `alagami-ux` |
-| Gustav Clement | `Gustav Clement` |
-| Mads Johansen | `Mads Johansen` |
-| Rasmus Gøtze | `rhgoetze`, `Rhgoetze` |
+| Navn | Initialer i koden | Vises i Git som |
+|---|---|---|
+| Aleni Agami | AA | `aL`, `alagami-ux` |
+| Gustav Clement | GC | `Gustav Clement` |
+| Mads Johansen | MJ | `Mads Johansen` |
+| Rasmus Gøtze | RG | `rhgoetze`, `Rhgoetze` |

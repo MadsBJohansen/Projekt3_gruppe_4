@@ -17,19 +17,19 @@ public class CustomerService {
     private final ZipCodeService zipCodeService;
     private final ContractRepo contractRepo;
 
-    // Ansvarlige: Mads Johansen, Aleni Agami
+    // Ansvarlige: MJ, AA
     public CustomerService(CustomerRepo customerRepo, ZipCodeService zipCodeService, ContractRepo contractRepo) {
         this.customerRepo = customerRepo;
         this.zipCodeService = zipCodeService;
         this.contractRepo = contractRepo;
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public Customer findById(int id){
         return customerRepo.findById(id);
     }
 
-    // Ansvarlige: Mads Johansen, Aleni Agami
+    // Ansvarlige: MJ, AA
     public void createCustomer(Customer customer) throws CustomerException {
         if (doesEmailExist(customer.getEmail())){
             throw new CustomerException("Email already exists!");
@@ -44,27 +44,27 @@ public class CustomerService {
         }
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public boolean doesEmailExist(String email){
         return customerRepo.findByEmail(email) != null;
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public Customer findByEmail(String email){
         return customerRepo.findByEmail(email);
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public boolean doesZipCodeExist(String zipCode){
         return zipCodeService.findByZipCode(zipCode) == null;
     }
 
-    // Ansvarlige: Rasmus Gøtze, Mads Johansen
+    // Ansvarlige: RG, MJ
     public List<Customer> findAllCustomers(){
         return customerRepo.findAllCustomers();
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public List<Customer> findAllActiveCustomers() {
         List<Customer> activeCustomers = new ArrayList<>();
         for (Customer customer : customerRepo.findAllCustomers()){
@@ -75,7 +75,7 @@ public class CustomerService {
         return activeCustomers;
     }
 
-    // Ansvarlig: Mads Johansen
+    // Ansvarlig: MJ
     public List<Customer> findAllDeletedCustomers() {
         List<Customer> deletedCustomers = new ArrayList<>();
         for (Customer customer : customerRepo.findAllCustomers()){
@@ -86,7 +86,7 @@ public class CustomerService {
         return deletedCustomers;
     }
 
-    // Ansvarlige: Mads Johansen, Aleni Agami
+    // Ansvarlige: MJ, AA
     public void updateCustomer(Customer customer){
         try {
             customerRepo.update(customer);
@@ -100,7 +100,7 @@ public class CustomerService {
     // The customer is not deleted. The personal data is overwritten with "DELETED" instead.
     // The id is added to the email, so the email stays unique in the database.
     // Customers with contracts cannot be archived.
-    // Ansvarlige: Mads Johansen, Gustav Clement, Aleni Agami
+    // Ansvarlige: MJ, GC, AA
     public void archiveCustomer(Customer customer) {
         if (contractRepo.hasContractsForCustomer(customer.getId())) {
             throw new CustomerException("This customer has a contract and cannot be archived.");

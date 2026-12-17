@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class Projekt3Gruppe4Application {
 
-    // Ansvarlige: Mads Johansen, Gustav Clement
+    // Ansvarlige: MJ, GC
     static void main(String[] args) {
         SpringApplication.run(Projekt3Gruppe4Application.class, args);
     }
