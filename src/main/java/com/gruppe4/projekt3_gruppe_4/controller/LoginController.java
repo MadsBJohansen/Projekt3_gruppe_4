@@ -27,9 +27,6 @@ public class LoginController {
         User user = userService.login(username, password);
 
         if (user != null) {
-            if (user.getUsername().equals("sql")){
-                return "redirect:/SQLTrainer.html";
-            }
             session.setAttribute("user", user);
             return "redirect:/user/showUser-page";
         }
