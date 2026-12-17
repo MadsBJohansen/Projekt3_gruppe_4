@@ -168,7 +168,7 @@ public class DamageController {
         return showDamageReports(model, session);
     }
 
-    //Handles wrong data fx, if a row is unique key and already exists or searching for a carId that doesn't exists.
+    //Handles wrong data fx, if a row is unique key and already exists or searching for a carId that doesn't exist.
     @ExceptionHandler({
             EmptyResultDataAccessException.class,
             DataIntegrityViolationException.class
