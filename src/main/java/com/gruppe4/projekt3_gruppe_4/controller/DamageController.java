@@ -25,6 +25,7 @@ public class DamageController {
     private final CarService carService;
     private final CustomerService customerService;
 
+    // Ansvarlig: Gustav Clement
     public DamageController(DamageService damageService, ContractService contractService, CarService carService, CustomerService customerService) {
         this.damageService = damageService;
         this.contractService = contractService;
@@ -32,6 +33,7 @@ public class DamageController {
         this.customerService = customerService;
     }
 
+    // Ansvarlige: Gustav Clement, Mads Johansen
     @GetMapping("/damage-reports")
     public String showDamageReports(Model model, HttpSession session) {
         if (session.getAttribute("user") == null) {
@@ -43,6 +45,7 @@ public class DamageController {
         return "damage-reports";
     }
 
+    // Ansvarlige: Gustav Clement, Aleni Agami
     @GetMapping("/damage-reports/{reportId}")
     public String showDamageReport(@PathVariable int reportId, Model model, HttpSession session) {
         User user = (User) session.getAttribute("user");
@@ -59,6 +62,7 @@ public class DamageController {
         return "damage-report";
     }
 
+    // Ansvarlige: Gustav Clement, Mads Johansen, Aleni Agami
     private void addReportPageData(Model model, DamageReport report, User user) {
         int reportId = report.getId();
         Contract contract = contractService.findById(report.getContractId());
@@ -80,6 +84,7 @@ public class DamageController {
         model.addAttribute("endDate", contractService.calculateEndDate(contract));
     }
 
+    // Ansvarlige: Gustav Clement, Aleni Agami
     @PostMapping("/damage-reports/create")
     public String createDamageReport(@RequestParam int contractId, HttpSession session, Model model) {
         User user = (User) session.getAttribute("user");
@@ -101,6 +106,7 @@ public class DamageController {
     }
 
 
+    // Ansvarlige: Gustav Clement, Aleni Agami
     @PostMapping("/damage/add")
     public String addDamage(@ModelAttribute("damage")Damage damage, HttpSession session, Model model) {
         User user = (User) session.getAttribute("user");
@@ -120,6 +126,7 @@ public class DamageController {
         }
     }
 
+    // Ansvarlige: Gustav Clement, Aleni Agami, Mads Johansen
     @PostMapping("/damage-reports/{reportId}/finish")
     public String finishReport(@PathVariable int reportId, HttpSession session, Model model) {
         User user = (User) session.getAttribute("user");
@@ -141,6 +148,7 @@ public class DamageController {
         return "redirect:/damage-reports";
     }
 
+    // Ansvarlig: Gustav Clement
     @PostMapping("/damage-reports/{reportId}/damages/{damageId}/delete")
     public String deleteDamage(@PathVariable int reportId, @PathVariable int damageId, HttpSession session, Model model) {
         User user = (User) session.getAttribute("user");
@@ -157,6 +165,7 @@ public class DamageController {
 
 
     //Handles wrong input fx, too long, wrong type, @RequestParam missing. Show the same messages for all.
+    // Ansvarlig: Aleni Agami
     @ExceptionHandler({
             MethodArgumentNotValidException.class,
             MethodArgumentTypeMismatchException.class,
@@ -169,6 +178,7 @@ public class DamageController {
     }
 
     //Handles wrong data fx, if a row is unique key and already exists or searching for a carId that doesn't exist.
+    // Ansvarlige: Aleni Agami, Mads Johansen
     @ExceptionHandler({
             EmptyResultDataAccessException.class,
             DataIntegrityViolationException.class
@@ -178,6 +188,7 @@ public class DamageController {
         return showDamageReports(model, session);
     }
 
+    // Ansvarlig: Aleni Agami
     @ExceptionHandler(CarException.class)
     public String handleCarError(CarException e, Model model, HttpSession session) {
         model.addAttribute("error", e.getMessage());

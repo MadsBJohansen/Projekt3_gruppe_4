@@ -38,11 +38,13 @@ class ContractServiceTest {
 
     private ContractService contractService;
 
+    // Ansvarlig: Aleni Agami
     @BeforeEach
     void setUp() {
         contractService = new ContractService(contractRepo, damageRepo, carService);
     }
 
+    // Ansvarlig: Aleni Agami
     @Test
     void shouldCreateAvailableContractWithCalculatedMonthlyPrice() {
         Contract contract = validContract();
@@ -59,6 +61,7 @@ class ContractServiceTest {
         verify(carService).changeStatus(contract.getCarId(), CarStatus.RENTED);
     }
 
+    // Ansvarlige: Aleni Agami, Rasmus Gøtze
     @Test
     void shouldRejectUnavailableCar() {
         Contract contract = validContract();
@@ -71,6 +74,7 @@ class ContractServiceTest {
         verify(carService, never()).changeStatus(contract.getCarId(), CarStatus.RENTED);
     }
 
+    // Ansvarlige: Aleni Agami, Rasmus Gøtze
     @Test
     void shouldLeaveCarUnchangedWhenReturnIsNotSaved() {
         Contract contract = validContract();
@@ -94,6 +98,7 @@ class ContractServiceTest {
         verifyNoMoreInteractions(carService);
     }
 
+    // Ansvarlig: Aleni Agami
     private void assertRejected(Contract contract, String expectedMessage) {
         ContractException exception = assertThrows(
                 ContractException.class,
@@ -104,6 +109,7 @@ class ContractServiceTest {
         verify(contractRepo, never()).saveContract(contract);
     }
 
+    // Ansvarlig: Aleni Agami
     private Contract validContract() {
         Contract contract = new Contract();
         contract.setCustomerId(1);

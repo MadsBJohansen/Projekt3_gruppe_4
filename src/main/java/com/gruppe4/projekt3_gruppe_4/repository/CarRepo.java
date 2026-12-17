@@ -33,17 +33,20 @@ public class CarRepo {
                     rs.getString("status")
             );
 
+    // Ansvarlige: Mads Johansen, Aleni Agami
     public CarRepo(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
     // FOR UPDATE locks the car row until the transaction is done.
     // Used so two contracts cannot be made on the same car at the same time.
+    // Ansvarlige: Aleni Agami, Mads Johansen
     public void lockCar(int carId) {
         String sql = "SELECT id FROM car WHERE id = ? FOR UPDATE";
         jdbcTemplate.queryForList(sql, Integer.class, carId);
     }
 
+    // Ansvarlige: Mads Johansen, Rasmus Gøtze
     public Car findById(int id) {
         String sql = "SELECT * FROM car WHERE id = ?";
         try {
@@ -53,11 +56,13 @@ public class CarRepo {
         }
     }
 
+    // Ansvarlig: Aleni Agami
     public void updateMileage(int carId, int mileage) {
         String sql = "UPDATE car SET mileage = ? WHERE id = ?";
         jdbcTemplate.update(sql, mileage, carId);
     }
 
+    // Ansvarlige: Mads Johansen, Aleni Agami
     public void update(Car car){
         String sql = """
                         UPDATE car
@@ -85,6 +90,7 @@ public class CarRepo {
                 car.getId());
     }
 
+    // Ansvarlige: Mads Johansen, Aleni Agami
     public boolean existsByLicensePlate(String licensePlate) {
         String sql = "SELECT COUNT(*) FROM car WHERE license_plate = ?";
 
@@ -95,6 +101,7 @@ public class CarRepo {
         return count != null && count > 0;
     }
 
+    // Ansvarlige: Mads Johansen, Aleni Agami
     public boolean existsByVin(String vin) {
         String sql = "SELECT COUNT(*) FROM car WHERE vin = ?";
 
@@ -105,6 +112,7 @@ public class CarRepo {
         return count != null && count > 0;
     }
 
+    // Ansvarlige: Mads Johansen, Aleni Agami, Gustav Clement
     public void saveCar(Car car) {
         String sql = """
                 INSERT INTO car (
@@ -139,6 +147,7 @@ public class CarRepo {
         car.setId(id);
     }
 
+    // Ansvarlige: Mads Johansen, Aleni Agami
     public void saveInitialStatus(int carId) {
         String sql = """
             INSERT INTO car_status_log (car_id, status)
@@ -149,6 +158,7 @@ public class CarRepo {
     }
 
     // A status change is saved as a new row, so the old statuses are kept as history.
+    // Ansvarlig: Rasmus Gøtze
     public void saveStatus(int carId, String status) {
         String sql = """
                 INSERT INTO car_status_log (car_id, status)
@@ -159,6 +169,7 @@ public class CarRepo {
 
     // The status is not saved in the car table.
     // The subquery finds the newest row in car_status_log for each car.
+    // Ansvarlige: Gustav Clement, Aleni Agami, Rasmus Gøtze
     public List<Car> findAllCars() {
         String sql = """
                 SELECT car.*,
@@ -182,6 +193,7 @@ public class CarRepo {
 
     // Only finds cars where the newest status is the chosen status.
     // Without the subquery a car would also be found if it had the status earlier.
+    // Ansvarlige: Gustav Clement, Mads Johansen, Aleni Agami, Rasmus Gøtze
     public List<Car> findCarsByStatus(String status) {
         String sql = """
                 SELECT car.*
@@ -204,6 +216,7 @@ public class CarRepo {
         return cars;
     }
 
+    // Ansvarlig: Aleni Agami
     public List<CarStatusChange> findStatusHistory(int carId) {
         String sql = """
                 SELECT changed_at, status
@@ -216,6 +229,7 @@ public class CarRepo {
     }
 
     // The newest status row. If two rows have the same time, the newest id wins.
+    // Ansvarlig: Rasmus Gøtze
     public String findCurrentStatus(int carId) {
         String sql = """
             SELECT status FROM car_status_log
@@ -231,6 +245,7 @@ public class CarRepo {
     }
 
     // Same as findCarsByStatus, but only counts the cars.
+    // Ansvarlige: Gustav Clement, Aleni Agami, Mads Johansen
     public int countCarsByStatus(String status) {
         String sql = """
                 SELECT COUNT(*)

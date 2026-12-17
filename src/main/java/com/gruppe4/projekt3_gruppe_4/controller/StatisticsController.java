@@ -17,11 +17,13 @@ public class StatisticsController {
     private final ContractService contractService;
 
 
+    // Ansvarlige: Gustav Clement, Mads Johansen
     public StatisticsController(StatisticsService statisticsService, ContractService contractService) {
         this.statisticsService = statisticsService;
         this.contractService = contractService;
     }
 
+    // Ansvarlige: Gustav Clement, Mads Johansen
     @GetMapping("/statistics/showStatistics")
     public String showStatistics(HttpSession session, Model model) {
         if (session.getAttribute("user") == null) {
@@ -36,6 +38,7 @@ public class StatisticsController {
      }
 
     //Handles wrong input fx, too long, wrong type.
+    // Ansvarlige: Aleni Agami, Mads Johansen
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public String handleConversionError(Model model, HttpSession session) {
         model.addAttribute("error", "Check the selected status.");

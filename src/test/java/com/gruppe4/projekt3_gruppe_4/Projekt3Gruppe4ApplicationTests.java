@@ -6,6 +6,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 @SpringBootTest
 class Projekt3Gruppe4ApplicationTests {
 
+    // Ansvarlig: Mads Johansen
     @Test
     void contextLoads() {
     }

@@ -10,18 +10,22 @@ import java.util.List;
 public class ZipCodeService {
     private final ZipCodeRepo zipCodeRepo;
 
+    // Ansvarlig: Mads Johansen
     public ZipCodeService(ZipCodeRepo zipCodeRepo) {
         this.zipCodeRepo = zipCodeRepo;
     }
 
+    // Ansvarlig: Mads Johansen
     public ZipCode findByZipCode(String zipCode){
         return zipCodeRepo.findByZipCode(zipCode);
     }
 
+    // Ansvarlig: Mads Johansen
     public ZipCode findById(int id){
         return zipCodeRepo.findById(id);
     }
 
+    // Ansvarlig: Mads Johansen
     public List<ZipCode> findAllZipCodes(){
         return zipCodeRepo.findAllZipCodes();
     }

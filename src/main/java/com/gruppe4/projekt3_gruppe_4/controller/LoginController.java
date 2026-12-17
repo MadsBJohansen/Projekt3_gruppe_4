@@ -15,10 +15,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class LoginController {
     private final UserService userService;
 
+    // Ansvarlig: Gustav Clement
     public LoginController(UserService userService) {
         this.userService = userService;
     }
 
+    // Ansvarlige: Gustav Clement, Mads Johansen
     @PostMapping("/login")
     public String login(@RequestParam String username,
                         @RequestParam String password,
@@ -34,6 +36,7 @@ public class LoginController {
         return "index";
     }
 
+    // Ansvarlig: Gustav Clement
     @PostMapping("/logout")
     public String logout(HttpSession session) {
         session.invalidate();
@@ -41,6 +44,7 @@ public class LoginController {
     }
 
     //Handles if @RequestParam missing.
+    // Ansvarlig: Aleni Agami
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public String handleMissingLoginValues(Model model) {
         model.addAttribute("error", "Username and password are required.");
