@@ -88,6 +88,9 @@
         <span class="profile-meta" th:text="|${car.licensePlate} - ${car.mileage} km|"></span>
       </div>
       <span class="link-watermark">Car</span>
+      <img class="car-image car-image-contract"
+           th:src="@{/images/cars/{id}.png(id=${car.id})}"
+           th:alt="|${car.brand} ${car.model}|">
     </a>
 
   </div>
