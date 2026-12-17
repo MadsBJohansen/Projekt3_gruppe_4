@@ -46,6 +46,10 @@
                 </div>
             </div>
 
+            <img class="car-image"
+                 th:src="@{/images/cars/{id}.png(id=${car.id})}"
+                 th:alt="|${car.brand} ${car.model}|">
+
             <div class="info-grid">
                 <div class="info-box">
                     <span class="info-label">License plate</span>

@@ -39,6 +39,7 @@
                             <th>Model</th>
                             <th>Year</th>
                             <th>Mileage</th>
+                            <th>Car</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -58,6 +59,9 @@
                             <td><a th:href="@{/car/{id}/showCar(id=${car.id})}" th:text="${car.model}"></a></td>
                             <td><a th:href="@{/car/{id}/showCar(id=${car.id})}" th:text="${car.year}"></a></td>
                             <td><a th:href="@{/car/{id}/showCar(id=${car.id})}" th:text="${car.mileage}"></a></td>
+                            <td><img class="car-image car-image-cars"
+                                     th:src="@{/images/cars/{id}.png(id=${car.id})}"
+                                     th:alt="|${car.brand} ${car.model}|"></td>
                         </tr>
                         </tbody>
                     </table>
