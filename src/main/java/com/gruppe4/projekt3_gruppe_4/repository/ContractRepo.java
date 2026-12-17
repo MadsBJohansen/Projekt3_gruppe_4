@@ -43,6 +43,8 @@ public class ContractRepo {
 
     }
 
+    // Only updates the contract if it is still open and has the same car and start date as when it was loaded.
+    // Returns the number of updated rows (0 = not updated).
     public int registerReturn(int contractId, LocalDate returnDate, int returnMileage,
                               int carId, LocalDate startDate) {
         String sql = """
@@ -64,12 +66,15 @@ public class ContractRepo {
         return jdbcTemplate.queryForObject(sql, contractRowMapper, id);
     }
 
+    // FOR UPDATE locks the row until the transaction is done.
+    // Other users who want to change the same contract must wait.
     public Contract findByIdForUpdate(int id) {
         String sql = "SELECT * FROM contract WHERE id = ? FOR UPDATE";
         return jdbcTemplate.queryForObject(sql, contractRowMapper, id);
     }
 
-
+    // Newest start date first. If two contracts start the same day, the newest id wins.
+    // Returns null if the car has no contracts.
     public Integer findLatestContractId(int carId) {
         String sql = """
                 SELECT id
@@ -85,6 +90,7 @@ public class ContractRepo {
         return ids.getFirst();
     }
 
+    // Finds the open contract (not canceled and not returned) with the earliest start date.
     public Integer findCurrentContractId(int carId) {
         String sql = """
             SELECT id
@@ -127,6 +133,7 @@ public class ContractRepo {
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject(sql, Boolean.class, customerId));
     }
 
+    // Checks if the car has other open contracts than this one (id <> ?).
     public boolean hasOtherOpenContract(int carId, int contractId) {
         String sql = """
                 SELECT EXISTS (
@@ -141,6 +148,7 @@ public class ContractRepo {
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject(sql, Boolean.class, carId, contractId));
     }
 
+    // Checks if the car has another open contract that starts before the limit date.
     public boolean hasOtherContractStartingBefore(int carId, int contractId, LocalDate limit) {
         String sql = """
                 SELECT EXISTS (
@@ -156,6 +164,9 @@ public class ContractRepo {
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject(sql, Boolean.class, carId, contractId, limit));
     }
 
+    // Two periods overlap if each one starts before the other one ends.
+    // 1 month is added to both periods, so there is always at least 1 month between two contracts on the same car.
+    // The contract being edited is ignored (id <> ?), so it does not overlap with itself.
     public boolean hasOverlappingContract(int carId, int contractId,
                                           LocalDate newStart, LocalDate newEnd) {
         String sql = """

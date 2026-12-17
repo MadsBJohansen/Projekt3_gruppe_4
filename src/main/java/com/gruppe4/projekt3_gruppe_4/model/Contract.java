@@ -17,6 +17,7 @@ private Integer returnMileage;
 private LocalDateTime canceledAt;
 private int period;
 private BigDecimal monthlyPrice;
+// The car gets the status RENTED when the contract starts within this many months.
 private int rentedWithinMonths = 4;
 
     public Contract(int id, int customerId, int carId, int locationId, int userId, LocalDate startDate,
@@ -41,6 +42,7 @@ private int rentedWithinMonths = 4;
         return startDate.plusMonths(period);
     }
 
+    // Active = started, not past the end date, not canceled and not returned.
     public boolean isActive() {
         LocalDate today = LocalDate.now();
         return !startDate.isAfter(today)
@@ -141,6 +143,8 @@ private int rentedWithinMonths = 4;
         this.monthlyPrice = monthlyPrice;
     }
 
+    // The status is not saved in the database. It is calculated from the dates.
+    // The order of the checks matters, fx a canceled contract is always "Canceled".
     public String getStatus() {
         if (canceledAt != null) {
             return "Canceled";

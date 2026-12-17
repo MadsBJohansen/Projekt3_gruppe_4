@@ -67,6 +67,8 @@ public class CarService {
     }
 
 
+    // The car is not deleted from the database, it only gets the status DISCHARGED.
+    // That way the car's contracts and status history are kept.
     public void removeCar(int carId) {
         if (CarStatus.RENTED.name().equals(getCurrentStatus(carId))) {
             throw new CarException("This car is currently rented.");
@@ -82,6 +84,7 @@ public class CarService {
         validateMaxCarYear(car);
         checkDuplicates(car);
 
+        // The car and its first status (AVAILABLE) are saved together or not at all.
         try {
             carRepo.saveCar(car);
             carRepo.saveInitialStatus(car.getId());
@@ -129,6 +132,7 @@ public class CarService {
             );
         }
 
+        // 2 capital letters followed by 5 digits, fx AB12345.
         if (!car.getLicensePlate().matches("[A-Z]{2}[0-9]{5}")) {
             throw new CarException("License plate must contain 2 letters and 5 digits."
             );
@@ -153,6 +157,7 @@ public class CarService {
         }
     }
 
+    // Next year's models can already be bought, so the max year is this year + 1.
     public int getMaxCarYear() {
         return Year.now().getValue() + 1;
     }
@@ -186,6 +191,7 @@ public class CarService {
         return carsByStatus;
     }
 
+    // Sorts the cars in the same order as the statuses in the CarStatus enum.
     private int carStatusOrder(Car car) {
         for (CarStatus status : CarStatus.values()) {
             if (status.name().equals(car.getStatus())) {
@@ -204,6 +210,7 @@ public class CarService {
 
     @Transactional
     public void markAsAvailable(int carId) {
+        // Locks the car, so a new contract cannot be made on it at the same time.
         lockCar(carId);
         if (!canMarkAsAvailable(carId)) {
             throw new CarException("This car cannot be marked as available.");
@@ -211,6 +218,7 @@ public class CarService {
         changeStatus(carId, CarStatus.AVAILABLE);
     }
 
+    // Only a returned car or a car under repair can be marked as available.
     public boolean canMarkAsAvailable(int carId) {
         String status = getCurrentStatus(carId);
         return CarStatus.RETURNED.name().equals(status)
@@ -221,5 +229,4 @@ public class CarService {
         return carRepo.findCarsByStatus(status);
     }
 }
-
 
